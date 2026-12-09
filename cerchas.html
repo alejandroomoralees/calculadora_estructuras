@@ -358,8 +358,8 @@
     </div>
     <div class="top-actions">
         <a class="btn-secondary nav-btn" href="./index.html">&larr; Menú</a>
-        <button class="btn-example" onclick="loadExampleTruss()">Cargar cercha de ejemplo</button>
-        <button class="btn-secondary" onclick="clearAll()">Limpiar todo</button>
+        <button class="btn-example" onclick="if(!nodes.length || confirm('Se sustituirá la cercha actual por el ejemplo. ¿Continuar?')) loadExampleTruss()">Cargar cercha de ejemplo</button>
+        <button class="btn-secondary" onclick="if(!nodes.length || confirm('¿Borrar todos los nodos, barras, apoyos y cargas?')) clearAll()">Limpiar todo</button>
         <button class="btn-calc" onclick="solveTruss()">&#9654; Calcular Axiles</button>
     </div>
 </header>

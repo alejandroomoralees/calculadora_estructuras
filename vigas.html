@@ -72,7 +72,7 @@ main{padding:0 0 42px}.title-row{display:flex;justify-content:space-between;alig
 <div class="diagram-stack">
 <div class="diagram-box"><h3>Viga</h3><canvas class="beam-chart" id="beamDiagram" aria-label="Representación de la viga, sus apoyos y cargas"></canvas></div>
 <div class="diagram-box"><h3>Esfuerzo cortante V (kN)</h3><canvas class="plot" id="shearDiagram" aria-label="Diagrama de esfuerzo cortante"></canvas></div>
-<div class="diagram-box"><h3>Momento flector M (kN·m) · positivo: tracción en la cara inferior</h3><canvas class="plot" id="momentDiagram" aria-label="Diagrama de momento flector"></canvas></div>
+<div class="diagram-box"><h3>Momento flector M (kN·m) · dibujado del lado traccionado: positivo (tracción inferior) hacia abajo</h3><canvas class="plot" id="momentDiagram" aria-label="Diagrama de momento flector"></canvas></div>
 <div class="diagram-box" id="rotationPanel" hidden><h3>Giro θ (rad)</h3><canvas class="plot" id="rotationDiagram" aria-label="Diagrama de giro"></canvas></div>
 <div class="diagram-box" id="deflectionPanel" hidden><h3>Flecha v (mm) · positiva hacia abajo</h3><canvas class="plot" id="deflectionDiagram" aria-label="Diagrama de flecha"></canvas></div>
 </div></div></div>
@@ -440,32 +440,54 @@ function querySection(){
  out.innerHTML=sectionRows(last.sectionAt(x));
 }
 function drawPlot(id,key,color,data){
- const c=$(id),H=204,rect=c.getBoundingClientRect(),dpr=window.devicePixelRatio||1;
+ const c=$(id),H=230,rect=c.getBoundingClientRect(),dpr=window.devicePixelRatio||1;
  c.style.height=H+"px";c.width=Math.max(1,rect.width*dpr);c.height=H*dpr;
  const ctx=c.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);const W=rect.width;
  ctx.clearRect(0,0,W,H);ctx.fillStyle="#fff";ctx.fillRect(0,0,W,H);
- const left=62,right=14,top=12,bottom=27,axisBottom=H-bottom,mid=(top+axisBottom)/2;
- ctx.strokeStyle="#cbd5e1";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(left,top);ctx.lineTo(left,axisBottom);ctx.moveTo(left,mid);ctx.lineTo(W-right,mid);ctx.moveTo(left,top);ctx.lineTo(W-right,top);ctx.moveTo(left,axisBottom);ctx.lineTo(W-right,axisBottom);ctx.stroke();
+ const left=62,right=14,top=22,bottom=34,axisBottom=H-bottom;
+ ctx.strokeStyle="#cbd5e1";ctx.lineWidth=1;ctx.strokeRect(left+.5,top+.5,W-left-right-1,axisBottom-top-1);
  ctx.fillStyle="#475569";ctx.font="10px Segoe UI,system-ui";ctx.textAlign="right";
- if(!data){ctx.fillText("—",left-7,top+4);ctx.fillText("0",left-7,mid+4);ctx.fillText("—",left-7,axisBottom+4);ctx.textAlign="left";ctx.fillText("Pulsa Calcular para obtener el diagrama.",left+8,mid-7);return}
- const vals=data.samples.map(s=>key==="v"?s.v*1000:s[key]),max=Math.max(...vals.map(Math.abs),1e-12),amp=(axisBottom-top)*.42;
- const nd=key==="theta"?5:2,tx=x=>left+(W-left-right)*(x/data.L),ty=v=>mid-(v/max)*amp;
- ctx.fillText(fmt(clean(Math.max(...vals)),nd),left-7,top+4);ctx.fillText("0",left-7,mid+4);ctx.fillText(fmt(clean(Math.min(...vals)),nd),left-7,axisBottom+4);
+ if(!data){const mid=(top+axisBottom)/2;ctx.beginPath();ctx.moveTo(left,mid);ctx.lineTo(W-right,mid);ctx.stroke();ctx.fillText("0",left-7,mid+4);ctx.textAlign="left";ctx.fillText("Pulsa Calcular para obtener el diagrama.",left+8,mid-7);return}
+ // M y v se dibujan con el positivo hacia abajo: M por el lado traccionado (convenio habitual)
+ // y la flecha en su sentido real. V y θ, con el positivo hacia arriba.
+ const flip=key==="M"||key==="v",nd=key==="theta"?5:2;
+ const z=v=>Math.abs(v)<0.5*10**-nd?0:v,lab=v=>key==="theta"?z(v).toExponential(3):fmt(z(v),nd);
+ const vals=data.samples.map(s=>key==="v"?s.v*1000:s[key]);
+ const vmax=Math.max(...vals),vmin=Math.min(...vals);
+ let hi=Math.max(0,vmax),lo=Math.min(0,vmin);if(hi-lo<1e-12){hi=1;lo=-1}
+ const pad=(hi-lo)*.14;hi+=pad;lo-=pad;
+ const tx=x=>left+(W-left-right)*(x/data.L),ty=v=>{const t=(v-lo)/(hi-lo);return flip?top+t*(axisBottom-top):axisBottom-t*(axisBottom-top)},y0=ty(0);
+ // Secciones clave (apoyos, cargas): guías verticales y cotas en x.
+ const keyXs=[...new Set([0,data.L,...supports.map(s=>s.x),...loads.flatMap(l=>l.type==="Distributed"?[l.x0,l.x1]:[l.x0])].filter(x=>x>=0&&x<=data.L).map(x=>Math.round(x*1e6)/1e6))].sort((a,b)=>a-b);
+ ctx.setLineDash([3,4]);ctx.strokeStyle="#e2e8f0";let lastLab=-1e9;
+ keyXs.forEach(x=>{const px=tx(x);ctx.beginPath();ctx.moveTo(px,top);ctx.lineTo(px,axisBottom);ctx.stroke()});ctx.setLineDash([]);
+ ctx.fillStyle="#475569";ctx.textAlign="center";
+ keyXs.forEach(x=>{const px=tx(x);if(px-lastLab<34)return;lastLab=px;ctx.fillText(fmt(x,2),Math.min(Math.max(px,left+10),W-right-10),axisBottom+14)});
+ ctx.textAlign="right";ctx.fillText("x (m)",W-right,H-4);
+ // Eje cero y extremos en el eje vertical.
+ ctx.strokeStyle="#64748b";ctx.beginPath();ctx.moveTo(left,y0);ctx.lineTo(W-right,y0);ctx.stroke();
+ ctx.fillText("0",left-7,y0+4);
+ [[vmax,vmax>0],[vmin,vmin<0]].forEach(([v,ok])=>{if(!ok||z(v)===0)return;const py=ty(v);if(Math.abs(py-y0)<12)return;ctx.strokeStyle="#eef2f7";ctx.beginPath();ctx.moveTo(left,py);ctx.lineTo(W-right,py);ctx.stroke();ctx.fillStyle="#475569";ctx.fillText(lab(v),left-7,py+4)});
+ // Área rellena y curva.
+ ctx.beginPath();ctx.moveTo(tx(data.samples[0].x),y0);data.samples.forEach((s,i)=>ctx.lineTo(tx(s.x),ty(vals[i])));ctx.lineTo(tx(data.samples[data.samples.length-1].x),y0);ctx.closePath();
+ ctx.globalAlpha=.13;ctx.fillStyle=color;ctx.fill();ctx.globalAlpha=1;
  ctx.strokeStyle=color;ctx.lineWidth=2;ctx.beginPath();data.samples.forEach((s,i)=>{const x=tx(s.x),y=ty(vals[i]);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke();
- // Valor extremo rotulado sobre la curva.
- let k=0;vals.forEach((v,i)=>{if(Math.abs(v)>Math.abs(vals[k]))k=i});
- if(Math.abs(vals[k])>1e-9){const px=tx(data.samples[k].x),py=ty(vals[k]);ctx.fillStyle=color;ctx.beginPath();ctx.arc(px,py,3,0,Math.PI*2);ctx.fill();ctx.font="600 11px Segoe UI,system-ui";ctx.textAlign=px>W-90?"right":"left";ctx.fillText(fmt(vals[k],nd)+" (x = "+fmt(data.samples[k].x,2)+")",px+(px>W-90?-6:6),py+(vals[k]>0?-6:13))}
- ctx.fillStyle="#475569";ctx.font="10px Segoe UI,system-ui";ctx.textAlign="left";ctx.fillText("0 m",left, H-6);ctx.textAlign="right";ctx.fillText(fmt(data.L,2)+" m",W-right,H-6);
+ // Extremos positivo y negativo rotulados sobre la curva, hacia fuera del eje.
+ const iMax=vals.indexOf(vmax),iMin=vals.indexOf(vmin);
+ [[iMax,vmax>0],[iMin,vmin<0]].forEach(([k,ok])=>{if(!ok||z(vals[k])===0)return;const px=tx(data.samples[k].x),py=ty(vals[k]),below=py>y0;
+  ctx.fillStyle=color;ctx.beginPath();ctx.arc(px,py,3,0,Math.PI*2);ctx.fill();ctx.font="600 11px Segoe UI,system-ui";
+  const t=lab(vals[k])+"  (x = "+fmt(data.samples[k].x,2)+")",w=ctx.measureText(t).width;ctx.textAlign="left";
+  ctx.fillText(t,Math.min(Math.max(px-w/2,left+4),W-right-w-4),below?py+15:py-7)});
+ ctx.font="10px Segoe UI,system-ui";
  // Lectura bajo el cursor.
  if(hoverX!==null){
   const s=data.sectionAt(hoverX),px=tx(hoverX);
-  const f=r=>r?(key==="v"?r.v*1000:r[key]):null;
   let label;
-  if(key==="V"||key==="M"){const l=s.left?clean(s.left[key]):null,r=s.right?clean(s.right[key]):null;const z=v=>v===null?null:(Math.abs(v)<5e-3?0:v);const zl=z(l),zr=z(r);label=(zl!==null&&zr!==null&&fmt(zl,nd)!==fmt(zr,nd))?fmt(zl,nd)+" → "+fmt(zr,nd):fmt(zl!==null?zl:zr,nd)}
-  else label=key==="v"?fmt(clean(s.v*1000),3):clean(s.theta).toExponential(3);
-  ctx.strokeStyle="#64748b";ctx.lineWidth=1;ctx.setLineDash([4,3]);ctx.beginPath();ctx.moveTo(px,top);ctx.lineTo(px,axisBottom);ctx.stroke();ctx.setLineDash([]);
+  if(key==="V"||key==="M"){const l=s.left?s.left[key]:null,r=s.right?s.right[key]:null;label=(l!==null&&r!==null&&lab(l)!==lab(r))?lab(l)+" → "+lab(r):lab(l!==null?l:r)}
+  else label=key==="v"?fmt(z(s.v*1000),3):lab(s.theta);
+  ctx.strokeStyle="#334155";ctx.lineWidth=1;ctx.setLineDash([4,3]);ctx.beginPath();ctx.moveTo(px,top);ctx.lineTo(px,axisBottom);ctx.stroke();ctx.setLineDash([]);
   const text="x = "+fmt(hoverX,3)+" m   "+label;ctx.font="600 11px Segoe UI,system-ui";const w=ctx.measureText(text).width+12,bx=Math.min(Math.max(px+8,left),W-right-w);
-  ctx.fillStyle="#ffffffee";ctx.strokeStyle="#94a3b8";ctx.fillRect(bx,top+2,w,20);ctx.strokeRect(bx,top+2,w,20);ctx.fillStyle="#0f172a";ctx.textAlign="left";ctx.fillText(text,bx+6,top+16);
+  ctx.fillStyle="#ffffffee";ctx.strokeStyle="#94a3b8";ctx.fillRect(bx,2,w,18);ctx.strokeRect(bx,2,w,18);ctx.fillStyle="#0f172a";ctx.textAlign="left";ctx.fillText(text,bx+6,15);
  }
 }
 function plotHover(e){
@@ -497,7 +519,9 @@ function clearStructure(){supports=[];loads=[];renderSupports();renderLoads();$(
 function addSupport(){supports.push({id:nextSupportId++,type:"Roller",x:number("length")/2});renderSupports();invalidate()}
 function addLoad(){loads.push({id:nextLoadId++,type:"Point",x0:number("length")/2,x1:number("length")/2,v0:10,v1:0});renderLoads();invalidate()}
 function example(){ $("length").value=6;$("elasticity").value=210;$("inertia").value=8000;supports=[{id:1,type:"Pin",x:0},{id:2,type:"Roller",x:6}];loads=[{id:1,type:"Distributed",x0:0,x1:6,v0:10,v1:10}];nextSupportId=3;nextLoadId=2;renderSupports();renderLoads();solve()}
-$("addSupport").addEventListener("click",addSupport);$("addLoad").addEventListener("click",addLoad);$("clearBtn").addEventListener("click",clearStructure);$("solveBtn").addEventListener("click",solve);$("exampleBtn").addEventListener("click",example);$("length").addEventListener("change",invalidate);$("elasticity").addEventListener("change",invalidate);$("inertia").addEventListener("change",invalidate);$("deformedToggle").addEventListener("change",()=>drawBeamDiagram(last));$("rotationToggle").addEventListener("change",()=>drawChart(last));$("deflectionToggle").addEventListener("change",()=>drawChart(last));window.addEventListener("resize",()=>{drawChart(last);drawBeamDiagram(last)});
+$("addSupport").addEventListener("click",addSupport);$("addLoad").addEventListener("click",addLoad);// Confirmar antes de borrar lo introducido (evita perder datos por un clic accidental).
+const hasData=()=>supports.length>0||loads.length>0;
+$("clearBtn").addEventListener("click",()=>{if(!hasData()||confirm("¿Borrar todos los apoyos y cargas?"))clearStructure()});$("solveBtn").addEventListener("click",solve);$("exampleBtn").addEventListener("click",()=>{if(!hasData()||confirm("Se sustituirá la viga actual por el ejemplo. ¿Continuar?"))example()});$("length").addEventListener("change",invalidate);$("elasticity").addEventListener("change",invalidate);$("inertia").addEventListener("change",invalidate);$("deformedToggle").addEventListener("change",()=>drawBeamDiagram(last));$("rotationToggle").addEventListener("change",()=>drawChart(last));$("deflectionToggle").addEventListener("change",()=>drawChart(last));window.addEventListener("resize",()=>{drawChart(last);drawBeamDiagram(last)});
 ["shearDiagram","momentDiagram","rotationDiagram","deflectionDiagram"].forEach(id=>{$(id).addEventListener("mousemove",plotHover);$(id).addEventListener("mouseleave",()=>{hoverX=null;drawChart(last)})});
 $("sectionBtn").addEventListener("click",querySection);
 // Intro en cualquier campo: confirma el valor y calcula (en la consulta de sección, solo consulta).
