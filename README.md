@@ -20,6 +20,14 @@ Introduce longitud, módulo E, inercia, apoyos y cargas. Permite cargas puntuale
 
 El solver usa elementos de viga Euler–Bernoulli y rigidez directa, con subdivisiones de cálculo y nodos adicionales en posiciones de cargas y apoyos. Es una primera versión funcional; todavía no replica todas las opciones de DSNWinbeam ni se ha validado para diseño profesional. La referencia consultada describe el método de rigidez directa y los resultados de equilibrio y diagramas del programa: [FAQ de DSNWinbeam](https://dsnwinbeam.weebly.com/faq.html).
 
+### Validación
+
+Abre `vigas.html?validar` (por ejemplo, añadiendo `?validar` a la dirección en el navegador) para ejecutar 20 casos con solución analítica conocida —biapoyadas, voladizos, biempotradas, empotrada–apoyada, continuas y momentos concentrados— contra el solver real. El informe muestra cada reacción, flector, cortante, flecha y giro frente al valor teórico (tolerancia 0,1 %). Los casos están en [validacion_vigas.js](validacion_vigas.js).
+
+## Uso sin conexión
+
+Toda la aplicación funciona abriendo los archivos HTML desde el disco, sin internet: no usa CDN, fuentes web ni peticiones de red. Los únicos enlaces externos son referencias bibliográficas del texto.
+
 ## Hoja de ruta
 
 1. Contrastar los resultados del módulo de vigas con casos analíticos y referencias independientes.

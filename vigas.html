@@ -240,18 +240,25 @@ function solve(){
  const U=new Float64Array(nd);free.forEach((d,i)=>U[d]=uf[i]);const R=new Float64Array(nd);
  for(let r=0;r<nd;r++){let sum=0;for(let c=0;c<nd;c++)sum+=K[r][c]*U[c];R[r]=F[r]-sum}
  const reactions=supports.map(s=>{const i=indexAt(s.x);return {x:s.x,type:s.type,ry:R[2*i],m:s.type==="Fixed"?-R[2*i+1]:0}});
- const statics=(x)=>{
+ // fromLeft=true evalúa justo a la izquierda de x (sin la reacción situada en x): se usa en el extremo x = L
+ // para que el diagrama termine con el valor interior y no caiga a cero por la reacción del apoyo final.
+ const statics=(x,fromLeft=false)=>{
   let V=0,M=0;
-  for(const r of reactions)if(r.x<x+1e-9){V+=r.ry;M+=r.ry*(x-r.x);if(r.type==="Fixed")M+=r.m}
+  for(const r of reactions)if(fromLeft?r.x<x-1e-9:r.x<x+1e-9){V+=r.ry;M+=r.ry*(x-r.x);if(r.type==="Fixed")M+=r.m}
   for(const l of loads){
    if(l.type==="Point"&&l.x0<x-1e-9){V-=l.v0;M-=l.v0*(x-l.x0)}
-   if(l.type==="Moment"&&l.x0<x-1e-9)M-=l.v0;
+   if(l.type==="Moment"&&l.x0<x-1e-9)M+=l.v0; // Par horario positivo: aumenta el flector (positivo = tracción inferior) a su derecha.
    if(l.type==="Distributed"&&x>l.x0){const end=Math.min(x,l.x1);if(end>l.x0){const d=end-l.x0,g=(l.v1-l.v0)/(l.x1-l.x0),q=l.v0*d+.5*g*d*d,first=l.v0*d*d/2+g*d*d*d/3;V-=q;M-=(x-l.x0)*q-first}}
   }
   return {V,M};
  };
  function interp(x){let e=xs.findIndex((v,i)=>i<xs.length-1&&x>=v-1e-10&&x<=xs[i+1]+1e-10);if(e<0)e=n-2;const le=xs[e+1]-xs[e],r=Math.max(0,Math.min(1,(x-xs[e])/le)),v1=U[2*e],t1=U[2*e+1],v2=U[2*e+2],t2=U[2*e+3];const a=1-3*r*r+2*r*r*r,b=le*(r-2*r*r+r*r*r),c=3*r*r-2*r*r*r,d=le*(-r*r+r*r*r),da=(-6*r+6*r*r)/le,db=1-4*r+3*r*r,dc=(6*r-6*r*r)/le,dd=-2*r+3*r*r;return {v:a*v1+b*t1+c*v2+d*t2,theta:da*v1+db*t1+dc*v2+dd*t2}}
- const samples=Array.from({length:401},(_,i)=>{const x=L*i/400,s=statics(x),u=interp(x);return {x,V:s.V,M:s.M,v:u.v,theta:u.theta}});
+ // Muestreo: rejilla uniforme + nodos de malla (apoyos y cargas) + puntos a ambos lados de cada salto de V o M,
+ // para que los extremos en apoyos/cargas puntuales y los saltos por momentos concentrados se capten exactamente.
+ const sampleXs=new Set(xs);for(let i=0;i<=400;i++)sampleXs.add(L*i/400);
+ const jumpEps=L*1e-7;
+ [...supports.map(s=>s.x),...loads.filter(l=>l.type!=="Distributed").map(l=>l.x0)].forEach(x=>{if(x-jumpEps>0)sampleXs.add(x-jumpEps);if(x+jumpEps<L)sampleXs.add(x+jumpEps)});
+ const samples=[...sampleXs].filter(x=>x>=0&&x<=L).sort((a,b)=>a-b).map(x=>{const s=statics(x,x>=L-1e-9),u=interp(x);return {x,V:s.V,M:s.M,v:u.v,theta:u.theta}});
  const ext=(key,abs=false)=>{let min=samples[0],max=samples[0];for(const p of samples){if(p[key]<min[key])min=p;if(p[key]>max[key])max=p}let chosen=abs?samples.reduce((a,b)=>Math.abs(b[key])>Math.abs(a[key])?b:a):max;return {min,max,abs:chosen}};
  const totalDown=loads.reduce((sum,l)=>sum+(l.type==="Point"?l.v0:l.type==="Distributed"?0.5*(l.v0+l.v1)*(l.x1-l.x0):0),0);
  const totalMoment=loads.reduce((sum,l)=>{if(l.type==="Point")return sum+l.v0*l.x0;if(l.type==="Moment")return sum+l.v0;const d=l.x1-l.x0,g=(l.v1-l.v0)/d,q=l.v0*d+.5*g*d*d,first=l.v0*d*d/2+g*d*d*d/3;return sum+l.x0*q+first},0);
@@ -292,7 +299,7 @@ function renderProcedure(){
  const Mterms=last.reactions.map(r=>'('+signed(r.ry)+') (x−'+fmt(r.x,3)+') H(x−'+fmt(r.x,3)+')');
  last.reactions.filter(r=>r.type==="Fixed").forEach(r=>Mterms.push('('+signed(r.m)+') H(x−'+fmt(r.x,3)+')'));
  pointLoads.forEach(l=>Mterms.push('− ('+fmt(l.v0,3)+') (x−'+fmt(l.x0,3)+') H(x−'+fmt(l.x0,3)+')'));
- pointMoments.forEach(l=>Mterms.push('− ('+fmt(l.v0,3)+') H(x−'+fmt(l.x0,3)+')'));
+ pointMoments.forEach(l=>Mterms.push('+ ('+fmt(l.v0,3)+') H(x−'+fmt(l.x0,3)+')'));
  distributed.forEach((l,i)=>Mterms.push('− C'+(i+1)+'(x)'));
  const distDefs=distributed.map((l,i)=>{
   const d=l.x1-l.x0,g=(l.v1-l.v0)/d;
@@ -450,6 +457,8 @@ function addLoad(){loads.push({id:nextLoadId++,type:"Point",x0:number("length")/
 function example(){ $("length").value=6;$("elasticity").value=210;$("inertia").value=8000;supports=[{id:1,type:"Pin",x:0},{id:2,type:"Roller",x:6}];loads=[{id:1,type:"Distributed",x0:0,x1:6,v0:10,v1:10}];nextSupportId=3;nextLoadId=2;renderSupports();renderLoads();solve()}
 $("addSupport").addEventListener("click",addSupport);$("addLoad").addEventListener("click",addLoad);$("clearBtn").addEventListener("click",clearStructure);$("solveBtn").addEventListener("click",solve);$("solveBtn2").addEventListener("click",solve);$("exampleBtn").addEventListener("click",example);$("resetBtn").addEventListener("click",example);$("length").addEventListener("change",invalidate);$("elasticity").addEventListener("change",invalidate);$("inertia").addEventListener("change",invalidate);$("deformedToggle").addEventListener("change",()=>drawBeamDiagram(last));$("rotationToggle").addEventListener("change",()=>drawChart(last));$("deflectionToggle").addEventListener("change",()=>drawChart(last));window.addEventListener("resize",()=>{drawChart(last);drawBeamDiagram(last)});
 renderSupports();renderLoads();solve();
+// Abrir vigas.html?validar ejecuta los casos analíticos de validacion_vigas.js (local, sin internet).
+if(/[?&]validar\b/.test(location.search)){const s=document.createElement("script");s.src="./validacion_vigas.js";document.body.appendChild(s)}
 </script>
 </body>
 </html>
