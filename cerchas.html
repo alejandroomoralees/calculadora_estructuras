@@ -610,57 +610,38 @@
         });
     }
 
+    // Clasificación por recuento: grado total GH = m + r − 2j (incógnitas: m axiles + r reacciones;
+    // ecuaciones: 2 por nudo). El reparto externo (r − 3) / interno (m − (2j − 3)) es orientativo:
+    // un déficit interno puede compensar un exceso externo (p. ej. dos barras sobre dos apoyos fijos,
+    // r = 4, m = 2j − 4: isostática). La estabilidad geométrica la confirma la matriz de rigidez.
     function classifyTruss(m, r, j) {
+        const total = m + r - 2 * j;
         const external = r - 3;
         const internal = m - (2 * j - 3);
-        const missingExternal = Math.max(0, -external);
-        const missingInternal = Math.max(0, -internal);
+        const counts = "m = " + m + ", r = " + r + ", j = " + j + ": GH = m + r − 2j = " + total + ".";
 
-        if (missingExternal > 0) {
+        if (total < 0 || external < 0) {
             return {
-                label: "Hipostática externa",
-                detail: "Faltan " + missingExternal + " coacciones independientes para las 3 reacciones externas de equilibrio.",
+                label: "Hipostática",
+                detail: counts + (external < 0 ? " Faltan " + (-external) + " coacciones externas (se necesitan al menos 3)." : " Faltan " + (-total) + " barras o coacciones."),
                 kind: "unstable"
             };
         }
-        if (missingInternal > 0 && external === 0) {
-            return {
-                label: "Hipostática interna",
-                detail: "Faltan " + missingInternal + " barras según el criterio de Maxwell para una cercha plana.",
-                kind: "unstable"
-            };
-        }
-        if (missingInternal > 0 && external > 0) {
-            return {
-                label: "Hiperestática externa (grado " + external + ")",
-                detail: "El recuento externo indica " + external + " redundancias y el interno presenta un déficit de " + missingInternal + "; revisa geometría y apoyos.",
-                kind: "hyper"
-            };
-        }
-        if (external === 0 && internal === 0) {
+        if (total === 0) {
             return {
                 label: "Isostática",
-                detail: "Tres coacciones externas independientes y m = 2j − 3 barras.",
+                detail: counts + (external > 0
+                    ? " Hay " + r + " reacciones (> 3): no salen solo de las 3 ecuaciones globales; usa también el equilibrio de nudos o de partes."
+                    : " Tres coacciones externas y m = 2j − 3 barras."),
                 kind: "static"
             };
         }
-        if (external > 0 && internal > 0) {
-            return {
-                label: "Hiperestática externa e interna",
-                detail: "Grado externo: " + external + "; grado interno: " + internal + "; grado total: " + (external + internal) + ".",
-                kind: "hyper"
-            };
-        }
-        if (external > 0) {
-            return {
-                label: "Hiperestática externa (grado " + external + ")",
-                detail: "Hay reacciones redundantes respecto a las tres ecuaciones de equilibrio plano.",
-                kind: "hyper"
-            };
-        }
+        let where = "externa e interna";
+        if (internal <= 0) where = "externa";
+        else if (external <= 0) where = "interna";
         return {
-            label: "Hiperestática interna (grado " + internal + ")",
-            detail: "Hay barras redundantes respecto al recuento m = 2j − 3.",
+            label: "Hiperestática " + where + " (grado " + total + ")",
+            detail: counts + " Recuento externo r − 3 = " + external + "; interno m − (2j − 3) = " + internal + ".",
             kind: "hyper"
         };
     }
@@ -1575,6 +1556,12 @@
     window.addEventListener('DOMContentLoaded', () => {
         resizeCanvas();
         loadExampleTruss();
+        // Abrir cerchas.html?validar ejecuta los casos de validacion_cerchas.js (local, sin internet).
+        if (/[?&]validar\b/.test(location.search)) {
+            const s = document.createElement('script');
+            s.src = './validacion_cerchas.js';
+            document.body.appendChild(s);
+        }
     });
 </script>
 

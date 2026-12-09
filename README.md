@@ -24,6 +24,10 @@ El solver usa elementos de viga Euler–Bernoulli y rigidez directa, con subdivi
 
 Abre `vigas.html?validar` (por ejemplo, añadiendo `?validar` a la dirección en el navegador) para ejecutar 20 casos con solución analítica conocida —biapoyadas, voladizos, biempotradas, empotrada–apoyada, continuas y momentos concentrados— contra el solver real. El informe muestra cada reacción, flector, cortante, flecha y giro frente al valor teórico (tolerancia 0,1 %). Los casos están en [validacion_vigas.js](validacion_vigas.js).
 
+## Validación del módulo de cerchas
+
+Abre `cerchas.html?validar` para ejecutar 12 casos de referencia: cerchas isostáticas resueltas por el método de los nudos (incluida la del ejemplo y una Warren), casos hiperestáticos resueltos por compatibilidad, desplazamientos por trabajos virtuales, clasificación (grado GH = m + r − 2j) y detección de estructuras inestables. Los casos están en [validacion_cerchas.js](validacion_cerchas.js).
+
 ## Uso sin conexión
 
 Toda la aplicación funciona abriendo los archivos HTML desde el disco, sin internet: no usa CDN, fuentes web ni peticiones de red. Los únicos enlaces externos son referencias bibliográficas del texto.
