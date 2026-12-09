@@ -82,6 +82,16 @@
   if(c.vmax){let m=0;for(let i=0;i<=20000;i++)m=Math.max(m,Math.abs(c.vmax(c.L*i/20000)));add("|v| máx. [mm]",Math.abs(last.extv.abs.v)*1e3,m*1e3)}
   add("Error equilibrio vertical [kN]",last.errV,0);
   add("Error equilibrio de momentos [kN·m]",last.errM,0);
+  // Procedimiento manual (método de las fuerzas / equilibrio): debe dar las reacciones analíticas
+  // y coincidir con el cálculo matricial, que es el que produce los resultados.
+  const man=last.manual;
+  if(!man||!man.ok){res.checks.push({what:"Procedimiento manual",got:NaN,exp:0,ok:false})}
+  else{
+   (c.R||[]).forEach((v,i)=>add("R"+(i+1)+" manual [kN]",man.final[i].R,v));
+   const fixedM=man.final.filter(r=>r.fixed);
+   (c.Mr||[]).forEach((v,i)=>add("M empotr. manual (x = "+fixedM[i].x+") [kN·m]",fixedM[i].M,v));
+   const mm=manualMatchesMatrix(man);add("Manual − matricial (dif. máx.)",mm.ok?0:mm.diff,0);
+  }
  }
  example(); // Deja la página con el ejemplo por defecto.
 

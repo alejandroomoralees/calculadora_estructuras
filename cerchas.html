@@ -160,6 +160,16 @@
             color: #1e293b;
         }
 
+        .joint-panel { margin-top: 12px; padding: 12px 14px; border: 1px solid #fcd34d; background: #fffbeb; border-radius: 6px; }
+        .joint-panel h3 { margin: 0 0 4px; font-size: 0.95rem; color: #0f172a; }
+        .joint-table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 0.82rem; background: #fff; }
+        .joint-table th, .joint-table td { border: 1px solid #e2e8f0; padding: 5px 8px; text-align: right; }
+        .joint-table th:nth-child(-n+2), .joint-table td:nth-child(-n+2) { text-align: left; }
+        .joint-table th { background: #f1f5f9; font-weight: 600; color: #334155; }
+        .joint-table tr.sum td { font-weight: 700; background: #f8fafc; }
+        .joint-eq { white-space: pre-wrap; font: 0.8rem/1.6 Consolas, monospace; background: #fff; border: 1px solid #e2e8f0; border-radius: 4px; padding: 8px 10px; overflow-x: auto; }
+        .joint-eq .ok { color: #15803d; } .joint-eq .bad { color: #dc2626; }
+
         /* Sin altura máxima: en PC se ven todas las filas de datos y resultados sin scroll interno. */
         .table-container {
             overflow-x: auto;
@@ -479,7 +489,9 @@
                 <div class="legend-item"><span class="color-dot" style="background: var(--zero);"></span> Axil Nulo (0)</div>
                 <div class="legend-item"><span class="color-dot" style="background: var(--load);"></span> Cargas Aplicadas (kN)</div>
                 <div class="legend-item"><span class="color-dot" style="background: var(--reaction);"></span> Reacciones (kN)</div>
+                <div class="legend-item" style="margin-left:auto;color:var(--text-muted)">Clic en un nudo: equilibrio del nudo</div>
             </div>
+            <div class="joint-panel" id="jointPanel"></div>
         </div>
 
         <!-- RESULTADOS -->
@@ -568,6 +580,7 @@
     let supports = [];  // { node: 1, type: 'XY' | 'X' | 'Y' | 'FREE' }
     let loads = [];     // { node: 2, fx: 0, fy: -50 }
     let lastResults = null;
+    let selectedNode = null, jointRendered = null; // nudo seleccionado en el visor para mostrar su equilibrio
 
     // Estado de cámara del Canvas
     let cam = { offsetX: 0, offsetY: 0, scale: 40, isDragging: false, startX: 0, startY: 0 };
@@ -1200,9 +1213,11 @@
 
     window.addEventListener('resize', resizeCanvas);
 
-    // Eventos de ratón para Pan & Zoom
+    // ===== Equilibrio de un nudo (clic sobre el nudo en el visor) =====
+
     canvas.addEventListener('mousedown', e => {
         cam.isDragging = true;
+        cam.downX = e.clientX; cam.downY = e.clientY;
         cam.startX = e.clientX - cam.offsetX;
         cam.startY = e.clientY - cam.offsetY;
     });
@@ -1214,9 +1229,61 @@
         drawScene();
     });
 
-    window.addEventListener('mouseup', () => {
+    window.addEventListener('mouseup', e => {
+        const wasDragging = cam.isDragging;
         cam.isDragging = false;
+        // Un clic sin arrastre sobre el lienzo selecciona el nudo más cercano (o deselecciona).
+        if (!wasDragging || Math.hypot(e.clientX - cam.downX, e.clientY - cam.downY) > 4) return;
+        const rect = canvas.getBoundingClientRect();
+        const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+        let best = null, bestD = 16;
+        nodes.forEach(n => { const p = worldToScreen(n.x, n.y), d = Math.hypot(p.x - mx, p.y - my); if (d < bestD) { bestD = d; best = n.id; } });
+        selectedNode = best;
+        drawScene();
     });
+
+    canvas.addEventListener('mousemove', e => {
+        if (cam.isDragging) return;
+        const rect = canvas.getBoundingClientRect();
+        const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+        canvas.style.cursor = nodes.some(n => { const p = worldToScreen(n.x, n.y); return Math.hypot(p.x - mx, p.y - my) < 16; }) ? 'pointer' : 'grab';
+    });
+
+    function renderJointPanel() {
+        const box = document.getElementById('jointPanel');
+        if (selectedNode !== null && !nodes.some(n => n.id === selectedNode)) selectedNode = null;
+        if (jointRendered && jointRendered.node === selectedNode && jointRendered.res === lastResults) return;
+        jointRendered = { node: selectedNode, res: lastResults };
+        if (selectedNode === null) { box.innerHTML = '<p class="hint-line" style="margin:0">Haz clic en un nudo del visor para ver su equilibrio de fuerzas horizontales y verticales.</p>'; return; }
+        const n = nodes.find(v => v.id === selectedNode);
+        if (!lastResults) { box.innerHTML = `<h3>Equilibrio del nudo N${n.id}</h3><p class="hint-line">Calcula la cercha para ver el equilibrio del nudo.</p>`; return; }
+        const f = v => (Math.abs(v) < 5e-7 ? 0 : v).toFixed(3), p = v => (v < 0 ? `(${f(v)})` : f(v));
+        const rows = [];
+        // Barras: el axil se supone de tracción (tira del nudo hacia la barra). N > 0 tracción, N < 0 compresión.
+        lastResults.bars.forEach(b => {
+            if (b.ni !== n.id && b.nj !== n.id) return;
+            const other = nodes.find(v => v.id === (b.ni === n.id ? b.nj : b.ni));
+            const dx = other.x - n.x, dy = other.y - n.y, L = Math.hypot(dx, dy), c = dx / L, s = dy / L;
+            rows.push({ name: `N<sub>B${b.id}</sub>`, desc: `Barra B${b.id} (hacia N${other.id})`, val: b.axial, unit: 'kN',
+                cx: `${p(b.axial)}·(${f(dx)}/${f(L)})`, cy: `${p(b.axial)}·(${f(dy)}/${f(L)})`, fx: b.axial * c, fy: b.axial * s,
+                sx: `N<sub>B${b.id}</sub>·${p(c)}`, sy: `N<sub>B${b.id}</sub>·${p(s)}` });
+        });
+        loads.filter(l => l.node === n.id).forEach(l => {
+            rows.push({ name: 'F', desc: 'Carga aplicada', val: null, cx: p(l.fx), cy: p(l.fy), fx: l.fx, fy: l.fy, sx: 'F<sub>x</sub>', sy: 'F<sub>y</sub>' });
+        });
+        lastResults.reactions.filter(r => r.node === n.id).forEach(r => {
+            rows.push({ name: 'R', desc: `Reacción (${r.type})`, val: null, cx: p(r.rx), cy: p(r.ry), fx: r.rx, fy: r.ry, sx: 'R<sub>x</sub>', sy: 'R<sub>y</sub>' });
+        });
+        const sumX = rows.reduce((a, r) => a + r.fx, 0), sumY = rows.reduce((a, r) => a + r.fy, 0);
+        const ok = v => Math.abs(v) < 1e-6 * Math.max(1, ...rows.map(r => Math.abs(r.fx) + Math.abs(r.fy)));
+        const eq = (key, sKey, cKey, sum) => `Σ${key} = 0:  ${rows.map(r => r[sKey]).join(' + ') || '0'} = 0\n        ${rows.map(r => r[cKey]).join(' + ') || '0'}\n        = ${rows.map(r => p(r[key === 'F<sub>x</sub>' ? 'fx' : 'fy'])).join(' + ') || '0'} = <b class="${ok(sum) ? 'ok' : 'bad'}">${f(sum)} kN ${ok(sum) ? '✓' : '✗'}</b>`;
+        box.innerHTML = `<h3>Equilibrio del nudo N${n.id} <span class="hint-line">(x = ${f(n.x)} m, y = ${f(n.y)} m)</span></h3>
+            <p class="hint-line" style="margin-top:2px">Método de los nudos: cada barra se dibuja tirando del nudo (tracción supuesta); su componente es N·cos α = N·Δx/L y N·sen α = N·Δy/L, con Δ medido desde N${n.id} hacia el otro nudo. x hacia la derecha, y hacia arriba.</p>
+            <table class="joint-table"><thead><tr><th>Fuerza</th><th>Origen</th><th>Valor</th><th>Componente x (kN)</th><th>Componente y (kN)</th></tr></thead><tbody>
+            ${rows.map(r => `<tr><td>${r.name}</td><td>${r.desc}</td><td>${r.val === null ? '—' : f(r.val) + ' kN ' + (Math.abs(r.val) < 1e-6 ? '(nulo)' : r.val > 0 ? '(T)' : '(C)')}</td><td>${f(r.fx)}</td><td>${f(r.fy)}</td></tr>`).join('')}
+            <tr class="sum"><td colspan="3">Suma</td><td>${f(sumX)}</td><td>${f(sumY)}</td></tr></tbody></table>
+            <div class="joint-eq">${eq('F<sub>x</sub>', 'sx', 'cx', sumX)}\n${eq('F<sub>y</sub>', 'sy', 'cy', sumY)}</div>`;
+    }
 
     canvas.addEventListener('wheel', e => {
         e.preventDefault();
@@ -1275,7 +1342,7 @@
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         drawGrid();
 
-        if (nodes.length === 0) return;
+        if (nodes.length === 0) { renderJointPanel(); return; }
 
         const nodeMap = new Map();
         nodes.forEach((n, idx) => nodeMap.set(n.id, { ...n, idx }));
@@ -1419,6 +1486,15 @@
         // 6. Dibujar Nodos numerados
         nodes.forEach(n => {
             const pos = worldToScreen(n.x, n.y);
+            if (n.id === selectedNode) {
+                ctx.beginPath();
+                ctx.arc(pos.x, pos.y, 18, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(245, 158, 11, 0.35)';
+                ctx.fill();
+                ctx.lineWidth = 2.5;
+                ctx.strokeStyle = '#d97706';
+                ctx.stroke();
+            }
             ctx.beginPath();
             ctx.arc(pos.x, pos.y, 11, 0, Math.PI * 2);
             ctx.fillStyle = '#0f172a';
@@ -1433,6 +1509,7 @@
             ctx.textBaseline = 'middle';
             ctx.fillText(`N${n.id}`, pos.x, pos.y);
         });
+        renderJointPanel();
     }
 
     function drawGrid() {
