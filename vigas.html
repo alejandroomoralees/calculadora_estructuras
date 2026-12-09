@@ -41,6 +41,8 @@ main{padding:0 0 42px}.title-row{display:flex;justify-content:space-between;alig
 .equation{margin:7px 0;padding:9px 11px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;overflow-x:auto;color:#0f172a;font:12px/1.65 Consolas,"SFMono-Regular",monospace;white-space:pre-wrap;overflow-wrap:anywhere}
 .procedure-note{color:#64748b;font-size:11px}
 
+.section-query{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 13px 12px;border-top:1px solid #e2e8f0;font-size:12px}.section-query label{font-weight:600;color:#334155}.section-query input{width:90px;padding:6px;border:1px solid var(--border);border-radius:4px;font:13px "Segoe UI",system-ui,sans-serif}.section-query .unit{color:var(--muted)}.section-out{flex-basis:100%;color:var(--muted)}.section-out table{border-collapse:collapse;margin-top:2px}.section-out th,.section-out td{padding:4px 12px 4px 0;text-align:right;font-size:12px;border-bottom:1px solid #f1f5f9}.section-out th{color:var(--muted);font-weight:600}.section-out th:first-child,.section-out td:first-child{text-align:left}.section-out td{color:#0f172a;font-variant-numeric:tabular-nums}
+.plot{cursor:crosshair}
 .equilibrium-result{font-weight:700}.equilibrium-residual{font-weight:400}.equilibrium-residual.ok{color:#15803d}.equilibrium-residual.error{color:#dc2626}
 </style>
 <link rel="stylesheet" href="./estilo.css">
@@ -59,20 +61,21 @@ main{padding:0 0 42px}.title-row{display:flex;justify-content:space-between;alig
 </div></div></section>
 <section class="card"><div class="card-head"><h2>Apoyos</h2><button class="btn small" id="addSupport">+ Añadir</button></div><div class="table-wrap support-table-wrap"><table class="table support-table"><thead><tr><th>Tipo</th><th>Posición x (m)</th><th></th></tr></thead><tbody id="supportsBody"></tbody></table></div><p class="hint" style="padding:0 15px 12px">Pin y rodillo restringen el desplazamiento vertical; el empotramiento también restringe el giro.</p></section>
 <section class="card"><div class="card-head"><h2>Cargas</h2><button class="btn small" id="addLoad">+ Añadir</button></div><div id="loadsBody" class="load-list"></div><p class="hint" style="padding:0 15px 13px">Puntual: kN. Distribuida: kN/m, positiva hacia abajo. Momento: kN·m, positivo horario. Los valores finales solo se usan para carga distribuida lineal.</p></section>
-<section class="card"><div class="card-head"><h2>Modelo</h2><span class="pill">Euler–Bernoulli</span></div><div class="card-body"><p class="hint" style="margin:0 0 12px">Unidades: x en m, E en GPa, I en cm⁴. Salidas: kN, kN·m, mm y radianes.</p><div class="actions"><button class="btn primary" id="solveBtn2">Resolver estructura</button><button class="btn" id="resetBtn">Restablecer ejemplo</button></div></div></section>
+<section class="card"><div class="card-head"><h2>Modelo</h2><span class="pill">Euler–Bernoulli</span></div><div class="card-body"><p class="hint" style="margin:0">Unidades: x en m, E en GPa, I en cm⁴. Salidas: kN, kN·m, mm y radianes. Pulsa <b>Intro</b> en cualquier campo para calcular.</p></div></section>
 </aside>
 <section class="results">
-<div class="card chart-card"><div class="card-head"><h2>Viga y diagramas</h2><div class="chart-toolbar"><label><input type="checkbox" id="deformedToggle"> Deformada</label><label><input type="checkbox" id="rotationToggle"> Giro</label><label><input type="checkbox" id="deflectionToggle"> Flecha</label></div></div><div class="chart-wrap">
-<div class="diagram-stack">
-<div class="diagram-box"><h3>Viga</h3><canvas class="beam-chart" id="beamDiagram" aria-label="Representación de la viga, sus apoyos y cargas"></canvas></div>
-<div class="diagram-box"><h3>Esfuerzo cortante</h3><canvas class="plot" id="shearDiagram" aria-label="Diagrama de esfuerzo cortante"></canvas></div>
-<div class="diagram-box"><h3>Momento flector</h3><canvas class="plot" id="momentDiagram" aria-label="Diagrama de momento flector"></canvas></div>
-<div class="diagram-box" id="rotationPanel" hidden><h3>Giro</h3><canvas class="plot" id="rotationDiagram" aria-label="Diagrama de giro"></canvas></div>
-<div class="diagram-box" id="deflectionPanel" hidden><h3>Flecha</h3><canvas class="plot" id="deflectionDiagram" aria-label="Diagrama de flecha"></canvas></div>
-</div></div></div>
 <div class="card"><div class="card-head"><h2>Resumen de resultados</h2><div class="status-badges"><span class="pill" id="modelStatus">Pendiente</span><span class="classification-pill" id="stabilityBadge">Clasificación pendiente</span></div></div>
 <div class="hero-result" id="extrema"><div class="metric"><div class="label">Cortante máx.</div><strong>—</strong><small>kN</small></div><div class="metric"><div class="label">Momento máx.</div><strong>—</strong><small>kN·m</small></div><div class="metric"><div class="label">Flecha máx.</div><strong>—</strong><small>mm</small></div><div class="metric"><div class="label">Giro máx.</div><strong>—</strong><small>rad</small></div></div>
-<h3 class="reaction-title">Reacciones en apoyos</h3><div style="overflow:auto"><table class="reaction-table"><thead><tr><th>x (m)</th><th>Tipo</th><th>Ry (kN)</th><th>Momento (kN·m)</th></tr></thead><tbody id="reactionsBody"><tr><td colspan="4" style="text-align:center;color:#64748b">Pulsa Calcular para obtener resultados.</td></tr></tbody></table></div><div class="equilibrium" id="equilibrium">Equilibrio global: —</div></div>
+<h3 class="reaction-title">Reacciones en apoyos</h3><div style="overflow:auto"><table class="reaction-table"><thead><tr><th>x (m)</th><th>Tipo</th><th>Ry (kN)</th><th>Momento (kN·m)</th></tr></thead><tbody id="reactionsBody"><tr><td colspan="4" style="text-align:center;color:#64748b">Pulsa Calcular para obtener resultados.</td></tr></tbody></table></div><div class="equilibrium" id="equilibrium">Equilibrio global: —</div>
+<div class="section-query"><label for="sectionX">Valores en la sección x =</label><input id="sectionX" type="number" step="any" placeholder="m"><span class="unit">m</span><button class="btn small" id="sectionBtn">Consultar</button><div id="sectionOut" class="section-out">Introduce una posición para ver V, M, giro y flecha en esa sección.</div></div></div>
+<div class="card chart-card"><div class="card-head"><h2>Viga y diagramas</h2><div class="chart-toolbar"><span class="hint" style="margin:0">Pasa el ratón por un diagrama para leer valores</span><label><input type="checkbox" id="deformedToggle"> Deformada</label><label><input type="checkbox" id="rotationToggle"> Giro</label><label><input type="checkbox" id="deflectionToggle"> Flecha</label></div></div><div class="chart-wrap">
+<div class="diagram-stack">
+<div class="diagram-box"><h3>Viga</h3><canvas class="beam-chart" id="beamDiagram" aria-label="Representación de la viga, sus apoyos y cargas"></canvas></div>
+<div class="diagram-box"><h3>Esfuerzo cortante V (kN)</h3><canvas class="plot" id="shearDiagram" aria-label="Diagrama de esfuerzo cortante"></canvas></div>
+<div class="diagram-box"><h3>Momento flector M (kN·m) · positivo: tracción en la cara inferior</h3><canvas class="plot" id="momentDiagram" aria-label="Diagrama de momento flector"></canvas></div>
+<div class="diagram-box" id="rotationPanel" hidden><h3>Giro θ (rad)</h3><canvas class="plot" id="rotationDiagram" aria-label="Diagrama de giro"></canvas></div>
+<div class="diagram-box" id="deflectionPanel" hidden><h3>Flecha v (mm) · positiva hacia abajo</h3><canvas class="plot" id="deflectionDiagram" aria-label="Diagrama de flecha"></canvas></div>
+</div></div></div>
 <div class="foot">Modelo de viga prismática, elástico lineal, con pequeñas deformaciones. Herramienta educativa; contrasta los resultados antes de usarlos en diseño.</div>
 </section>
 </div>
@@ -116,7 +119,7 @@ function classifyBeam(restraints){
  if(restraints===2)return {label:"Isostática",kind:"isostatic",detail:"2 coacciones independientes para las 2 ecuaciones de equilibrio de flexión."};
  return {label:"Hiperestática (grado "+(restraints-2)+")",kind:"hyperstatic",detail:restraints+" coacciones independientes − 2 ecuaciones de equilibrio."};
 }
-function invalidate(){last=null;$("modelStatus").textContent="Pendiente";setBeamStability("Clasificación pendiente","", "");resetSummary();resetProcedure();$("reactionsBody").innerHTML='<tr><td colspan="4" style="text-align:center;color:#64748b">Modelo modificado. Vuelve a calcular.</td></tr>';$("equilibrium").textContent="Equilibrio global: —";drawChart(null);drawBeamDiagram(null)}
+function invalidate(){last=null;hoverX=null;$("sectionOut").textContent="Modelo modificado. Vuelve a calcular para consultar secciones.";$("modelStatus").textContent="Pendiente";setBeamStability("Clasificación pendiente","", "");resetSummary();resetProcedure();$("reactionsBody").innerHTML='<tr><td colspan="4" style="text-align:center;color:#64748b">Modelo modificado. Vuelve a calcular.</td></tr>';$("equilibrium").textContent="Equilibrio global: —";drawChart(null);drawBeamDiagram(null)}
 function number(id){return Number($(id).value)}
 function fail(msg){$("errorBox").textContent=msg;$("errorBox").style.display="block";$("modelStatus").textContent="Revisar modelo";setBeamStability(/singular|estabilidad|apoyos|coacciones/i.test(msg)?"Inestable / hipostática":"No clasificada",/singular|estabilidad|apoyos|coacciones/i.test(msg)?"unstable":"",msg);last=null;resetSummary();resetProcedure();drawChart(null);drawBeamDiagram(null)}
 function gaussian(A,b){
@@ -264,6 +267,8 @@ function solve(){
  const totalMoment=loads.reduce((sum,l)=>{if(l.type==="Point")return sum+l.v0*l.x0;if(l.type==="Moment")return sum+l.v0;const d=l.x1-l.x0,g=(l.v1-l.v0)/d,q=l.v0*d+.5*g*d*d,first=l.v0*d*d/2+g*d*d*d/3;return sum+l.x0*q+first},0);
  const sumR=reactions.reduce((a,r)=>a+r.ry,0),sumReactionMoment=reactions.reduce((a,r)=>a+r.ry*r.x,0),sumSupportCouples=reactions.reduce((a,r)=>a+r.m,0),errV=totalDown-sumR,errM=totalMoment+sumSupportCouples-sumReactionMoment;
  last={L,xs,U,reactions,samples,extV:ext("V",true),extM:ext("M",true),extv:ext("v",true),extT:ext("theta",true),errV,errM,totalDown,totalMoment,stability:classifyBeam(restraintCount)};
+ // Valores en una sección: a la izquierda (x⁻) y a la derecha (x⁺) para mostrar saltos de V y M.
+ last.sectionAt=x=>{const e=1e-7*Math.max(1,L),u=interp(x);return {x,left:x>0?statics(x-e):null,right:x<L?statics(x+e):null,theta:u.theta,v:u.v}};
  last.forceMethod=solveForceMethod(xs,E,I,loads,supports);
  renderResults();drawChart(last);drawBeamDiagram(last);
 }
@@ -407,7 +412,7 @@ function renderResults(){
  $("extrema").innerHTML=[["Cortante máx.",e.V,"kN",e.x],["Momento máx.",m.M,"kN·m",m.x],["Flecha máx.",v.v*1000,"mm",v.x],["Giro máx.",t.theta,"rad",t.x]].map(a=>`<div class="metric"><div class="label">${a[0]}</div><strong>${fmt(a[1],3)}</strong><small>${a[2]} · x = ${fmt(a[3],3)} m</small></div>`).join("");
  $("reactionsBody").innerHTML=last.reactions.map(r=>`<tr><td>${fmt(r.x,3)}</td><td>${r.type==="Fixed"?"Empotrado":r.type==="Pin"?"Articulado":"Rodillo"}</td><td>${fmt(r.ry,3)}</td><td>${r.type==="Fixed"?fmt(r.m,3):"—"}</td></tr>`).join("");
  $("equilibrium").innerHTML=`Equilibrio: cargas verticales = <strong class="equilibrium-result">${fmt(last.totalDown,4)}</strong> kN; reacciones = <strong class="equilibrium-result">${fmt(last.reactions.reduce((s,r)=>s+r.ry,0),4)}</strong> kN; error vertical = <span class="${residualClass(last.errV)}">${fmtResidual(last.errV)} kN</span>. Momento respecto a x=0: error = <span class="${residualClass(last.errM)}">${fmtResidual(last.errM)} kN·m</span>.`;
- $("modelStatus").textContent="Resuelto";setBeamStability(last.stability.label,last.stability.kind,last.stability.detail);renderProcedure();
+ $("modelStatus").textContent="Resuelto";setBeamStability(last.stability.label,last.stability.kind,last.stability.detail);renderProcedure();querySection();
 }
 function drawChart(data){
  $("rotationPanel").hidden=!$("rotationToggle").checked;
@@ -416,6 +421,23 @@ function drawChart(data){
  drawPlot("momentDiagram","M","#16a34a",data);
  if(!$("rotationPanel").hidden)drawPlot("rotationDiagram","theta","#9333ea",data);
  if(!$("deflectionPanel").hidden)drawPlot("deflectionDiagram","v","#db2777",data);
+}
+let hoverX=null; // Posición x (m) bajo el ratón en cualquier diagrama; null si no hay.
+const clean=v=>Math.abs(v)<1e-9?0:v;
+function sectionRows(s){
+ const z=v=>Math.abs(v)<5e-4?0:v,same=(a,b)=>fmt(z(a),3)===fmt(z(b),3);
+ const pick=k=>{const l=s.left?z(s.left[k]):null,r=s.right?z(s.right[k]):null;
+  if(l===null)return fmt(r,3)+" (x⁺)";if(r===null)return fmt(l,3)+" (x⁻)";
+  return same(l,r)?fmt(l,3):fmt(l,3)+" (x⁻) → "+fmt(r,3)+" (x⁺)"};
+ return '<table><tr><th>x (m)</th><th>V (kN)</th><th>M (kN·m)</th><th>Giro θ (rad)</th><th>Flecha v (mm)</th></tr><tr><td>'+fmt(s.x,3)+'</td><td>'+pick("V")+'</td><td>'+pick("M")+'</td><td>'+clean(s.theta).toExponential(4)+'</td><td>'+fmt(clean(s.v*1000),4)+'</td></tr></table>';
+}
+function querySection(){
+ const out=$("sectionOut"),raw=$("sectionX").value;
+ if(!last){out.textContent="Calcula la viga primero.";return}
+ if(raw===""){out.textContent="Introduce una posición para ver V, M, giro y flecha en esa sección.";return}
+ const x=Number(raw);
+ if(!Number.isFinite(x)||x<0||x>last.L){out.textContent="La posición debe estar entre 0 y "+fmt(last.L,3)+" m.";return}
+ out.innerHTML=sectionRows(last.sectionAt(x));
 }
 function drawPlot(id,key,color,data){
  const c=$(id),H=204,rect=c.getBoundingClientRect(),dpr=window.devicePixelRatio||1;
@@ -427,9 +449,29 @@ function drawPlot(id,key,color,data){
  ctx.fillStyle="#475569";ctx.font="10px Segoe UI,system-ui";ctx.textAlign="right";
  if(!data){ctx.fillText("—",left-7,top+4);ctx.fillText("0",left-7,mid+4);ctx.fillText("—",left-7,axisBottom+4);ctx.textAlign="left";ctx.fillText("Pulsa Calcular para obtener el diagrama.",left+8,mid-7);return}
  const vals=data.samples.map(s=>key==="v"?s.v*1000:s[key]),max=Math.max(...vals.map(Math.abs),1e-12),amp=(axisBottom-top)*.42;
- ctx.fillText(fmt(Math.max(...vals),2),left-7,top+4);ctx.fillText("0",left-7,mid+4);ctx.fillText(fmt(Math.min(...vals),2),left-7,axisBottom+4);
- ctx.strokeStyle=color;ctx.lineWidth=2;ctx.beginPath();data.samples.forEach((s,i)=>{const x=left+(W-left-right)*(s.x/data.L),y=mid-(vals[i]/max)*amp;i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke();
+ const nd=key==="theta"?5:2,tx=x=>left+(W-left-right)*(x/data.L),ty=v=>mid-(v/max)*amp;
+ ctx.fillText(fmt(clean(Math.max(...vals)),nd),left-7,top+4);ctx.fillText("0",left-7,mid+4);ctx.fillText(fmt(clean(Math.min(...vals)),nd),left-7,axisBottom+4);
+ ctx.strokeStyle=color;ctx.lineWidth=2;ctx.beginPath();data.samples.forEach((s,i)=>{const x=tx(s.x),y=ty(vals[i]);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke();
+ // Valor extremo rotulado sobre la curva.
+ let k=0;vals.forEach((v,i)=>{if(Math.abs(v)>Math.abs(vals[k]))k=i});
+ if(Math.abs(vals[k])>1e-9){const px=tx(data.samples[k].x),py=ty(vals[k]);ctx.fillStyle=color;ctx.beginPath();ctx.arc(px,py,3,0,Math.PI*2);ctx.fill();ctx.font="600 11px Segoe UI,system-ui";ctx.textAlign=px>W-90?"right":"left";ctx.fillText(fmt(vals[k],nd)+" (x = "+fmt(data.samples[k].x,2)+")",px+(px>W-90?-6:6),py+(vals[k]>0?-6:13))}
  ctx.fillStyle="#475569";ctx.font="10px Segoe UI,system-ui";ctx.textAlign="left";ctx.fillText("0 m",left, H-6);ctx.textAlign="right";ctx.fillText(fmt(data.L,2)+" m",W-right,H-6);
+ // Lectura bajo el cursor.
+ if(hoverX!==null){
+  const s=data.sectionAt(hoverX),px=tx(hoverX);
+  const f=r=>r?(key==="v"?r.v*1000:r[key]):null;
+  let label;
+  if(key==="V"||key==="M"){const l=s.left?clean(s.left[key]):null,r=s.right?clean(s.right[key]):null;const z=v=>v===null?null:(Math.abs(v)<5e-3?0:v);const zl=z(l),zr=z(r);label=(zl!==null&&zr!==null&&fmt(zl,nd)!==fmt(zr,nd))?fmt(zl,nd)+" → "+fmt(zr,nd):fmt(zl!==null?zl:zr,nd)}
+  else label=key==="v"?fmt(clean(s.v*1000),3):clean(s.theta).toExponential(3);
+  ctx.strokeStyle="#64748b";ctx.lineWidth=1;ctx.setLineDash([4,3]);ctx.beginPath();ctx.moveTo(px,top);ctx.lineTo(px,axisBottom);ctx.stroke();ctx.setLineDash([]);
+  const text="x = "+fmt(hoverX,3)+" m   "+label;ctx.font="600 11px Segoe UI,system-ui";const w=ctx.measureText(text).width+12,bx=Math.min(Math.max(px+8,left),W-right-w);
+  ctx.fillStyle="#ffffffee";ctx.strokeStyle="#94a3b8";ctx.fillRect(bx,top+2,w,20);ctx.strokeRect(bx,top+2,w,20);ctx.fillStyle="#0f172a";ctx.textAlign="left";ctx.fillText(text,bx+6,top+16);
+ }
+}
+function plotHover(e){
+ if(!last)return;const c=e.currentTarget,rect=c.getBoundingClientRect(),left=62,right=14;
+ const r=(e.clientX-rect.left-left)/(rect.width-left-right);
+ hoverX=r<0||r>1?null:Math.round(r*last.L*1000)/1000;drawChart(last);
 }
 function drawBeamDiagram(data){
  const c=$("beamDiagram"),rect=c.getBoundingClientRect(),dpr=window.devicePixelRatio||1,H=180;
@@ -455,7 +497,16 @@ function clearStructure(){supports=[];loads=[];renderSupports();renderLoads();$(
 function addSupport(){supports.push({id:nextSupportId++,type:"Roller",x:number("length")/2});renderSupports();invalidate()}
 function addLoad(){loads.push({id:nextLoadId++,type:"Point",x0:number("length")/2,x1:number("length")/2,v0:10,v1:0});renderLoads();invalidate()}
 function example(){ $("length").value=6;$("elasticity").value=210;$("inertia").value=8000;supports=[{id:1,type:"Pin",x:0},{id:2,type:"Roller",x:6}];loads=[{id:1,type:"Distributed",x0:0,x1:6,v0:10,v1:10}];nextSupportId=3;nextLoadId=2;renderSupports();renderLoads();solve()}
-$("addSupport").addEventListener("click",addSupport);$("addLoad").addEventListener("click",addLoad);$("clearBtn").addEventListener("click",clearStructure);$("solveBtn").addEventListener("click",solve);$("solveBtn2").addEventListener("click",solve);$("exampleBtn").addEventListener("click",example);$("resetBtn").addEventListener("click",example);$("length").addEventListener("change",invalidate);$("elasticity").addEventListener("change",invalidate);$("inertia").addEventListener("change",invalidate);$("deformedToggle").addEventListener("change",()=>drawBeamDiagram(last));$("rotationToggle").addEventListener("change",()=>drawChart(last));$("deflectionToggle").addEventListener("change",()=>drawChart(last));window.addEventListener("resize",()=>{drawChart(last);drawBeamDiagram(last)});
+$("addSupport").addEventListener("click",addSupport);$("addLoad").addEventListener("click",addLoad);$("clearBtn").addEventListener("click",clearStructure);$("solveBtn").addEventListener("click",solve);$("exampleBtn").addEventListener("click",example);$("length").addEventListener("change",invalidate);$("elasticity").addEventListener("change",invalidate);$("inertia").addEventListener("change",invalidate);$("deformedToggle").addEventListener("change",()=>drawBeamDiagram(last));$("rotationToggle").addEventListener("change",()=>drawChart(last));$("deflectionToggle").addEventListener("change",()=>drawChart(last));window.addEventListener("resize",()=>{drawChart(last);drawBeamDiagram(last)});
+["shearDiagram","momentDiagram","rotationDiagram","deflectionDiagram"].forEach(id=>{$(id).addEventListener("mousemove",plotHover);$(id).addEventListener("mouseleave",()=>{hoverX=null;drawChart(last)})});
+$("sectionBtn").addEventListener("click",querySection);
+// Intro en cualquier campo: confirma el valor y calcula (en la consulta de sección, solo consulta).
+document.addEventListener("keydown",e=>{
+ const t=e.target;if(e.key!=="Enter"||!(t instanceof HTMLInputElement||t instanceof HTMLSelectElement)||t.type==="checkbox")return;
+ e.preventDefault();
+ if(t.id==="sectionX"){if(!last)solve();querySection();return}
+ t.dispatchEvent(new Event("change",{bubbles:true}));solve();
+});
 renderSupports();renderLoads();solve();
 // Abrir vigas.html?validar ejecuta los casos analíticos de validacion_vigas.js (local, sin internet).
 if(/[?&]validar\b/.test(location.search)){const s=document.createElement("script");s.src="./validacion_vigas.js";document.body.appendChild(s)}

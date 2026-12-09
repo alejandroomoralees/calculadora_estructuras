@@ -160,10 +160,26 @@
             color: #1e293b;
         }
 
+        /* Sin altura máxima: en PC se ven todas las filas de datos y resultados sin scroll interno. */
         .table-container {
             overflow-x: auto;
-            max-height: 240px;
-            overflow-y: auto;
+        }
+
+        .nav-btn {
+            display: inline-flex;
+            align-items: center;
+            padding: 9px 14px;
+            border-radius: 4px;
+            color: #fff;
+            font-size: 0.875rem;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .hint-line {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            margin-top: 8px;
         }
 
         table {
@@ -341,6 +357,7 @@
         <p>Método de la Rigidez Directa (Matricial) &bull; Cálculo de Esfuerzos Axiles, Reacciones y Deformaciones</p>
     </div>
     <div class="top-actions">
+        <a class="btn-secondary nav-btn" href="./index.html">&larr; Menú</a>
         <button class="btn-example" onclick="loadExampleTruss()">Cargar cercha de ejemplo</button>
         <button class="btn-secondary" onclick="clearAll()">Limpiar todo</button>
         <button class="btn-calc" onclick="solveTruss()">&#9654; Calcular Axiles</button>
@@ -435,6 +452,7 @@
                     <tbody id="loadsBody"></tbody>
                 </table>
             </div>
+            <p class="hint-line">Fx positiva hacia +x (derecha) y Fy positiva hacia +y (arriba). Pulsa <b>Intro</b> en cualquier campo para calcular.</p>
         </div>
     </div>
 
@@ -472,7 +490,7 @@
                     <h2>Esfuerzos Axiles en Barras</h2>
                     <span class="classification-badge" id="trussClassification">Sin calcular</span>
                 </div>
-                <div class="table-container" style="max-height: 300px;">
+                <div class="table-container">
                     <table>
                         <thead>
                             <tr>
@@ -491,11 +509,12 @@
             </div>
 
             <!-- TABLA DE REACCIONES Y DESPLAZAMIENTOS -->
+            <div class="panel">
             <div class="card">
                 <div class="card-header">
                     <h2>Reacciones en los Apoyos</h2>
                 </div>
-                <div class="table-container" style="max-height: 300px;">
+                <div class="table-container">
                     <table>
                         <thead>
                             <tr>
@@ -510,6 +529,31 @@
                         </tbody>
                     </table>
                 </div>
+                <p class="hint-line">Signo según ejes: Rx &gt; 0 hacia la derecha, Ry &gt; 0 hacia arriba.</p>
+            </div>
+
+            <!-- TABLA DE DESPLAZAMIENTOS NODALES -->
+            <div class="card">
+                <div class="card-header">
+                    <h2>Desplazamientos de los Nudos</h2>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Nodo</th>
+                                <th>ux (mm)</th>
+                                <th>uy (mm)</th>
+                                <th>|u| (mm)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="resultsDispBody">
+                            <tr><td colspan="4" style="color:var(--text-muted); padding: 16px;">Pulsa "Calcular Axiles" para ver resultados.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="hint-line">ux &gt; 0 hacia la derecha, uy &gt; 0 hacia arriba.</p>
+            </div>
             </div>
         </div>
     </div>
@@ -769,6 +813,8 @@
         document.getElementById('resultsBarsBody').innerHTML =
             `<tr><td colspan="5" style="color:var(--text-muted); padding: 16px;">Sin resultados calculados.</td></tr>`;
         document.getElementById('resultsReactionsBody').innerHTML =
+            `<tr><td colspan="4" style="color:var(--text-muted); padding: 16px;">Sin resultados calculados.</td></tr>`;
+        document.getElementById('resultsDispBody').innerHTML =
             `<tr><td colspan="4" style="color:var(--text-muted); padding: 16px;">Sin resultados calculados.</td></tr>`;
     }
 
@@ -1128,6 +1174,15 @@
             `;
             reactBody.appendChild(tr);
         });
+
+        // 3. Tabla de desplazamientos nodales (U en m → mm)
+        const dispBody = document.getElementById('resultsDispBody');
+        const mm = v => { const x = v * 1000; return Math.abs(x) < 5e-5 ? 0 : x; };
+        const sgn = v => (v > 0 ? '+' : '') + v.toFixed(4);
+        dispBody.innerHTML = nodes.map((n, i) => {
+            const ux = mm(lastResults.U[2 * i]), uy = mm(lastResults.U[2 * i + 1]);
+            return `<tr><td><span class="id-badge">N${n.id}</span></td><td>${sgn(ux)}</td><td>${sgn(uy)}</td><td style="font-weight:700;">${Math.hypot(ux, uy).toFixed(4)}</td></tr>`;
+        }).join('');
     }
 
     // =========================================================================
@@ -1317,7 +1372,9 @@
             drawPillLabel(mx, my, labelText, strokeColor);
         });
 
-        // 4. Dibujar cargas aplicadas (Flechas verdes)
+        // 4. Dibujar cargas aplicadas (flechas verdes). La flecha indica el sentido real y la
+        //    etiqueta el módulo, para no confundir signo y sentido (los signos están en las tablas).
+        const fmtMag = v => `${Math.abs(v).toFixed(2)} kN`;
         loads.forEach(l => {
             const n = nodeMap.get(l.node);
             if (!n) return;
@@ -1325,15 +1382,19 @@
 
             if (Math.abs(l.fx) > 1e-4) {
                 const dirX = Math.sign(l.fx);
-                drawArrow(pos.x - dirX * 52, pos.y, pos.x - dirX * 12, pos.y, '#16a34a', `${l.fx} kN`);
+                const tailX = pos.x - dirX * 56;
+                drawArrow(tailX, pos.y, pos.x - dirX * 13, pos.y, '#16a34a');
+                drawTag(tailX, pos.y - 13, fmtMag(l.fx), '#15803d', 'center');
             }
             if (Math.abs(l.fy) > 1e-4) {
                 const dirY = -Math.sign(l.fy); // Y en pantalla va hacia abajo
-                drawArrow(pos.x, pos.y - dirY * 52, pos.x, pos.y - dirY * 12, '#16a34a', `${l.fy} kN`);
+                const tailY = pos.y - dirY * 56;
+                drawArrow(pos.x, tailY, pos.x, pos.y - dirY * 13, '#16a34a');
+                drawTag(pos.x + 7, tailY + dirY * 8, fmtMag(l.fy), '#15803d', 'left');
             }
         });
 
-        // 5. Dibujar Reacciones calculadas (Flechas moradas)
+        // 5. Dibujar reacciones calculadas (flechas moradas), por debajo del símbolo de apoyo.
         if (lastResults) {
             lastResults.reactions.forEach(r => {
                 const n = nodeMap.get(r.node);
@@ -1342,11 +1403,15 @@
 
                 if (Math.abs(r.rx) > 1e-3) {
                     const dirX = Math.sign(r.rx);
-                    drawArrow(pos.x - dirX * 50, pos.y + 18, pos.x - dirX * 14, pos.y + 18, '#9333ea', `Rx=${r.rx.toFixed(1)} kN`);
+                    const tailX = pos.x - dirX * 66;
+                    drawArrow(tailX, pos.y + 46, pos.x - dirX * 18, pos.y + 46, '#9333ea');
+                    drawTag(tailX, pos.y + 60, `Rx ${fmtMag(r.rx)}`, '#7e22ce', 'center');
                 }
                 if (Math.abs(r.ry) > 1e-3) {
-                    const dirY = -Math.sign(r.ry);
-                    drawArrow(pos.x, pos.y + 58, pos.x, pos.y + 22, '#9333ea', `Ry=${r.ry.toFixed(1)} kN`);
+                    const up = r.ry > 0;
+                    const y1 = pos.y + 100, y2 = pos.y + 40;
+                    drawArrow(pos.x, up ? y1 : y2, pos.x, up ? y2 : y1, '#9333ea');
+                    drawTag(pos.x + 7, pos.y + 92, `Ry ${fmtMag(r.ry)}`, '#7e22ce', 'left');
                 }
             });
         }
@@ -1487,6 +1552,21 @@
         ctx.restore();
     }
 
+    // Texto con fondo blanco para que se lea sobre barras y rejilla. align: 'left' | 'center'.
+    function drawTag(x, y, text, color, align) {
+        ctx.save();
+        ctx.font = 'bold 11px sans-serif';
+        const w = ctx.measureText(text).width + 8, h = 16;
+        const bx = align === 'left' ? x : x - w / 2;
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+        ctx.fillRect(bx, y - h / 2, w, h);
+        ctx.fillStyle = color;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, bx + 4, y);
+        ctx.restore();
+    }
+
     function drawPillLabel(x, y, text, borderColor) {
         ctx.save();
         ctx.font = 'bold 10.5px sans-serif';
@@ -1556,6 +1636,14 @@
     window.addEventListener('DOMContentLoaded', () => {
         resizeCanvas();
         loadExampleTruss();
+        // Intro en cualquier campo: confirma el valor (dispara su onchange) y calcula.
+        document.addEventListener('keydown', e => {
+            const t = e.target;
+            if (e.key !== 'Enter' || !(t instanceof HTMLInputElement || t instanceof HTMLSelectElement) || t.type === 'checkbox') return;
+            e.preventDefault();
+            t.dispatchEvent(new Event('change', { bubbles: true }));
+            solveTruss();
+        });
         // Abrir cerchas.html?validar ejecuta los casos de validacion_cerchas.js (local, sin internet).
         if (/[?&]validar\b/.test(location.search)) {
             const s = document.createElement('script');
