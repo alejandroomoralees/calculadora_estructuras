@@ -18,7 +18,7 @@ Abre cada página con `?validar` en un navegador real (con Playwright vale `file
 |---|---|
 | `vigas.html?validar` | 20/20 |
 | `cerchas.html?validar` | 12/12 |
-| `porticos.html?validar` | 33/33 |
+| `porticos.html?validar` | 53/53 |
 
 En `validacion_porticos.js`, los valores esperados escritos como número son exactos (0,1 %); los escritos como texto (`"7.411"`) están redondeados y admiten además media unidad de su última cifra.
 
@@ -36,6 +36,12 @@ En vigas, la carga positiva también va hacia abajo; en cerchas, Fy y uy son pos
 
 ## Solver de pórticos
 
-`analyze(modelo)` no toca la página: recibe los datos y devuelve los resultados o `{error}`. Las barras rígidas son inextensibles por defecto, como en clase, y esa condición se impone exactamente eliminando movimientos. No la sustituyas por un EA enorme: se pierden cifras. Los tirantes siempre se alargan.
+`analyze(modelo)` no toca la página: recibe los datos y devuelve los resultados o `{error}`. Cada barra devuelve `at(x)` (N, V, M) y `disp(x)` (u, v de la elástica exacta), que usan los diagramas. Las barras rígidas son inextensibles por defecto, como en clase, y esa condición se impone exactamente eliminando movimientos. No la sustituyas por un EA enorme: se pierden cifras. Los tirantes siempre se alargan.
+
+## Dibujo y ejemplos en pórticos
+
+Cada dibujo se compone como lista de trazos (`sketch`), se ajusta hasta que cabe (`compose`) y se pinta (`paint`). `ordinate` decide el lado de cada diagrama: M en la cara traccionada; N y V positivos en la cara opuesta a la de referencia (hacia arriba en dinteles). Los ejemplos están en `EXAMPLES`; `U` es la última cifra del DNI.
+
+## Procedimiento manual
 
 El procedimiento paso a paso (fase 3) usa áreas de momentos, el método del profesor. En pórticos no uses integrales ni carga unitaria.
