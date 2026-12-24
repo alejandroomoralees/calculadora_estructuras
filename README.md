@@ -12,7 +12,7 @@ Abre [index.html](index.html) en un navegador moderno. No requiere instalación 
 
 - **Cerchas:** [cerchas.html](cerchas.html), la calculadora existente de método matricial 2D.
 - **Vigas:** [vigas.html](vigas.html), módulo inicial inspirado en el flujo de DSNWinbeam.
-- **Pórticos:** [porticos.html](porticos.html), sección vacía reservada para una futura versión.
+- **Pórticos:** [porticos.html](porticos.html), pórticos planos con tirantes: diagramas, deformada y resolución a mano por áreas de momentos.
 
 ## Módulo de vigas
 
@@ -23,6 +23,27 @@ El solver usa elementos de viga Euler–Bernoulli y rigidez directa, con subdivi
 ### Validación
 
 Abre `vigas.html?validar` (por ejemplo, añadiendo `?validar` a la dirección en el navegador) para ejecutar 20 casos con solución analítica conocida —biapoyadas, voladizos, biempotradas, empotrada–apoyada, continuas y momentos concentrados— contra el solver real. El informe muestra cada reacción, flector, cortante, flecha y giro frente al valor teórico (tolerancia 0,1 %). Los casos están en [validacion_vigas.js](validacion_vigas.js).
+
+## Módulo de pórticos
+
+Introduce nudos, barras, apoyos y cargas, o carga uno de los 15 ejemplos de exámenes y baterías (en los que dependen del DNI se elige la última cifra, U).
+
+- **Barras:** rígidas o tirantes. La rigidez se da en función de EI, con EI y EA, o con E, I y A.
+- **Apoyos:** empotrado, articulado, rodillo de movimiento horizontal o vertical, y guía.
+- **Cargas:** fuerzas y momentos en nudos, y cargas puntuales o uniformes en barras, verticales o perpendiculares a la barra.
+- **Resultados:** clasificación, reacciones, diagramas de axil, cortante y flector, deformada, esfuerzos en los extremos, momentos máximos y movimientos de los nudos.
+
+El solver usa rigidez directa con barras de Euler–Bernoulli. Las barras rígidas son inextensibles, como en clase, salvo que se marque «Incluir el EA de las barras rígidas»; los tirantes siempre se alargan. El convenio de signos está en la propia página.
+
+### Procedimiento a mano
+
+Debajo de los resultados, un desplegable resuelve el mismo pórtico paso a paso: elegir la incógnita, separar en estados, reacciones y diagramas de M, movimientos por áreas de momentos, compatibilidad y leyes finales. Se calcula aparte del método matricial y se compara con él; si no coinciden, la página avisa.
+
+Está disponible para una única cadena de barras (A–B–C–D), con un tirante como máximo, grado de hiperestatismo 0, 1 o 2 y sin incluir el EA de las barras rígidas. En los demás casos se muestra solo el resultado matricial.
+
+### Validación
+
+Abre `porticos.html?validar` para ejecutar 61 casos: los exámenes y baterías con sus soluciones, casos con solución analítica, estructuras inestables y datos incorrectos. También comprueba el procedimiento a mano. Los casos están en [validacion_porticos.js](validacion_porticos.js).
 
 ## Validación del módulo de cerchas
 
@@ -38,7 +59,6 @@ Toda la aplicación funciona abriendo los archivos HTML desde el disco, sin inte
 2. Separar interfaz, modelo, solver y gráficos en módulos.
 3. Incorporar más opciones de apoyos, tipos de sección y edición de cargas.
 4. Añadir guardado e importación/exportación de modelos.
-5. Implementar el análisis de pórticos 2D compartiendo el solver y la visualización.
 
 ## Alcance
 
