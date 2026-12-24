@@ -18,7 +18,7 @@ Abre cada página con `?validar` en un navegador real (con Playwright vale `file
 |---|---|
 | `vigas.html?validar` | 20/20 |
 | `cerchas.html?validar` | 12/12 |
-| `porticos.html?validar` | 53/53 |
+| `porticos.html?validar` | 61/61 |
 
 En `validacion_porticos.js`, los valores esperados escritos como número son exactos (0,1 %); los escritos como texto (`"7.411"`) están redondeados y admiten además media unidad de su última cifra.
 
@@ -44,4 +44,10 @@ Cada dibujo se compone como lista de trazos (`sketch`), se ajusta hasta que cabe
 
 ## Procedimiento manual
 
-El procedimiento paso a paso (fase 3) usa áreas de momentos, el método del profesor. En pórticos no uses integrales ni carga unitaria.
+El paso a paso usa áreas de momentos, el método del profesor. En pórticos no uses integrales ni carga unitaria: el estado II es la incógnita X, con todo expresado como factor de X.
+
+- `manualSolve(modelo)` calcula aparte de `analyze`, solo con equilibrio y áreas. Devuelve `{ok:true,…}` o `{ok:false,reason}`. No tomes de `analyze` ningún resultado para rellenarlo: dejaría de ser una comprobación.
+- Solo hay procedimiento para una cadena de barras, con un tirante como máximo, grado 0, 1 o 2 y sin «incluir EA». En lo demás se muestra el motivo.
+- `manualMatchesMatrix` compara reacciones, tirante, esfuerzos y movimientos. Si algo no coincide, se avisa en rojo y el procedimiento se sigue mostrando.
+- Todos los casos de `validacion_porticos.js` comprueban el procedimiento, salvo los que llevan `sinProc` con el motivo esperado.
+- `procedureHTML` escribe los siete pasos. Sus dibujos se pintan al abrir el desplegable (`drawProcedure`), porque cerrado mide cero.

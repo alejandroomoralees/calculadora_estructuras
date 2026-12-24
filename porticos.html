@@ -31,6 +31,22 @@ main{padding:0 0 42px}.title-row{display:flex;justify-content:space-between;alig
 .table-scroll{overflow-x:auto}.table-note{margin:0;padding:8px 13px 11px}
 .notes{margin:0;padding:10px 13px;border-top:1px solid #e2e8f0;background:#fffbeb;color:#92400e;font-size:12px}.notes p{margin:3px 0}.notes[hidden]{display:none}
 .equilibrium-residual.ok{color:#15803d}.equilibrium-residual.error{color:#dc2626}
+.procedure-card{margin-top:14px;background:#fff;border:1px solid #cbd5e1;border-radius:9px;box-shadow:0 1px 3px #0f172a0b;overflow:hidden}
+.procedure-card summary{cursor:pointer;list-style:none;padding:13px 15px;font-weight:700;font-size:14px;color:#1e293b}
+.procedure-card summary::-webkit-details-marker{display:none}
+.procedure-card summary:after{content:"+";float:right;color:#0284c7;font-size:18px;line-height:1}
+.procedure-card[open] summary:after{content:"−"}
+.procedure-content{border-top:1px solid #e2e8f0;padding:14px 16px 17px;color:#334155;font-size:12px}
+.procedure-content h3{font-size:13px;color:#0f172a;margin:16px 0 6px}
+.procedure-content h3:first-child{margin-top:0}
+.procedure-content p{margin:5px 0;line-height:1.6}
+.procedure-content ul{margin:5px 0;padding-left:20px}
+.procedure-content li{margin:4px 0}
+.proc-table{border-collapse:collapse;margin:6px 0 10px;font-size:12px;width:100%}.proc-table th,.proc-table td{border:1px solid #e2e8f0;padding:5px 8px;text-align:left;vertical-align:top}.proc-table th{background:#f1f5f9;color:#334155;font-weight:600}.proc-table td{font-family:Consolas,"SFMono-Regular",monospace}
+.equation{margin:7px 0;padding:9px 11px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;overflow-x:auto;color:#0f172a;font:12px/1.65 Consolas,"SFMono-Regular",monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.table-scroll>.proc-table th,.table-scroll>.proc-table td{white-space:nowrap}.proc-state{margin-top:14px!important;padding-top:10px;border-top:1px dashed #e2e8f0;font-size:13px}h3+.proc-state{border-top:0;padding-top:0}
+.proc-diagrams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:8px 0}.procedure-content .diagram-box{min-width:0;margin:8px 0}.proc-diagrams .diagram-box{margin:0}.procedure-content .diagram-box h3{margin:0 0 4px}.procedure-content canvas{cursor:default}
+@media(max-width:700px){.proc-diagrams{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:1050px){.grid{grid-template-columns:340px minmax(0,1fr)}.hero-result{grid-template-columns:1fr 1fr}}
 @media(max-width:1180px){.diagram-grid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:780px){.wrap{width:calc(100% - 22px)}.grid{grid-template-columns:minmax(0,1fr)}.title-row{align-items:flex-start;flex-direction:column}}
@@ -75,6 +91,10 @@ main{padding:0 0 42px}.title-row{display:flex;justify-content:space-between;alig
 <div class="foot">Modelo de barras prismáticas, elástico lineal, con pequeñas deformaciones. Herramienta educativa; contrasta los resultados antes de usarlos en diseño.</div>
 </section>
 </div>
+<details class="procedure-card" id="procedureBox">
+<summary>Procedimiento de cálculo con los valores introducidos</summary>
+<div class="procedure-content" id="procedureContent"><p class="procedure-note">Pulsa Calcular para generar el procedimiento con los datos del pórtico.</p></div>
+</details>
 </main>
 <script>
 "use strict";
@@ -422,13 +442,14 @@ function dispHeader(){const k=stiffMode==="k";
  $("dispHead").innerHTML="<th>Nudo</th>"+(k?["u","v","θ"]:["u (mm)","v (mm)","θ (mrad)"]).map(t=>`<th>${t}</th>`).join("");
  $("dispNote").textContent=(k?"Coeficientes: divide por EI en kN·m² para obtener metros y radianes. ":"")+"La flecha indica el sentido real del movimiento."}
 function setStability(text,kind,detail){const b=$("stabilityBadge");b.textContent=text;b.className="classification-pill "+kind;b.title=detail||""}
-function invalidate(){last=null;$("errorBox").style.display="none";$("modelStatus").textContent="Pendiente";setStability("Clasificación pendiente","","");emptyResults("Modelo modificado. Vuelve a calcular.");drawAll()}
-function fail(msg,unstable){$("errorBox").textContent=msg;$("errorBox").style.display="block";$("modelStatus").textContent="Revisar modelo";setStability(unstable?"Inestable":"No clasificada",unstable?"unstable":"",msg);last=null;emptyResults("Sin resultados: revisa el aviso de la parte superior.");drawAll()}
+function invalidate(){last=null;$("errorBox").style.display="none";$("modelStatus").textContent="Pendiente";setStability("Clasificación pendiente","","");emptyResults("Modelo modificado. Vuelve a calcular.");resetProcedure();drawAll()}
+function fail(msg,unstable){$("errorBox").textContent=msg;$("errorBox").style.display="block";$("modelStatus").textContent="Revisar modelo";setStability(unstable?"Inestable":"No clasificada",unstable?"unstable":"",msg);last=null;emptyResults("Sin resultados: revisa el aviso de la parte superior.");resetProcedure();drawAll()}
 function solve(){
  $("errorBox").style.display="none";$("errorBox").textContent="";
  const data=readModel();if(data.error)return fail(data.error);
  const r=analyze(data.model);if(r.error)return fail(r.error,r.unstable);
  last=r;last.mode=stiffMode;last.notes.push(...looseCrossings());renderResults();drawAll();
+ last.manual=manualSolve(data.model);renderProcedure();
 }
 // Cara traccionada por un momento M en la barra r, con palabras.
 function faceName(r,M){
@@ -534,7 +555,9 @@ function drawSupport(s,type,x,y,d,color=COLOR.bar,fill="#94a3b8"){
  const a=P(0,-16),b=P(SUPPORT_DEPTH[type],16);s.block(Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.abs(a[0]-b[0]),Math.abs(a[1]-b[1]));
 }
 // --- Esquema: barras, apoyos, cargas, reacciones, nudos y cotas ---
-function buildScheme(m){return (v,s)=>{
+// opt cambia lo que se dibuja: por defecto, los apoyos, cargas y reacciones de la página; el procedimiento manual pasa los de cada estado.
+function buildScheme(m,opt={}){return (v,s)=>{
+ const supportList=opt.supports||supports,loadList=opt.loads||loads,reactionList=opt.reactions||($("reactionsToggle").checked&&last?last.reactions:null),dims=opt.dims===undefined?$("dimsToggle").checked:opt.dims;
  const {ns,at,list}=m,X=v.X,Y=v.Y,cx=ns.reduce((a,n)=>a+n.x,0)/ns.length,cy=ns.reduce((a,n)=>a+n.y,0)/ns.length;
  const pin=n=>[X(n.x),Y(n.y)],along=(e,x)=>[X(e.i.x)+(X(e.j.x)-X(e.i.x))*x/e.g.L,Y(e.i.y)+(Y(e.j.y)-Y(e.i.y))*x/e.g.L];
  const occ=new Map(ns.map(n=>[n.id,[]]));list.forEach(e=>{occ.get(e.i.id).push([e.g.c,e.g.s]);occ.get(e.j.id).push([-e.g.c,-e.g.s])});
@@ -542,14 +565,14 @@ function buildScheme(m){return (v,s)=>{
  list.forEach(e=>{const tie=e.b.type==="Tie",p=pin(e.i),q=pin(e.j);s.line([p,q],tie?{color:COLOR.tie,width:2}:{color:COLOR.bar,width:5});
   if(tie)s.label("tirante",(w,h)=>[.5,.35,.65].flatMap(t=>[1,-1].map(k=>{const o=k*(w*Math.abs(e.g.nx)+h*Math.abs(e.g.ny)+3);return [p[0]+(q[0]-p[0])*t+e.g.nx*o,p[1]+(q[1]-p[1])*t+e.g.ny*o]})),{color:COLOR.tie,size:10})});
  // Apoyos y nudos
- const sup=new Map();supports.forEach(q=>{const n=at(q.node);if(!n||sup.has(n.id))return;const d=supportDirection(q.type,occ.get(n.id),out(n));sup.set(n.id,{d,type:q.type});drawSupport(s,q.type,...pin(n),d)});
+ const sup=new Map();supportList.forEach(q=>{const n=at(q.node);if(!n||sup.has(n.id))return;const d=supportDirection(q.type,occ.get(n.id),out(n));sup.set(n.id,{d,type:q.type});drawSupport(s,q.type,...pin(n),d)});
  ns.forEach(n=>{const [x,y]=pin(n),onlyTies=list.some(e=>e.i===n||e.j===n)&&!list.some(e=>e.b.type==="Rigid"&&(e.i===n||e.j===n));s.circle(x,y,3.6,onlyTies?{color:COLOR.tie}:{fill:COLOR.bar,width:0});s.block(x-4,y-4,8,8)});
  // Letra del nudo: se busca primero el hueco más alejado de las barras y del apoyo.
  ns.forEach(n=>{const used=[...occ.get(n.id),...(sup.has(n.id)?[sup.get(n.id).d]:[])],o=out(n);let best=0,score=-Infinity;for(let k=0;k<8;k++){const a=k*Math.PI/4,c=Math.cos(a),t=Math.sin(a),free=-Math.max(-1,...used.map(u=>u[0]*c+u[1]*t))+.15*(c*o[0]+t*o[1])/(Math.hypot(...o)||1)+(k%2?.05:0);if(free>score+1e-9){score=free;best=a}}
   const [x,y]=pin(n);s.label(n.id,around(x,y,[17,25,33],best),{size:14,bold:true})});
  // Cargas en barras. La punta de la flecha toca la barra por el lado del que viene la carga.
  const dimX=ns.map(n=>n.x),dimY=ns.map(n=>n.y),stack={},LT={color:COLOR.loadText,bold:true};
- const barLoads=loads.filter(l=>l.type!=="Node"&&Number.isFinite(l.v)&&l.v).map(l=>({l,e:list.find(e=>e.b.id===l.bar&&e.b.type==="Rigid")})).filter(o=>o.e);
+ const barLoads=loadList.filter(l=>l.type!=="Node"&&Number.isFinite(l.v)&&l.v).map(l=>({l,e:list.find(e=>e.b.id===l.bar&&e.b.type==="Rigid")})).filter(o=>o.e);
  const withUniform=new Set();
  barLoads.sort((a,b)=>(a.l.type==="Uniform"?0:1)-(b.l.type==="Uniform"?0:1)).forEach(({l,e})=>{
   const {g}=e,k=Math.sign(l.v),w=l.dir==="N"?[g.nx*k,g.ny*k]:[0,k],across=w[0]*g.nx+w[1]*g.ny,key=e.b.id+(across>0?"+":"-"),axial=Math.abs(across)<.2;
@@ -569,24 +592,24 @@ function buildScheme(m){return (v,s)=>{
    const xm=e.i.x+(e.j.x-e.i.x)*l.a/g.L,ym=e.i.y+(e.j.y-e.i.y)*l.a/g.L;if(g.beam)dimX.push(xm);else dimY.push(ym);
   }});
  // Cargas en nudos: la flecha llega al nudo, o sale de él si por ese lado hay una barra.
- const shown=$("reactionsToggle").checked&&last;
- loads.filter(l=>l.type==="Node").forEach(l=>{const n=at(l.node);if(!n)return;const [x,y]=pin(n),used=[...occ.get(n.id),...(sup.has(n.id)?[sup.get(n.id).d]:[])],hit=(a,b)=>Math.max(-1,...used.map(u=>u[0]*a+u[1]*b));
+ loadList.filter(l=>l.type==="Node").forEach(l=>{const n=at(l.node);if(!n)return;const [x,y]=pin(n),used=[...occ.get(n.id),...(sup.has(n.id)?[sup.get(n.id).d]:[])],hit=(a,b)=>Math.max(-1,...used.map(u=>u[0]*a+u[1]*b));
   [[l.fx,1,0],[l.fy,0,1]].forEach(([f,a,b])=>{if(!Number.isFinite(f)||!f)return;const k=Math.sign(f),ux=a*k,uy=b*k,arrive=hit(-ux,-uy)<=Math.max(.6,hit(ux,uy)),len=withUniform.has(n.id+k)&&b?62:42,[t,h]=arrive?[-len-8,-8]:[9,9+len];
-   s.arrow(x+ux*t,y+uy*t,x+ux*h,y+uy*h,COLOR.load,2.2);s.label(short(Math.abs(f))+" kN",arrive?arrowSpots(x+ux*t,y+uy*t,x+ux*h,y+uy*h):arrowSpots(x+ux*h,y+uy*h,x+ux*t,y+uy*t),LT)});
-  if(Number.isFinite(l.m)&&l.m){const cw=l.m>0,a0=-Math.PI*.95,a1=Math.PI*.35;s.arc(x,y,17,cw?a0:a1,cw?a1:a0,COLOR.load);s.block(x-17,y-17,34,34);s.label(short(Math.abs(l.m))+" kN·m",around(x,y,[24,34],-Math.PI/4),LT)}});
+   s.arrow(x+ux*t,y+uy*t,x+ux*h,y+uy*h,COLOR.load,2.2);s.label(l.label||short(Math.abs(f))+" kN",arrive?arrowSpots(x+ux*t,y+uy*t,x+ux*h,y+uy*h):arrowSpots(x+ux*h,y+uy*h,x+ux*t,y+uy*t),LT)});
+  if(Number.isFinite(l.m)&&l.m){const cw=l.m>0,a0=-Math.PI*.95,a1=Math.PI*.35;s.arc(x,y,17,cw?a0:a1,cw?a1:a0,COLOR.load);s.block(x-17,y-17,34,34);s.label(l.label||short(Math.abs(l.m))+" kN·m",around(x,y,[24,34],-Math.PI/4),LT)}});
  // Reacciones, detrás del símbolo del apoyo (la componente de su eje) o a su lado (la otra).
- if(shown)last.reactions.forEach(r=>{const n=at(r.node),q=n&&sup.get(n.id);if(!q)return;const [x,y]=pin(n),d=q.d,depth=SUPPORT_DEPTH[q.type],o=out(n),RT={color:COLOR.reactionText,bold:true},zero=t=>Number(fmt(t,2))===0;
+ const say=opt.label||((name,f)=>name+" = "+fmt(Math.abs(f),2));if(reactionList)reactionList.forEach(r=>{const n=at(r.node),q=n&&sup.get(n.id);if(!q)return;const [x,y]=pin(n),d=q.d,depth=SUPPORT_DEPTH[q.type],o=out(n),RT={color:COLOR.reactionText,bold:true},zero=t=>Number(fmt(t,2))===0;
   const hasM=!zero(r.M),far=depth+7+(hasM?14:0);
   [["H",r.H,1,0],["V",r.V,0,-1]].forEach(([name,f,a,b])=>{if(zero(f))return;const k=Math.sign(f),u=[a*k,b*k],on=Math.abs(d[0]*a+d[1]*b)>.5;let p,t;
    if(on){const near=[x+d[0]*far,y+d[1]*far],end=[x+d[0]*(far+36),y+d[1]*(far+36)],toward=u[0]*d[0]+u[1]*d[1]<0;[t,p]=toward?[end,near]:[near,end]}
    else{const e=[Math.abs(d[1]),Math.abs(d[0])],side=(e[0]*o[0]+e[1]*o[1])>=0?1:-1,c=[x+d[0]*Math.max(5,depth/2),y+d[1]*Math.max(5,depth/2)],gap=hasM?32:22,near=[c[0]+e[0]*side*gap,c[1]+e[1]*side*gap],end=[c[0]+e[0]*side*(gap+36),c[1]+e[1]*side*(gap+36)],toward=(u[0]*e[0]+u[1]*e[1])*side<0;[t,p]=toward?[end,near]:[near,end]}
    s.arrow(...t,...p,COLOR.reaction,2.2);
    const behind=(w,h)=>{const at=k=>[x+d[0]*(far+k),y+d[1]*(far+k)],mid=at(18),end=at(36);return d[0]?[[mid[0],mid[1]-h-4],[mid[0],mid[1]+h+4],[end[0]+d[0]*(w+4),end[1]]]:[[mid[0]+w+6,mid[1]],[mid[0]-w-6,mid[1]],[end[0],end[1]+d[1]*(h+4)]]};
-   s.label(name+" = "+fmt(Math.abs(f),2),on?behind:arrowSpots(...t,...p),RT)});
-  if(hasM){const c=Math.atan2(d[1],d[0]),cw=r.M>0,h=Math.PI*.42;s.arc(x,y,25,cw?c-h:c+h,cw?c+h:c-h,COLOR.reaction);s.label("M = "+fmt(Math.abs(r.M),2),around(x,y,[33,44],c+Math.PI/4),RT)}});
+   s.label(say(name,f),on?behind:arrowSpots(...t,...p),RT)});
+  if(hasM){const c=Math.atan2(d[1],d[0]),cw=r.M>0,h=Math.PI*.42;s.arc(x,y,25,cw?c-h:c+h,cw?c+h:c-h,COLOR.reaction);s.label(say("M",r.M),around(x,y,[33,44],c+Math.PI/4),RT)}});
+ if(opt.extra)opt.extra(v,s);
  s.place();
  // Cotas, por fuera de todo lo anterior: en x debajo y en y a la izquierda.
- if($("dimsToggle").checked){
+ if(dims){
   const uniq=a=>a.sort((p,q)=>p-q).filter((p,i)=>!i||p-a[i-1]>1e-6),o={color:COLOR.dim,width:1,obstacle:false},T={color:COLOR.dim};
   const bx={...s.box},xs=uniq(dimX),ys=uniq(dimY);
   if(xs.length>1){const y=bx.y1+13;s.line([[X(xs[0]),y],[X(xs[xs.length-1]),y]],o);xs.forEach(x=>s.line([[X(x)-3,y+3],[X(x)+3,y-3]],{...o,width:1.6}));xs.slice(1).forEach((x,i)=>{const t=short(x-xs[i])+" m",tight=measure(t,11)>X(x)-X(xs[i])-4;s.text(t,(X(x)+X(xs[i]))/2,y+(tight&&i%2?24:11),T)})}
@@ -699,6 +722,385 @@ function drawAll(){
  $("deformedTitle").textContent="Deformada"+(last.mode==="k"?" · amplificada; movimientos como coeficiente/EI":f>0?" · amplificada × "+Number(f.toPrecision(2)).toLocaleString("es-ES"):"");
  Object.entries({axialDiagram:"N",shearDiagram:"V",momentDiagram:"M"}).forEach(([id,key])=>{$(id).setAttribute("aria-label",$(id).dataset.name+": "+last.bars.filter(r=>r.type==="Rigid"||key==="N").map(r=>barLabel(r)+" de "+fmt(r.at(0)[key],2)+" a "+fmt(r.at(r.L,true)[key],2)).join("; "))});
 }
+// ===================== Procedimiento manual: áreas de momentos =====================
+// Vuelve a calcular el pórtico como en el examen, sin usar nada del cálculo matricial: reacciones y flectores por equilibrio,
+// movimientos por áreas de momentos (u = u_O + θ_O·d + Σ A_M·d/EI) y compatibilidad para las incógnitas hiperestáticas.
+// Solo para una cadena de barras rígidas inextensibles, con un tirante como máximo y grado 0, 1 o 2.
+// Componentes: 0 horizontal, 1 vertical, 2 giro. Movimientos u → , v ↓ , θ ↻ ; reacciones H → , V ↑ , M ↻ ; T de tracción.
+const REACTION=["H","V","M"],MOVE=["u","v","θ"];
+const BASE_TYPE={"1,1,1":"Fixed","1,1,0":"Pin","0,1,0":"RollerH","1,0,0":"RollerV","1,0,1":"Guide","0,0,0":""};
+// Descompone la ley de flectores de una barra en rectángulos, triángulos y parábolas. En cada estado hay como mucho una carga por barra.
+// Cada área: b base, h altura, A = coef·b·h, x del c.d.g. desde el inicio, s signo de M (en el sentido de la cadena) y su contorno.
+function momentAreas(law,L,tol){
+ const M=x=>law.M0+law.V0*x-law.q.y*x*x/2-law.pts.reduce((a,p)=>a+(p.a<x?p.py*(x-p.a):0),0),out=[];
+ const add=(form,coef,b,h,x,m,poly)=>{if(b*Math.abs(h)>tol*L)out.push({form,coef,b,h:Math.abs(h),A:coef*b*Math.abs(h),s:Math.sign(h),x,m,poly})};
+ const curve=(f,a,b)=>Array.from({length:25},(_,i)=>{const x=a+(b-a)*i/24;return [x,f(x)]});
+ const linear=(x0,x1,a,b)=>{
+  const l=x1-x0;if(Math.abs(a)<=tol)a=0;if(Math.abs(b)<=tol)b=0;
+  if(a*b<0){const z=l*Math.abs(a)/(Math.abs(a)+Math.abs(b));linear(x0,x0+z,a,0);linear(x0+z,x1,0,b);return}
+  const atEnd=Math.abs(b)>Math.abs(a),h=atEnd?a:b,d=(atEnd?b:a)-h;
+  add("rectángulo",1,l,h,x0+l/2,h/2,[[x0,0],[x0,h],[x1,h],[x1,0]]);
+  if(Math.abs(d)>tol)add("triángulo",1/2,l,d,atEnd?x1-l/3:x0+l/3,h+d/3,[[x0,h],[x0,a],[x1,b],[x1,h]]);
+ };
+ const a=M(0),b=M(L),f=law.q.y*L*L/8,zero=v=>Math.abs(v)<=tol;
+ if(zero(f)){const cuts=[0,...law.pts.map(p=>p.a),L];cuts.slice(1).forEach((x,k)=>{if(x-cuts[k]>1e-9*L)linear(cuts[k],x,M(cuts[k]),M(x))})}
+ else if(zero(b)&&zero((law.V0-law.q.y*L)*L))add("parábola tangente",1/3,L,a,L/4,.3*a,[[0,0],...curve(M,0,L)]);
+ else if(zero(a)&&zero(law.V0*L))add("parábola tangente",1/3,L,b,3*L/4,.3*b,[...curve(M,0,L),[L,0]]);
+ else{linear(0,L,a,b);add("parábola",2/3,L,f,L/2,(zero(a)?0:a/2)+(zero(b)?0:b/2)+.4*f,curve(M,0,L))}
+ return out;
+}
+function manualSolve(m){
+ const no=reason=>({ok:false,reason}),rigid=m.bars.filter(b=>b.type==="Rigid"),ties=m.bars.filter(b=>b.type==="Tie"),nodeOf=id=>m.nodes.find(n=>n.id===id);
+ if(m.axial)return no("está marcado «Incluir el EA de las barras rígidas», y a mano se trabaja con barras inextensibles");
+ if(ties.length>1)return no("hay "+ties.length+" tirantes, y a mano se resuelve con uno como máximo");
+ // --- La cadena: nudos y barras en orden ---
+ const barsAt=id=>rigid.filter(b=>b.i===id||b.j===id),end=m.nodes.find(n=>barsAt(n.id).length===1),chain=end?[end]:[],cb=[];
+ if(end&&m.nodes.every(n=>barsAt(n.id).length<3))for(let at=end,prev=null;;){const b=barsAt(at.id).find(v=>v!==prev);if(!b)break;const from=at;at=nodeOf(b.i===at.id?b.j:b.i);cb.push({b,from,to:at,g:barGeometry(m.nodes,rigid,from,at)});chain.push(at);prev=b}
+ if(!cb.length||cb.length!==rigid.length)return no("las barras rígidas no forman una única cadena (A–B–C…)");
+ const ix=id=>chain.findIndex(n=>n.id===id),EI0=cb[0].b.EI,size=cb.reduce((a,b)=>a+b.g.L,0);
+ cb.forEach(b=>{b.name=b.from.id+"–"+b.to.id;b.n=b.b.EI/EI0});
+ let tie=null;
+ if(ties.length){const t=ties[0],k=[ix(t.i),ix(t.j)],p=Math.max(...k),qId=k[0]===p?t.j:t.i;if(p<0)return no("el tirante no está unido a la cadena de barras");
+  const P=chain[p],Q=nodeOf(qId),L=Math.hypot(Q.x-P.x,Q.y-P.y);tie={p,q:ix(qId),P,Q,L,EA:t.EA,ex:(Q.x-P.x)/L,ey:(P.y-Q.y)/L,name:(ix(qId)<0?P.id+"–"+Q.id:Q.id+"–"+P.id)}} // e: de P a Q
+ // --- Clasificación: 3 ecuaciones de equilibrio para las reacciones y el tirante ---
+ const items=[];
+ chain.forEach((n,k)=>{const s=m.supports.find(v=>v.node===n.id);if(s)RESTRAINTS[s.type].forEach((r,c)=>{if(r)items.push({id:REACTION[c]+"_"+n.id,k,c,node:n.id,full:s.type})})});
+ if(tie)items.push({id:"T",tie:true});
+ const gh=items.length-3;
+ if(gh<0)return no("faltan coacciones");
+ if(gh>2)return no("es hiperestático de grado "+gh+", y a mano solo se resuelven los grados 0, 1 y 2");
+ // Movimiento que impide cada coacción, para un movimiento de sólido rígido (u, v, θ) de la cadena.
+ const rowOf=(k,c)=>c===2?[0,0,1]:c===1?[0,1,(chain[k].x-chain[0].x)/size]:[1,0,(chain[k].y-chain[0].y)/size];
+ const row=it=>{if(!it.tie)return rowOf(it.k,it.c);if(tie.q>=0)return [0,0,0];const a=rowOf(tie.p,0),b=rowOf(tie.p,1);return a.map((v,i)=>-(tie.ex*v+tie.ey*b[i]))};
+ const det=([a,b,c])=>a[0]*(b[1]*c[2]-b[2]*c[1])-a[1]*(b[0]*c[2]-b[2]*c[0])+a[2]*(b[0]*c[1]-b[1]*c[0]);
+ // --- Incógnitas hiperestáticas: el tirante si se puede cortar; después, reacciones del último apoyo, respetando el empotramiento ---
+ const keptAt=(kept,k)=>[0,1,2].map(c=>kept.some(i=>!i.tie&&i.k===k&&i.c===c)?1:0).join();
+ const subsets=gh===0?[[]]:gh===1?items.map(a=>[a]):items.flatMap((a,i)=>items.slice(i+1).map(b=>[a,b]));
+ const price=it=>it.tie?-1000:(it.full==="Fixed"?200:0)+10*(chain.length-1-it.k)+[1,3,2][it.c]-(it.k>0&&it.k<chain.length-1?25:0);
+ let best=null;
+ subsets.forEach(out=>{const kept=items.filter(i=>!out.includes(i));if(Math.abs(det(kept.map(row)))<1e-9||chain.some((n,k)=>BASE_TYPE[keptAt(kept,k)]===undefined))return;const cost=out.reduce((a,i)=>a+price(i),0);if(!best||cost<best.cost)best={cost,out,kept}});
+ if(!best)return no("no se encuentra una estructura base isostática sencilla");
+ const kept=best.kept,X=best.out.sort((a,b)=>(b.tie?1:0)-(a.tie?1:0)),keptTie=kept.some(i=>i.tie);
+ // Origen O: el nudo de la estructura base con más movimientos impedidos.
+ const count=k=>kept.filter(i=>!i.tie&&i.k===k).length,kO=chain.reduce((a,n,k)=>count(k)>count(a)?k:a,0),O=chain[kO];
+ // Fuerza de cada incógnita, en su sentido positivo, sobre los nudos de la cadena (fx →, fy ↓, m ↻).
+ const forcesOf=it=>it.tie?[{k:tie.p,fx:tie.ex,fy:tie.ey,m:0},...(tie.q>=0?[{k:tie.q,fx:-tie.ex,fy:-tie.ey,m:0}]:[])]:[{k:it.k,fx:it.c===0?1:0,fy:it.c===1?-1:0,m:it.c===2?1:0}];
+ // Una "fuente" es una fuerza concentrada (o la resultante de una uniforme) con su punto de aplicación; at la ordena en la cadena.
+ const nodal=(f,v=1,sym="")=>({k:f.k,at:f.k,x:chain[f.k].x,y:chain[f.k].y,fx:f.fx*v,fy:f.fy*v,m:f.m*v,sym});
+ const momentTerms=(src,x,y,sign=1)=>{const out=[],put=(f,d,sym,alone)=>{if(Math.abs(f*d)>1e-10*size)out.push({v:f*d*sign,t:alone?timesSym(Math.abs(f),sym):sym&&n3(Math.abs(f))==="1"?timesSym(Math.abs(d),sym):timesSym(Math.abs(f),sym)+"·"+n3(Math.abs(d))})};src.forEach(s=>{put(s.fy,s.x-x,s.sym);put(s.fx,s.y-y,s.sym);put(s.m,1,s.sym,true)});return out};
+ const sum=a=>a.reduce((s,v)=>s+v,0);
+ // Resuelve ecuaciones lineales de una en una, como a mano: siempre la que solo tiene una incógnita nueva.
+ // eqs: {coef:[…], rhs, …}. Devuelve los valores y el orden seguido; si no se puede de una en una, resuelve el sistema.
+ const stepwise=(eqs,n)=>{const val=Array(n).fill(null),log=[],left=[...eqs],tiny=1e-10*Math.max(1,size);
+  while(val.includes(null)){const e=left.find(q=>q.coef.filter((c,i)=>Math.abs(c)>tiny&&val[i]===null).length===1);
+   if(!e){const u=val.flatMap((v,i)=>v===null?[i]:[]),use=left.filter(q=>u.some(i=>Math.abs(q.coef[i])>tiny)),r=gaussian(use.map(q=>Float64Array.from(u,i=>q.coef[i])),Float64Array.from(use,q=>q.rhs-sum(q.coef.map((c,i)=>val[i]===null?0:c*val[i]))));if(use.length!==u.length||!r)return null;u.forEach((i,j)=>{val[i]=r[j]});log.push({eqs:use,find:u});break}
+   const i=e.coef.findIndex((c,j)=>Math.abs(c)>tiny&&val[j]===null);val[i]=(e.rhs-sum(e.coef.map((c,j)=>j===i||val[j]===null?0:c*val[j])))/e.coef[i];log.push({eqs:[e],find:[i]});left.splice(left.indexOf(e),1)}
+  return {val,log}};
+ // --- Un estado: fuerzas dadas sobre la estructura base ---
+ // Leyes por equilibrio, recorriendo la cadena: M0, V0 y N0 al inicio de cada barra, con las fuerzas que quedan detrás.
+ const chainLaws=(points,onBars)=>{let fx=0,fy=0,M=0;return cb.map(({g},k)=>{
+  points.filter(p=>p.k===k).forEach(p=>{fx+=p.fx;fy+=p.fy;M+=p.m});
+  const {c,s,L}=g,law={N0:-(c*fx+s*fy),V0:s*fx-c*fy,M0:M,q:{x:0,y:0},pts:[]};
+  onBars.filter(o=>o.k===k).forEach(o=>{const px=c*o.fx+s*o.fy,py=-s*o.fx+c*o.fy;if(o.a===undefined){law.q.x+=px;law.q.y+=py;fx+=o.fx*L;fy+=o.fy*L}else{law.pts.push({a:o.a,px,py});fx+=o.fx;fy+=o.fy}});
+  M+=law.V0*L-law.q.y*L*L/2-sum(law.pts.map(p=>p.py*(L-p.a)));return law})};
+ const coefMove=(k,c)=>c===2?[0,0,1]:c===1?[0,1,chain[k].x-O.x]:[1,0,chain[k].y-O.y];
+ const newState=(name,info,sources,onBars,tieForce)=>{
+  const st={name,sym:info.unknown?info.unknown.sym:"",...info,sources,onBars},scale=1e-10*size*Math.max(1e-12,...sources.map(s=>Math.max(Math.abs(s.fx),Math.abs(s.fy),Math.abs(s.m)/size)));
+  const equation=(e,term,coefF)=>({e,terms:term,rhs:-sum(term.map(t=>t.v)),coef:kept.map(it=>sum(forcesOf(it).map(coefF)))});
+  const plain=(key,sign)=>sources.filter(s=>Math.abs(s[key])>scale/size).map(s=>({v:sign*s[key],t:timesSym(Math.abs(s[key]),s.sym)}));
+  const eq=stepwise([equation("x",plain("fx",1),f=>f.fx),equation("m",momentTerms(sources,O.x,O.y),f=>f.fy*(chain[f.k].x-O.x)+f.fx*(chain[f.k].y-O.y)+f.m),equation("y",plain("fy",-1),f=>-f.fy)],3);
+  if(!eq)return null;
+  st.log=eq.log;st.react=eq.val.map(v=>Math.abs(v)*size<scale*1e2?0:v);
+  const all=[...sources,...kept.flatMap((it,i)=>st.react[i]?forcesOf(it).map(f=>nodal(f,st.react[i],st.sym)):[])];
+  st.T=keptTie?st.react[kept.findIndex(i=>i.tie)]:tieForce;
+  st.laws=chainLaws(all.filter(s=>s.k!==undefined),onBars);
+  // Momento en cada extremo de barra, con las fuerzas del lado que tenga menos términos; si empatan, con el que se vea "fuerza·distancia".
+  const shorter=(a,b)=>b.length<a.length||b.length===a.length&&!a.some(t=>/·/.test(t.t))&&b.some(t=>/·/.test(t.t))?b:a;
+  st.ends=cb.flatMap(({g,from,to},k)=>[from,to].map((n,e)=>{const cut=e?k+1-1e-6:k+1e-6,before=momentTerms(all.filter(s=>s.at<cut),n.x,n.y,g.side),after=momentTerms(all.filter(s=>s.at>cut),n.x,n.y,-g.side),terms=shorter(before,after);return {k,e,node:n.id,terms,M:sum(terms.map(t=>t.v))}}));
+  if(info.load&&info.load.type==="Point"&&info.a>1e-6&&info.a<cb[info.k].g.L-1e-6){const {x,y,at}=sources[0],before=momentTerms(all.filter(s=>s.at<at-1e-9),x,y,cb[info.k].g.side),after=momentTerms(all.filter(s=>s.at>at+1e-9),x,y,-cb[info.k].g.side),terms=shorter(before,after);st.under={terms,M:sum(terms.map(t=>t.v))}}
+  // Áreas y su c.d.g. en coordenadas de la página.
+  const tol=scale*10;st.areas=cb.flatMap(({g,from,name},k)=>momentAreas(st.laws[k],g.L,tol).map(a=>({...a,k,bar:name,G:{x:from.x+g.c*a.x,y:from.y-g.s*a.x}})));st.scale=Math.max(tol,sum(st.areas.map(a=>a.A))*size);
+  // Lo que cada área mueve al nudo k: gira lo que queda más allá de su c.d.g. (visto desde O), alejándolo de la cara traccionada.
+  st.parts=(k,c)=>st.areas.filter(a=>k>kO?a.k>=kO&&a.k<k:a.k>=k&&a.k<kO).map(a=>{const turn=(k>kO?-1:1)*a.s*a.A/cb[a.k].n,d=c===2?1:c===1?chain[k].x-a.G.x:chain[k].y-a.G.y;return {a,d,v:turn*d}});
+  // Movimientos del origen que no impide su apoyo: salen de los demás apoyos (o del tirante) de la estructura base.
+  st.areaSum=(k,c)=>sum(st.parts(k,c).map(p=>p.v));
+  const free=[0,1,2].filter(c=>!kept.some(i=>!i.tie&&i.k===kO&&i.c===c)),conds=kept.filter(i=>i.tie||i.k!==kO).map(it=>{
+   if(!it.tie)return {it,coef:free.map(c=>coefMove(it.k,it.c)[c]),rhs:-st.areaSum(it.k,it.c)};
+   const h=coefMove(tie.p,0),v=coefMove(tie.p,1);return {it,coef:free.map(c=>-(tie.ex*h[c]+tie.ey*v[c])),rhs:st.T*tie.L*EI0/tie.EA+tie.ex*st.areaSum(tie.p,0)+tie.ey*st.areaSum(tie.p,1)}});
+  const org=free.length?stepwise(conds,free.length):{val:[],log:[]};if(!org)return null;
+  st.org=[0,0,0];free.forEach((c,i)=>{st.org[c]=org.val[i]});st.orgLog=org.log.map(l=>({conds:l.eqs,find:l.find.map(i=>free[i])}));
+  st.move=(k,c)=>k<0?0:sum(coefMove(k,c).map((v,i)=>v*st.org[i]))+st.areaSum(k,c); // EI·movimiento
+  st.stretch=()=>-(tie.ex*st.move(tie.p,0)+tie.ey*st.move(tie.p,1))+tie.ex*st.move(tie.q,0)+tie.ey*st.move(tie.q,1);
+  return st;
+ };
+ // --- Estado I: un caso por carga ---
+ const states=[],direct={fx:0,fy:0};let failed=false;const push=st=>{if(st)states.push(st);else failed=true};
+ m.loads.forEach(l=>{
+  if(l.type==="Node"){if(!l.fx&&!l.fy&&!l.m)return;const k=ix(l.node);if(k<0){direct.fx+=l.fx;direct.fy+=l.fy}push(newState("I."+(states.length+1),{load:l,k},k<0?[]:[nodal({k,fx:l.fx,fy:l.fy,m:l.m})],[],0));return}
+  if(!l.v)return;
+  const k=cb.findIndex(b=>b.b.id===l.bar),{b,g,from}=cb[k],fx=l.dir==="N"?l.v*g.nx:0,fy=l.dir==="N"?l.v*g.ny:l.v,uniform=l.type==="Uniform",a=uniform?g.L/2:b.i===from.id?l.a:g.L-l.a,w=uniform?g.L:1;
+  push(newState("I."+(states.length+1),{load:l,k,a},[{at:k+Math.min(1-1e-5,Math.max(1e-5,a/g.L)),x:from.x+g.c*a,y:from.y-g.s*a,fx:fx*w,fy:fy*w,m:0}],[{k,fx,fy,...(uniform?{}:{a})}],0));
+ });
+ const nLoads=states.length;
+ // --- Estado II: cada incógnita con valor 1 ---
+ X.forEach((it,i)=>{it.sym=X.length>1?"X"+"₁₂"[i]:"X";push(newState("II."+(i+1),{unknown:it},forcesOf(it).map(f=>nodal(f,1,it.sym)),[],it.tie?1:0))});
+ if(failed)return no("la estructura base no se puede resolver con ecuaciones sencillas");
+ const I=states.slice(0,nLoads),II=states.slice(nLoads);
+ // --- Compatibilidad: movimiento nulo en el apoyo, o igual al alargamiento T·L/EA en el tirante (todo multiplicado por EI) ---
+ const relative=(st,it)=>it.tie?st.stretch():st.move(it.k,it.c),flexTie=tie?tie.L*EI0/tie.EA:0;
+ const D=X.map(it=>I.map(st=>relative(st,it))),F=X.map(it=>II.map(st=>relative(st,it))),A=F.map((r,i)=>r.map((v,j)=>v-(i===j&&X[i].tie?flexTie:0)));
+ const unit=X.map(it=>Math.sqrt(it.c===2?size:size**3)),An=A.map((r,i)=>r.map((v,j)=>v/unit[i]/unit[j])),big=Math.max(1e-300,...An.flat().map(Math.abs));
+ const dn=X.length===2?An[0][0]*An[1][1]-An[0][1]*An[1][0]:X.length?An[0][0]*big:1;
+ if(X.length&&(big<1e-9||Math.abs(dn)<1e-9*big*big))return no("con barras inextensibles, la flexión no basta para obtener "+X.map(x=>x.id.replace("_"," en ")).join(" y "));
+ const b=D.map(r=>-sum(r)),dA=X.length===2?A[0][0]*A[1][1]-A[0][1]*A[1][0]:0;
+ const value=X.length===2?[(b[0]*A[1][1]-A[0][1]*b[1])/dA,(A[0][0]*b[1]-b[0]*A[1][0])/dA]:X.map((_,i)=>b[i]/A[i][i]);
+ X.forEach((it,i)=>{it.value=value[i]});
+ // --- Suma de estados ---
+ const factor=states.map((st,i)=>i<nLoads?1:value[i-nLoads]),total=f=>sum(states.map((st,i)=>factor[i]*f(st)));
+ const T=tie?(keptTie?total(st=>st.T):X.find(i=>i.tie).value):0;
+ const reactions=items.filter(i=>!i.tie).map(it=>{const i=kept.indexOf(it);return {it,by:states.map(st=>i>=0?st.react[i]:st.unknown===it?1:0),value:i>=0?total(st=>st.react[i]):it.value}});
+ const ground=tie&&tie.q<0?{node:tie.Q.id,H:tie.ex*T-direct.fx,V:direct.fy-tie.ey*T}:null;
+ const laws=cb.map((_,k)=>({N0:total(s=>s.laws[k].N0),V0:total(s=>s.laws[k].V0),M0:total(s=>s.laws[k].M0),q:{x:total(s=>s.laws[k].q.x),y:total(s=>s.laws[k].q.y)},pts:I.flatMap(s=>s.laws[k].pts).sort((u,v)=>u.a-v.a)}));
+ const man={ok:true,gh,chain,bars:cb,tie,items,kept,keptTie,X,O,kO,EI0,size,states,I,II,D,F,A,flexTie,factor,T,reactions,ground,direct,laws,total,keptAt:k=>BASE_TYPE[keptAt(kept,k)]};
+ man.move=(k,c)=>total(st=>st.move(k,c));man.coefMove=coefMove;
+ man.scale=sum(states.map((st,i)=>Math.abs(factor[i])*st.scale));man.wanted=movesWanted(man);
+ // Consulta por nombre, para la validación: stateMove("I.1","u_D").
+ man.stateMove=(name,mv)=>{const [c,n]=mv.split("_");return states.find(s=>s.name===name).move(ix(n),MOVE.indexOf(c))};
+ man.lawBar=(law,k)=>manualBar(cb[k],law);
+ return man;
+}
+// Barra con su ley, en la forma que usan los diagramas (el recorrido va en el sentido de la cadena).
+function manualBar({b,g,from,to},law){
+ const at=(x,before=false)=>{let N=law.N0-law.q.x*x,V=law.V0-law.q.y*x,M=law.M0+law.V0*x-law.q.y*x*x/2;law.pts.forEach(p=>{if(before?p.a<x-1e-9:p.a<=x+1e-9){N-=p.px;V-=p.py;M-=p.py*(x-p.a)}});return {x,N,V,M:M*g.side}};
+ const cuts=[0,...law.pts.map(p=>p.a),g.L],candidates=[];
+ cuts.forEach((x,k)=>{candidates.push(at(x));if(k<cuts.length-1&&Math.abs(law.q.y)>1e-12){const x0=x+at(x).V/law.q.y;if(x0>x+1e-9&&x0<cuts[k+1]-1e-9)candidates.push(at(x0))}});
+ return {id:b.id,type:"Rigid",i:from.id,j:to.id,...g,at,pts:law.pts,q:law.q,candidates};
+}
+// Compara el procedimiento manual con el cálculo matricial, que es el que da los resultados de la página.
+function manualMatchesMatrix(man){
+ const groups=[],group=(name,unit,scale)=>{const g={name,unit,scale,rows:[]};groups.push(g);return (what,hand,matrix)=>g.rows.push({what,hand,matrix})};
+ const force=man.states.reduce((a,s,i)=>a+Math.abs(man.factor[i])*Math.max(...s.sources.map(q=>Math.abs(q.fx)+Math.abs(q.fy)+Math.abs(q.m)/man.size),0),0);
+ const re=group("Reacciones","kN, kN·m",force),find=n=>last.reactions.find(r=>r.node===n);
+ man.reactions.forEach(r=>re(r.it.id.replace("_"," en "),r.value,find(r.it.node)[REACTION[r.it.c]]));
+ if(man.ground)["H","V"].forEach(c=>re(c+" en "+man.ground.node,man.ground[c],find(man.ground.node)[c]));
+ if(man.tie)group("Esfuerzo del tirante","kN",force)("T",man.T,last.bars.find(r=>r.type==="Tie").Ni);
+ const fo=group("N, V y M en 5 secciones de cada barra","kN, kN·m",force);
+ man.bars.forEach((cb,k)=>{const hand=manualBar(cb,man.laws[k]),r=last.bars.find(v=>v.id===cb.b.id),same=r.i===cb.from.id;[0,.2137,.4871,.7713,1].forEach(t=>{const x=t*cb.g.L,h=hand.at(x,t===1),q=same?r.at(x,t===1):r.at(r.L-x,t===0);["N","V","M"].forEach(key=>fo(key+" en "+cb.name+", a "+fmt(x)+" m de "+cb.from.id,h[key],q[key]))})});
+ const f=last.mode==="k"?1:1e3,mv=group("Movimientos de los nudos",last.mode==="k"?"coeficiente/EI":"mm, mrad",man.scale/man.EI0*f);
+ man.chain.forEach((n,k)=>{const q=last.nodes.find(v=>v.id===n.id);[q.u,q.v,q.th].forEach((v,c)=>mv(MOVE[c]+" en "+n.id,man.move(k,c)/man.EI0*f,v*f))});
+ groups.forEach(g=>{const top=Math.max(1e-9,g.scale,...g.rows.map(r=>Math.max(Math.abs(r.hand),Math.abs(r.matrix))));g.diff=Math.max(...g.rows.map(r=>Math.abs(r.hand-r.matrix)));g.bad=g.rows.filter(r=>!(Math.abs(r.hand-r.matrix)<=1e-6*top));g.ok=!g.bad.length});
+ return {ok:groups.every(g=>g.ok),groups};
+}
+// --- Textos del procedimiento ---
+const n3=v=>{const a=Math.abs(v);if(!(a>1e-9))return "0";return (v<0?"−":"")+Number(a>=.01?a.toFixed(3):a.toPrecision(3))};
+const sub=id=>id.includes("_")?id.replace(/_(.*)/,"<sub>$1</sub>"):id;
+const joinTerms=t=>t.map((q,i)=>(q.v<0?(i?" − ":"−"):(i?" + ":""))+q.t).join("")||"0";
+const ARROWS={H:["→","←"],V:["↑","↓"],M:["↻","↺"],u:["→","←"],v:["↓","↑"],θ:["↻","↺"]};
+const sense=(kind,v)=>n3(v)==="0"?"":"\u00a0"+ARROWS[kind][v>0?0:1];
+// Valor con signo y su sentido real: un negativo lleva la flecha entre paréntesis, porque ya va en contra del sentido positivo.
+const signed=(v,sym,kind)=>timesSym(v,sym)+(!sense(kind,v)?"":v<0?"\u00a0("+sense(kind,v).trim()+")":sense(kind,v));
+const timesSym=(v,sym)=>sym?(n3(v)==="0"?"0":n3(v)==="1"?sym:n3(v)==="−1"?"−"+sym:n3(v)+"·"+sym):n3(v);
+const coefTerm=(c,name)=>({v:c,t:Math.abs(Math.abs(c)-1)<1e-9?name:n3(Math.abs(c))+"·"+name});
+function loadText(l,man){
+ const bar=()=>{const b=man.bars.find(v=>v.b.id===l.bar);return b.name};
+ if(l.type==="Node"){const f=[[l.fx,"→","←"," kN"],[l.fy,"↓","↑"," kN"],[l.m,"↻","↺"," kN·m"]].filter(q=>q[0]).map(([v,p,n,u])=>n3(Math.abs(v))+u+" "+(v>0?p:n));return f.join(" y ")+" en "+l.node}
+ const way=l.dir==="N"?"perpendicular a la barra":l.v>0?"↓":"↑";
+ return l.type==="Uniform"?n3(Math.abs(l.v))+" kN/m "+way+" en "+bar():n3(Math.abs(l.v))+" kN "+way+" en "+bar();
+}
+// Movimientos que hacen falta: los de las condiciones de apoyo, los de compatibilidad y los que quedan libres en apoyos y extremos.
+function movesWanted(man){
+ const list=new Map(),add=(k,c,why)=>{if(k<0)return;const id=k+","+c;if(!list.has(id))list.set(id,{k,c,id:MOVE[c]+"_"+man.chain[k].id,why:new Set()});list.get(id).why.add(why)},{tie}=man;
+ const rests=(k,c)=>man.kept.some(i=>!i.tie&&i.k===k&&i.c===c),viaTie=why=>[tie.p,tie.q].forEach(k=>{if(Math.abs(tie.ex)>1e-9&&!rests(k,0))add(k,0,why);if(Math.abs(tie.ey)>1e-9&&!rests(k,1))add(k,1,why)});
+ man.kept.forEach(i=>{if(i.tie)viaTie("base");else if(i.k!==man.kO)add(i.k,i.c,"base")});
+ man.X.forEach(i=>i.tie?viaTie("compat"):add(i.k,i.c,"compat"));
+ man.chain.forEach((n,k)=>{const has=c=>man.items.some(i=>!i.tie&&i.k===k&&i.c===c),any=[0,1,2].some(has),tip=k===0||k===man.chain.length-1;if(k!==man.kO&&(any||tip))[0,1].forEach(c=>{if(!has(c)&&man.states.some(s=>Math.abs(s.move(k,c))>1e-9*s.scale))add(k,c,"libre")})});
+ return [...list.values()].sort((a,b)=>a.k-b.k||a.c-b.c);
+}
+function procedureHTML(man,chk){
+ const {X,O,kO,tie,states,I,II,bars:cb,chain}=man,h=[],eq=lines=>h.push(`<div class="equation">${lines.join("\n")}</div>`),p=t=>h.push("<p>"+t+"</p>"),note=t=>h.push(`<p class="procedure-note">${t}</p>`),title=t=>h.push("<h3>"+t+"</h3>");
+ const table=(head,rows)=>h.push(`<div class="table-scroll"><table class="proc-table"><thead><tr>${head.map(t=>`<th>${t}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(t=>`<td>${t}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`);
+ const k=last.mode==="k",list=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" y "+a[a.length-1],heading=st=>`<p class="proc-state"><b>Estado ${st.name}</b> · ${st.unknown?`${st.sym} = ${sub(st.unknown.id)}${st.unknown.tie?" (tracción en el tirante)":""}, sin cargas`:loadText(st.load,man)}</p>`;
+ const multiples=cb.filter(b=>Math.abs(b.n-1)>1e-9),wanted=man.wanted,reactName=it=>it.tie?"T":sub(it.id);
+ // 1
+ title("1. Clasificar y elegir la incógnita hiperestática");
+ const byNode=chain.map((n,q)=>({n,its:man.items.filter(i=>!i.tie&&i.k===q)})).filter(v=>v.its.length);
+ p(`Pórtico de una sola cadena de barras: <b>${chain.map(n=>n.id).join("–")}</b>${tie?`, con el tirante ${tie.name}`:""}. Como es abierta, las incógnitas son las reacciones${tie?" y el esfuerzo T del tirante":""}.`);
+ h.push(`<ul>${byNode.map(v=>`<li>${v.n.id}, ${SUPPORT_SHORT[v.its[0].full].toLowerCase()}: ${list(v.its.map(reactName))}.</li>`).join("")}${tie?`<li>Tirante ${tie.name}: T${tie.q<0?` (las reacciones de ${tie.Q.id} salen después, con T)`:""}.</li>`:""}</ul>`);
+ eq([`Grado = ${man.items.length} incógnitas − 3 ecuaciones de equilibrio = <b>${man.gh}</b>${man.gh?"":" → isostático"}`]);
+ if(X.length){
+  const change=byNode.map(v=>{const q=v.its[0].k,now=man.keptAt(q),was=v.its[0].full;return now===was?"":now?`${v.n.id} pasa de ${SUPPORT_SHORT[was].toLowerCase()} a ${SUPPORT_SHORT[now].toLowerCase()}`:`${v.n.id} queda sin apoyo`}).filter(Boolean);
+  p(`Se elige${X.length>1?"n":""} como incógnita${X.length>1?"s":""}: ${list(X.map(x=>`<b>${x.sym} = ${sub(x.id)}</b>`))}${X[0].tie?" (el esfuerzo del tirante, positivo a tracción)":""}. Estructura base isostática: ${list([...(X[0].tie?["se corta el tirante"]:[]),...change])}.`);
+ }else p("No hay incógnita hiperestática: basta el equilibrio. Las áreas de momentos dan después los movimientos.");
+ note("Signos: H → positiva, V ↑ positiva; momentos y giros ↻ positivos; u → y v ↓ positivos. M positivo tracciona la cara inferior en dinteles y la interior en pilares.");
+ // 2
+ title("2. Separar en estados");
+ h.push(`<ul>${I.map(s=>`<li><b>Estado ${s.name}</b>: ${loadText(s.load,man)}.</li>`).join("")||"<li>No hay cargas.</li>"}${II.map(s=>`<li><b>Estado ${s.name}</b>: solo la incógnita ${s.sym} = ${sub(s.unknown.id)}. Todo queda multiplicado por ${s.sym}.</li>`).join("")}</ul>`);
+ eq([`Pórtico real = ${states.map(s=>s.name).join(" + ")||"0"}`]);
+ // 3
+ title("3. Reacciones y diagrama de momentos de cada estado");
+ if(II.length)note(`En ${II.length>1?"los estados":"el estado"} II los sentidos dibujados son los que corresponden a ${list(X.map(x=>x.sym))} positiva${X.length>1?"s":""}.`);
+ states.forEach((st,n)=>{
+  h.push(heading(st));if(st.k<0){p(`La carga va directamente al apoyo ${st.load.node}: no produce flexión en la cadena.`);return}
+  h.push(`<div class="proc-diagrams"><div class="diagram-box"><h3>Cargas y reacciones</h3><canvas class="plot" id="procScheme${n}"></canvas></div><div class="diagram-box"><h3>M (kN·m), en la cara traccionada</h3><canvas class="plot" id="procMoment${n}"></canvas></div></div>`);
+  const names={x:"ΣF→ = 0",y:"ΣF↑ = 0",m:`ΣM<sub>${O.id}</sub> = 0`},lines=[];
+  st.log.forEach(({eqs,find})=>{
+   eqs.forEach((e,q)=>{const t=[...e.terms,...e.coef.flatMap((c,i)=>Math.abs(c)>1e-9?[coefTerm(c,reactName(man.kept[i]))]:[])],solo=find.length===1&&q===0,it=man.kept[find[0]];
+    lines.push(`${names[e.e]}:  ${joinTerms(t)} = 0${solo?`  →  ${reactName(it)} = ${it.tie?timesSym(st.react[find[0]],st.sym):signed(st.react[find[0]],st.sym,REACTION[it.c])}`:""}`)});
+   if(find.length>1)lines.push("Resolviendo el sistema:  "+find.map(i=>`${reactName(man.kept[i])} = ${timesSym(st.react[i],st.sym)}`).join(";  "))});
+  eq(["<b>Reacciones</b>",...lines]);
+  const seen=[],M=["<b>Momentos flectores</b>"],none=[];
+  st.ends.forEach(e=>{const twin=st.ends.filter(q=>q.node===e.node);if(twin.every(q=>Math.abs(q.M-e.M)<1e-9*st.scale)){if(seen.includes(e.node))return;seen.push(e.node)}
+   const name=`M<sub>${e.node}</sub>`+(twin.some(q=>Math.abs(q.M-e.M)>1e-9*st.scale)?` (${cb[e.k].name})`:"");if(n3(e.M)==="0"&&e.terms.length<2){none.push(name);return}M.push(`${name} = ${[...new Set([joinTerms(e.terms),timesSym(e.M,st.sym)])].join(" = ")}${n3(e.M)==="0"?"":"   tracciona la cara "+faceName(cb[e.k].g,e.M)}`)});
+  if(none.length)M.splice(1,0,none.join(" = ")+" = 0");
+  if(st.under)M.push(`M bajo la carga = ${joinTerms(st.under.terms)} = ${n3(st.under.M)}${n3(st.under.M)==="0"?"":"   tracciona la cara "+faceName(cb[st.k].g,st.under.M)}`);
+  st.laws.forEach((l,q)=>{if(Math.abs(l.q.y)>1e-12)M.push(`Parábola en ${cb[q].name}:  ${Math.abs(Math.abs(l.q.y)-Math.abs(st.load.v))>1e-9?`q⊥ = ${n3(Math.abs(l.q.y))} kN/m (parte de q perpendicular a la barra);  f = q⊥·L²/8`:"f = q·L²/8"} = ${n3(Math.abs(l.q.y))}·${n3(cb[q].g.L)}²/8 = ${n3(Math.abs(l.q.y)*cb[q].g.L**2/8)}`)});
+  eq(M);
+ });
+ // 4
+ title("4. Movimientos por áreas de momentos");
+ const free=[0,1,2].filter(c=>!man.kept.some(i=>!i.tie&&i.k===kO&&i.c===c)),oId=c=>`${MOVE[c]}<sub>${O.id}</sub>`;
+ p(`Se parte de <b>${O.id}</b> (${SUPPORT_SHORT[man.keptAt(kO)].toLowerCase()} en la estructura base), donde ${list([0,1,2].filter(c=>!free.includes(c)).map(c=>oId(c)+" = 0"))}. Cada área A<sub>M</sub> gira lo que queda al otro lado de su centro de gravedad y lo mueve A<sub>M</sub>·d/EI:`);
+ eq([`u = u<sub>${O.id}</sub> + θ<sub>${O.id}</sub>·d + Σ(A<sub>M</sub>·d)/EI     d vertical  →  mueve en horizontal (→ ←)`,`v = v<sub>${O.id}</sub> + θ<sub>${O.id}</sub>·d + Σ(A<sub>M</sub>·d)/EI     d horizontal  →  mueve en vertical (↑ ↓)`]);
+ note("Sentido: la cara traccionada se estira, así que el nudo gira hacia la cara contraria. d es la distancia del c.d.g. del área al nudo; solo cuentan las áreas situadas entre "+O.id+" y el nudo."+(multiples.length?` EI es la rigidez de ${cb[0].name}; ${list(multiples.map(b=>`${b.name} tiene ${n3(b.n)}·EI`))}, y sus áreas se dividen por ese número.`:""));
+ if(free.length)p(`${list(free.map(oId))} no ${free.length>1?"son nulos":"es nulo"}: se obtiene${free.length>1?"n":""} de ${man.kept.filter(i=>i.tie||i.k!==kO).map(i=>i.tie?"que el tirante se alarga T·L/EA":`${MOVE[i.c]}<sub>${i.node}</sub> = 0`).join(" y ")}.`);
+ states.forEach((st,n)=>{
+  h.push(heading(st));if(!st.areas.length){p("No hay flectores, así que no hay áreas.")}
+  else{
+   h.push(`<div class="diagram-box proc-areas"><h3>Áreas y centros de gravedad</h3><canvas class="plot" id="procArea${n}"></canvas></div>`);
+   const times=v=>st.sym?n3(v)+"·"+st.sym:n3(v),FR={"0.5":"½·","1":""},part=wanted.map(w=>st.parts(w.k,w.c));
+   table(["Área","Barra y forma","A<sub>M</sub> (kN·m²)","c.d.g. (x; y)",...wanted.map(w=>`${w.c===2?"A<sub>M</sub>":"A<sub>M</sub>·d"} para ${sub(w.id)}`)],[
+    ...st.areas.map((a,i)=>[`A<sub>${i+1}</sub>`,`${a.bar}, ${a.form}`,`${a.form.startsWith("parábola")?(a.coef>.5?"⅔·":"⅓·"):FR[a.coef]}${n3(a.b)}·${times(a.h)} = ${times(a.A)}${Math.abs(cb[a.k].n-1)>1e-9?`; /${n3(cb[a.k].n)} = ${times(a.A/cb[a.k].n)}`:""}`,`${n3(a.G.x)}; ${n3(a.G.y)}`,
+     ...part.map((l,q)=>{const t=l.find(v=>v.a===a);if(!t)return "—";return wanted[q].c===2?`<b>${times(Math.abs(t.v))}${sense("θ",t.v)}</b>`:n3(t.d)==="0"?"d = 0":`${n3(a.A/cb[a.k].n)}·${n3(Math.abs(t.d))} = <b>${times(Math.abs(t.v))}${sense(MOVE[wanted[q].c],t.v)}</b>`})]),
+    ["Σ","","","",...wanted.map(w=>{const v=st.areaSum(w.k,w.c);return n3(v)==="0"?"0": `<b>${timesSym(Math.abs(v),st.sym)}${sense(MOVE[w.c],v)}</b>`})]]);
+  }
+  const L=[],orgTerm=(c,co)=>coefTerm(co,"EI·"+oId(c)),sumTerm=(v,sym=st.sym)=>n3(v)==="0"?[]:[{v,t:timesSym(Math.abs(v),sym)}];
+  st.orgLog.forEach(({conds,find})=>{
+   conds.forEach((c,q)=>{const lhs=c.it.tie?"EI·δ":`EI·${MOVE[c.it.c]}<sub>${c.it.node}</sub>`,area=c.it.tie?-(tie.ex*st.areaSum(tie.p,0)+tie.ey*st.areaSum(tie.p,1)):st.areaSum(c.it.k,c.it.c),rhs=c.it.tie?`T·L·EI/EA = ${timesSym(st.T*man.flexTie,st.sym)}`:"0";
+    L.push(`${lhs} = ${joinTerms([...c.coef.flatMap((v,i)=>Math.abs(v)>1e-9?[orgTerm(free[i],v)]:[]),...sumTerm(area)])} = ${rhs}${find.length===1&&q===0?`  →  EI·${oId(find[0])} = ${signed(st.org[find[0]],st.sym,MOVE[find[0]])}`:""}`)});
+   if(find.length>1)L.push("Resolviendo el sistema:  "+find.map(c=>`EI·${oId(c)} = ${signed(st.org[c],st.sym,MOVE[c])}`).join(";  "))});
+  wanted.filter(w=>w.why.has("compat")||w.why.has("libre")||man.keptTie).forEach(w=>{const co=man.coefMove(w.k,w.c),t=[...[0,1,2].flatMap(c=>n3(st.org[c])==="0"||Math.abs(co[c])<1e-9&&(c!==2||w.c===2)?[]:[{v:st.org[c]*co[c]||0,t:timesSym(Math.abs(st.org[c]),st.sym)+(c===2&&w.c!==2?"·"+n3(Math.abs(co[c])):"")}]),...sumTerm(st.areaSum(w.k,w.c))],v=st.move(w.k,w.c);
+   L.push(`EI·${sub(w.id)} = ${t.length>1||/·/.test((t[0]||{t:""}).t)&&!st.sym?joinTerms(t)+" = ":""}<b>${signed(v,st.sym,MOVE[w.c])}</b>`)});
+  if(L.length)eq(L);
+ });
+ // 5
+ title("5. Ecuación de compatibilidad");
+ const dTerms=tie?[[-tie.ex,tie.P,0,tie.p],[-tie.ey,tie.P,1,tie.p],...(tie.q>=0?[[tie.ex,tie.Q,0,tie.q],[tie.ey,tie.Q,1,tie.q]]:[])].filter(t=>Math.abs(t[0])>1e-9&&!man.kept.some(i=>!i.tie&&i.k===t[3]&&i.c===t[2])):[];
+ if(!X.length)p("El pórtico es isostático: no hace falta.");
+ X.forEach((x,i)=>{
+  const terms=[...I.map((s,q)=>({v:man.D[i][q],t:n3(Math.abs(man.D[i][q]))})),...II.map((s,q)=>({v:man.F[i][q],t:timesSym(Math.abs(man.F[i][q]),s.sym)}))].filter(t=>n3(t.v)!=="0");
+  if(x.tie){
+   const diagonal=Math.abs(tie.ex)>1e-9&&Math.abs(tie.ey)>1e-9;
+   p(`<b>${x.sym}</b>: los extremos del tirante se separan lo mismo que se alarga, δ = T·L/EA.${diagonal?" Como es diagonal, los movimientos se proyectan sobre su dirección.":""}`);
+   eq([`L = ${n3(tie.L)} m${diagonal?`;  |Δx|/L = ${n3(Math.abs(tie.ex))};  |Δy|/L = ${n3(Math.abs(tie.ey))}`:""}`,`δ = ${joinTerms(dTerms.map(([c,n,q])=>coefTerm(c,`${MOVE[q]}<sub>${n.id}</sub>`)))}`,
+    ...states.map((s,q)=>`EI·δ (${s.name}) = ${joinTerms(dTerms.map(([c,,w,kk])=>({v:c*Math.sign(s.move(kk,w)||1),t:(Math.abs(Math.abs(c)-1)<1e-9?"":n3(Math.abs(c))+"·")+timesSym(Math.abs(s.move(kk,w)),s.sym)})).filter(t=>!/(^|·)0$/.test(t.t)))} = ${timesSym(s.stretch(),s.sym)}`.replace(/ = (\S+) = \1$/," = $1")),
+    `EI·T·L/EA = ${n3(tie.L)}·${k?`EI/(${n3(tie.EA/man.EI0)}·EI)`:`${n3(man.EI0)}/${n3(tie.EA)}`}·${x.sym} = ${timesSym(man.flexTie,x.sym)}`,
+    `<b>${joinTerms(terms)} = ${timesSym(man.flexTie,x.sym)}</b>`]);
+  }else{p(`<b>${x.sym}</b>: el apoyo ${x.node} impide ${["el movimiento horizontal","el movimiento vertical","el giro"][x.c]}, así que ${MOVE[x.c]}<sub>${x.node}</sub> = 0.`);eq([`EI·${MOVE[x.c]}<sub>${x.node}</sub> = <b>${joinTerms(terms)} = 0</b>`])}
+ });
+ // 6
+ title("6. Despejar, sumar estados y leyes finales");
+ if(X.length){
+  const said=x=>`<b>${x.sym} = ${n3(x.value)}</b>  →  ${sub(x.id)} = ${n3(Math.abs(x.value))} ${x.tie?"kN de "+(x.value<0?"compresión":"tracción"):(x.c===2?"kN·m":"kN")+sense(REACTION[x.c],x.value)}`;
+  const b=man.D.map(r=>-r.reduce((a,v)=>a+v,0));
+  if(X.length===1)eq([`${timesSym(man.A[0][0],X[0].sym)} = ${n3(b[0])}  →  X = ${n3(b[0])}/${man.A[0][0]<0?"(":""}${n3(man.A[0][0])}${man.A[0][0]<0?")":""}`,said(X[0])]);
+  else eq([...man.A.map((r,i)=>`${joinTerms(r.map((v,j)=>({v,t:timesSym(Math.abs(v),X[j].sym)})).filter(t=>n3(t.v)!=="0"))} = ${n3(b[i])}`),...X.map(said)]);
+  if(tie&&man.T<-1e-9)note("El tirante sale comprimido: un cable no podría trabajar así.");
+ }
+ const row=(name,f,fin,unit)=>[name,...states.map((s,i)=>n3(f(s)*man.factor[i])),`<b>${fin}</b> ${unit}`],rows=[];
+ man.reactions.forEach(r=>rows.push(["Reacción "+sub(r.it.id),...r.by.map((v,i)=>n3(v*man.factor[i])),`<b>${n3(Math.abs(r.value))}${sense(REACTION[r.it.c],r.value)}</b> ${r.it.c===2?"kN·m":"kN"}`]));
+ if(tie)rows.push(row("Tirante T",s=>s.T,n3(man.T),"kN"));
+ const finalBars=cb.map((b,q)=>manualBar(b,man.laws[q]));
+ cb.forEach((b,q)=>[0,1].forEach(e=>{const f=s=>s.ends[2*q+e].M,M=man.total(f),other=e?q+1:q-1;if(!e&&q&&Math.abs(man.total(s=>s.ends[2*q-1].M)-M)<1e-9*man.scale)return;
+  const same=cb[other]&&Math.abs(man.total(s=>s.ends[2*other+(e?0:1)].M)-M)<1e-9*man.scale;rows.push(row(`Flector M<sub>${(e?b.to:b.from).id}</sub>${cb[other]&&!same?` (${b.name})`:""}`,f,n3(M),"kN·m"))}));
+ const moves=wanted.filter(w=>!man.items.some(i=>!i.tie&&i.k===w.k&&i.c===w.c)); // los que no impide ningún apoyo del pórtico real
+ moves.forEach(w=>rows.push(row("EI·"+sub(w.id),s=>s.move(w.k,w.c),n3(Math.abs(man.move(w.k,w.c)))+sense(MOVE[w.c],man.move(w.k,w.c)),"")));
+ p(states.length>1?"Suma de estados"+(X.length?`, con ${list(X.map(x=>`${x.sym} = ${n3(x.value)}`))}:`:":"):"Resultados:");
+ table(["",...states.map(s=>s.unknown?`${s.name} (× ${s.sym})`:s.name),"Final"],rows);
+ const extra=[];
+ if(man.ground)extra.push(`Reacciones en ${tie.Q.id}, con T:  H = ${n3(Math.abs(man.ground.H))}${sense("H",man.ground.H)} kN;  V = ${n3(Math.abs(man.ground.V))}${sense("V",man.ground.V)} kN`);
+ moves.forEach(w=>{const v=man.move(w.k,w.c);if(n3(v)==="0")extra.push(sub(w.id)+" = 0");else extra.push(`${sub(w.id)} = ${n3(Math.abs(v))}/EI${k?"":` = ${n3(Math.abs(v)/man.EI0*1e3)} mm`}${sense(MOVE[w.c],v)}`)});
+ if(!X.length&&free.includes(2)){const v=man.move(kO,2);extra.push(`θ<sub>${O.id}</sub> = ${n3(Math.abs(v))}/EI${k?"":` = ${n3(Math.abs(v)/man.EI0*1e3)} mrad`}${sense("θ",v)}`)}
+ if(extra.length)eq(extra);
+ p("Leyes finales, con x desde el primer nudo de cada barra (m), N y V en kN y M en kN·m:");
+ const poly=c=>joinTerms(c.map((v,i)=>({v,t:i&&n3(Math.abs(v))==="1"?["","x","x²"][i]:n3(Math.abs(v))+["","·x","·x²"][i]})).filter(t=>!/^0(·|$)/.test(t.t)));
+ table(["Barra","Tramo","N","V","M","M al inicio → al final","M máx. (V = 0)"],cb.flatMap((b,q)=>{const l=man.laws[q],r=finalBars[q],sd=b.g.side,cuts=[...new Set([0,...l.pts.map(v=>v.a),b.g.L])].filter((x,i,a)=>!i||x-a[i-1]>1e-9);
+  return cuts.slice(1).map((x1,i)=>{const x0=cuts[i],on=l.pts.filter(v=>v.a<=x0+1e-9),s=g=>on.reduce((a,v)=>a+g(v),0),peak=r.candidates.find(c=>c.x>x0+1e-9&&c.x<x1-1e-9);
+   return [b.name,cuts.length>2?`${n3(x0)} ≤ x ≤ ${n3(x1)}`:`0 ≤ x ≤ ${n3(x1)}`,poly([l.N0-s(v=>v.px),-l.q.x]),poly([l.V0-s(v=>v.py),-l.q.y]),poly([sd*(l.M0+s(v=>v.py*v.a)),sd*(l.V0-s(v=>v.py)),-sd*l.q.y/2]),`${n3(r.at(x0).M)} → ${n3(r.at(x1,true).M)}`,peak?`<b>${n3(peak.M)}</b> a ${n3(peak.x)} m de ${b.from.id}`:"—"]})}));
+ // 7
+ title("7. Comprobación con el cálculo matricial");
+ h.push(verdict(chk));
+ table(["Qué se compara","Valores","Diferencia máxima",""],chk.groups.map(g=>[g.name,g.rows.length,`${g.diff<5e-7?"&lt; 0.000001":fmt(g.diff,6)} (${g.unit})`,g.ok?'<span class="equilibrium-residual ok">✓</span>':'<span class="equilibrium-residual error">✗</span>']));
+ const bad=chk.groups.flatMap(g=>g.bad.map(r=>[r.what,n3(r.hand),n3(r.matrix)]));
+ if(bad.length)table(["No coincide","A mano","Matricial"],bad.slice(0,12));
+ return h.join("");
+}
+const verdict=chk=>chk.ok?'<p><span class="equilibrium-residual ok">✓ Verificado: las cifras obtenidas a mano coinciden con las del cálculo matricial.</span></p>'
+ :'<p><span class="equilibrium-residual error">✗ Atención: el procedimiento manual no coincide con el cálculo matricial. No lo uses sin revisarlo: al final se indica qué cifras difieren.</span></p>';
+function renderProcedure(){
+ const man=last.manual,host=$("procedureContent");
+ if(!man.ok){host.innerHTML=`<p>Para este pórtico no hay procedimiento manual: ${man.reason}.</p><p class="procedure-note">El paso a paso solo se hace para una única cadena de barras, con un tirante como máximo y grado de hiperestatismo 0, 1 o 2. Los resultados de la página, calculados con el método matricial, sí son válidos.</p>`;return}
+ const chk=manualMatchesMatrix(man);
+ host.innerHTML=verdict(chk)+'<p class="procedure-note">Los resultados de la página se calculan con el método matricial. Aquí se resuelve el mismo pórtico como en el examen, solo con equilibrio y áreas de momentos, y al final se comparan.</p>'+procedureHTML(man,chk);
+ drawProcedure();
+}
+function resetProcedure(){$("procedureContent").innerHTML='<p class="procedure-note">Los resultados han cambiado. Vuelve a calcular para actualizar el procedimiento.</p>'}
+// --- Dibujos del procedimiento ---
+function drawProcedure(){
+ const man=last&&last.manual;if(!man||!man.ok||!$("procedureBox").open)return;
+ man.states.forEach((st,n)=>{
+  const put=(id,ns,maxH,build,label)=>{const c=$(id);if(c&&c.clientWidth){paint(id,compose(ns,c.clientWidth,maxH,build));c.setAttribute("aria-label",label)}};
+  const ns=[...man.chain,...(man.keptTie&&man.tie.q<0?[man.tie.Q]:[])];
+  put("procScheme"+n,ns,130,buildScheme(stateModel(man,st,ns),stateOptions(man,st)),`Estado ${st.name}: cargas y reacciones`);
+  const M="Estado "+st.name+": "+st.ends.map(e=>`M en ${e.node} ${timesSym(e.M,st.sym)}`).join("; ");
+  put("procMoment"+n,man.chain,130,buildStateMoment(man,st,false),M);
+  put("procArea"+n,man.chain,150,buildStateMoment(man,st,true),st.areas.map((a,i)=>`A${i+1} = ${n3(a.A)}, c.d.g. (${n3(a.G.x)}; ${n3(a.G.y)})`).join("; "));
+ });
+}
+function stateModel(man,st,ns){
+ const list=man.bars.map(b=>({b:b.b,i:b.from,j:b.to,g:b.g}));
+ if(man.keptTie){const {P,Q}=man.tie;list.push({b:{id:-1,type:"Tie"},i:P,j:Q,g:barGeometry(last.nodes,last.bars.filter(b=>b.type==="Rigid"),P,Q)})}
+ return {ns,at:id=>ns.find(n=>n.id===id),list};
+}
+function stateOptions(man,st){
+ const {tie,X}=man,x=st.unknown,supports=man.chain.map((n,k)=>({node:n.id,type:man.keptAt(k)})).filter(q=>q.type);
+ if(man.keptTie&&tie.q<0)supports.push({node:tie.Q.id,type:"Pin"});
+ let loads=st.load?[st.load]:[];
+ if(x&&!x.tie)loads=[{type:"Node",node:x.node,fx:x.c===0?1:0,fy:x.c===1?-1:0,m:x.c===2?1:0,label:x.sym}];
+ if(st.load&&st.load.type==="Point"){const b=man.bars[st.k];if(b.b.i!==b.from.id)loads=[{...st.load,a:b.g.L-st.load.a}]}
+ const reactions=man.chain.map((n,k)=>{const v=[0,1,2].map(c=>{const i=man.kept.findIndex(q=>!q.tie&&q.k===k&&q.c===c);return i<0?0:st.react[i]});return {node:n.id,H:v[0],V:v[1],M:v[2]}});
+ const text=v=>timesSym(Math.abs(v),st.sym);
+ return {supports,loads,reactions,dims:false,label:(name,v)=>name+" = "+text(v),extra:(v,s)=>{
+  // Esfuerzo del tirante sobre los nudos: tira de cada uno hacia el otro extremo.
+  if(!(x&&x.tie)&&!(man.keptTie&&n3(st.T)!=="0"))return;
+  const pull=(n,ux,uy)=>{const k=st.T<0?-1:1,a=[v.X(n.x)+ux*8,v.Y(n.y)+uy*8],b=[a[0]+ux*36,a[1]+uy*36],[p,q]=k>0?[a,b]:[b,a];s.arrow(...p,...q,COLOR.tie,2.2);s.label(x?st.sym:"T = "+text(st.T),arrowSpots(...q,...p),{color:COLOR.tie,bold:true})};
+  pull(tie.P,tie.ex,tie.ey);if(tie.q>=0)pull(tie.Q,-tie.ex,-tie.ey);
+ }};
+}
+function buildStateMoment(man,st,areas){return (v,s)=>{
+ const pin=n=>[v.X(n.x),v.Y(n.y)],room=Math.min(v.w||Infinity,v.h||Infinity),amp=Math.max(26,Math.min(56,Number.isFinite(room)?room*.34:56));
+ const laws=man.bars.map((b,k)=>{const r=manualBar(b,st.laws[k]);return {b,r,pts:lawPoints(r,"M")}}),max=Math.max(...laws.flatMap(l=>l.pts.map(p=>Math.abs(p.v)))),f=max>1e-9*st.scale?amp/max:0;
+ // Punto a distancia x del inicio de la barra y ordenada m, con m en el sentido de la cadena.
+ const point=(b,x,m)=>{const [x0,y0]=pin(b.from),{c,s:sn,nx,ny,side}=b.g;return [x0+c*x*v.scale+nx*side*m*f,y0+sn*x*v.scale+ny*side*m*f]};
+ man.bars.forEach(b=>s.line([pin(b.from),pin(b.to)],{color:COLOR.bar,width:2.4}));
+ laws.forEach(({b,pts})=>{const l=pts.map(p=>point(b,p.x,p.v*b.g.side));if(!f||pts.every(p=>Math.abs(p.v)*f<.3))return;
+  if(!areas)s.line([point(b,0,0),...l,point(b,b.g.L,0)],{fill:COLOR.M,alpha:.13,stroke:false,obstacle:false});
+  s.line([point(b,0,0),...l,point(b,b.g.L,0)],{color:COLOR.M,width:1.8})});
+ if(areas)st.areas.forEach((a,i)=>{const b=man.bars[a.k];
+  s.line(a.poly.map(([x,m])=>point(b,x,m)),{fill:AREA_FILL[i%AREA_FILL.length],alpha:.3,color:COLOR.M,width:.8,dash:[3,3],obstacle:false});
+  const g=pin(a.G);s.line([g,point(b,a.x,a.m)],{color:COLOR.text,width:.8,dash:[2,2],obstacle:false});s.circle(g[0],g[1],3,{fill:COLOR.text,width:0});s.block(g[0]-3,g[1]-3,6,6);
+  const d=[b.g.nx*b.g.side*a.s,b.g.ny*b.g.side*a.s];
+  s.label("A"+String(i+1).replace(/\d/g,t=>"₀₁₂₃₄₅₆₇₈₉"[t]),(w,h)=>[-1,1].flatMap(k=>[0,.8,-.8,1.6,-1.6].map(t=>[g[0]+d[0]*k*(w+5)+b.g.c*t*(w+4),g[1]+d[1]*k*(h+5)+b.g.s*t*(h+4)])),{bold:true})});
+ else{
+  const done=[];
+  const put=(b,x,M,node)=>{if(n3(M)==="0"||done.some(q=>q.node&&q.node===node&&Math.abs(q.M-M)<1e-9*st.scale))return;done.push({node,M});
+   const c=point(b,x,M*b.g.side),k=Math.sign(M),d=[b.g.nx*k,b.g.ny*k],inward=x<b.g.L/2?1:-1;
+   s.label(timesSym(M,st.sym),(w,h)=>[3,11,20,30].flatMap(gap=>[0,.35,-.35,.7,-.7,1,-1,1.5].map(t=>{const o=w*Math.abs(d[0])+h*Math.abs(d[1])+gap,j=inward*t*(Math.abs(b.g.c)*w+Math.abs(b.g.s)*h);return [c[0]+d[0]*o+b.g.c*j,c[1]+d[1]*o+b.g.s*j]})),{color:COLOR.loadText,bold:true})};
+  laws.forEach(({b,r})=>{put(b,0,r.at(0).M,b.from.id);put(b,b.g.L,r.at(b.g.L,true).M,b.to.id);r.candidates.filter(p=>p.x>1e-6&&p.x<b.g.L-1e-6).forEach(p=>put(b,p.x,p.M))});
+  if(!done.length)s.text("M = 0",v.w/2,v.h+26,{color:COLOR.dim});
+ }
+ man.chain.forEach((n,k)=>{const [x,y]=pin(n),used=[...(k<man.bars.length?[[man.bars[k].g.c,man.bars[k].g.s]]:[]),...(k?[[-man.bars[k-1].g.c,-man.bars[k-1].g.s]]:[])];let best=0,score=-2;for(let q=0;q<8;q++){const a=q*Math.PI/4,z=-Math.max(-1,...used.map(u=>u[0]*Math.cos(a)+u[1]*Math.sin(a)));if(z>score+1e-9){score=z;best=a}}s.label(n.id,around(x,y,[14,22,32,44],best),{size:12,bold:true,color:COLOR.dim})});
+}}
+const AREA_FILL=["#16a34a","#0ea5e9","#f59e0b","#a855f7"];
 // ===================== Ejemplos =====================
 // Datos de los exámenes. U es la última cifra del DNI; solo la usan los que llevan u:true.
 const EXAMPLES=(()=>{
@@ -746,7 +1148,7 @@ $("clearBtn").addEventListener("click",()=>{if(!hasData()||confirm("¿Borrar tod
 $("addNode").addEventListener("click",addNode);$("addBar").addEventListener("click",addBar);$("addSupport").addEventListener("click",addSupport);$("addLoad").addEventListener("click",addLoad);
 $("stiffMode").addEventListener("change",e=>{changeStiffMode(e.target.value);renderBars();invalidate()});
 $("axialToggle").addEventListener("change",e=>{includeAxial=e.target.checked;renderBars();invalidate()});
-["dimsToggle","reactionsToggle","deformedToggle"].forEach(id=>$(id).addEventListener("change",drawAll));window.addEventListener("resize",drawAll);
+["dimsToggle","reactionsToggle","deformedToggle"].forEach(id=>$(id).addEventListener("change",drawAll));window.addEventListener("resize",()=>{drawAll();drawProcedure()});$("procedureBox").addEventListener("toggle",drawProcedure);
 Object.keys(DIAGRAMS).forEach(id=>{const c=$(id);c.addEventListener("pointermove",onHover);c.addEventListener("pointerdown",onHover);c.addEventListener("pointerleave",e=>{if(e.pointerType==="mouse"&&hover){hover=null;paintDiagrams()}})});
 document.querySelector("aside").addEventListener("change",onInputChange);document.querySelector("aside").addEventListener("click",onRemove);
 // Intro en cualquier campo: confirma el valor y calcula.
