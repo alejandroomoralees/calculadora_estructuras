@@ -1,21 +1,468 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#14202B"><title>Pórticos · Calculadora de estructuras</title>
-<link rel="stylesheet" href="./estilo.css">
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#14202B">
+<title>Análisis de pórticos · Calculadora de estructuras</title>
 <style>
-body{min-height:100vh;margin:0;display:grid;place-items:center;padding:24px}
-.aviso{width:min(520px,100%);background:var(--panel);border:1px dashed var(--tinta-2);border-radius:6px;padding:32px 30px 34px}
-.aviso svg{display:block;width:100%;height:auto;max-width:240px;margin:0 0 24px;color:var(--tinta);opacity:.55}
-.aviso svg .carga{stroke:var(--acero)}
-.aviso h1{margin:0;font-size:34px}
-.aviso p{color:var(--tinta-2);margin:10px 0 24px;max-width:46ch}
-.volver{display:inline-flex;padding:10px 16px;border:1px solid var(--tinta);border-radius:4px;font-size:15px;font-weight:700;color:var(--tinta);text-decoration:none}
-.volver:hover{background:var(--tinta);color:#fff}
-</style></head>
-<body><main class="aviso">
-<svg viewBox="0 0 240 110" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
-<path stroke-width="4" d="M60 96V46H180V96"/><path d="M48 98H72M168 98H192"/><path class="carga" d="M16 46H52M44 40L54 46L44 52"/>
-</svg>
-<h1>Pórticos</h1>
-<p>Esta sección está vacía por ahora. El análisis de pórticos se añadirá más adelante.</p>
-<a class="volver" href="./index.html">Volver al menú</a>
-</main></body></html>
+/* Misma base que vigas.html; estilo.css se carga después y ajusta la apariencia. */
+:root{color-scheme:light;--bg:#f1f5f9;--card:#fff;--text:#0f172a;--muted:#475569;--border:#cbd5e1;--blue:#0284c7;--green:#16a34a;--red:#dc2626}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 "Segoe UI",system-ui,-apple-system,sans-serif}
+.wrap{width:min(1440px,calc(100% - 32px));margin:auto}a{color:inherit;text-decoration:none}
+header{background:#0f172a;color:#fff;padding:13px 0;margin-bottom:18px;box-shadow:0 2px 5px #0f172a1a}
+.bar{display:flex;align-items:center;gap:12px}.brand{display:flex;align-items:center;gap:9px;font-weight:700}.mark{display:grid;place-items:center;width:32px;height:32px;background:#0284c7;color:#fff;border-radius:7px;font-size:16px;font-weight:800}.crumb{color:#94a3b8;font-size:13px}.crumb b{color:#fff;font-weight:600}.head-right{margin-left:auto;display:flex;gap:10px;align-items:center}.pill{border:1px solid var(--border);border-radius:18px;padding:4px 9px;color:var(--muted);font-size:10px;letter-spacing:.04em;text-transform:uppercase;background:#f8fafc}
+.status-badges{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap}
+.classification-pill{display:inline-flex;align-items:center;border:1px solid #cbd5e1;border-radius:18px;padding:4px 9px;font-size:10px;font-weight:700;white-space:nowrap;background:#f8fafc;color:#475569}
+.classification-pill.isostatic{background:#dcfce7;border-color:#86efac;color:#166534}
+.classification-pill.hyperstatic{background:#fef3c7;border-color:#fcd34d;color:#92400e}
+.classification-pill.unstable{background:#fee2e2;border-color:#fca5a5;color:#991b1b}
+main{padding:0 0 42px}.title-row{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:16px}.title-row h1{font-size:25px;letter-spacing:-.025em;margin:0 0 3px}.subtitle{color:var(--muted);margin:0;font-size:13px}
+.btn{border:0;background:#334155;color:white;border-radius:6px;padding:8px 12px;font:600 13px "Segoe UI",system-ui,sans-serif;cursor:pointer}.btn:hover{background:#1e293b}.btn.primary{background:var(--green);color:#fff}.btn.primary:hover{background:#15803d}.btn.danger{background:var(--red);color:#fff}.btn.danger:hover{background:#b91c1c}.btn.small{padding:6px 9px;font-size:12px}
+.grid{display:grid;grid-template-columns:390px minmax(0,1fr);gap:16px;align-items:start}.stack{display:grid;gap:13px;min-width:0}.card{background:var(--card);border:1px solid var(--border);border-radius:9px;overflow:hidden;box-shadow:0 1px 3px #0f172a0b;min-width:0}.card-head{display:flex;justify-content:space-between;align-items:center;padding:11px 14px;border-bottom:1px solid #e2e8f0;gap:12px}.card-head h2{font-size:14px;margin:0;font-weight:700;color:#1e293b}.card-body{padding:13px 14px}
+.table{width:100%;border-collapse:collapse}.table th{background:#f8fafc;color:var(--muted);text-align:left;font-size:10px;font-weight:700;padding:7px 5px;border-bottom:1px solid var(--border)}.table td{padding:4px;border-bottom:1px solid #f1f5f9}.table input,.table select,.load-item input,.load-item select,.card-body select{min-width:0;width:100%;background:#fff;border:1px solid var(--border);border-radius:4px;color:var(--text);padding:5px 4px;font:13px "Segoe UI",system-ui,sans-serif;outline:none}
+.table th:first-child,.table td:first-child{padding-left:10px}.table .col-del{width:32px}.nodes-table .col-id{width:58px}.supports-table .col-node{width:84px}
+.id-badge{display:inline-block;background:#e2e8f0;color:#334155;border-radius:4px;padding:2px 7px;font-size:12px;font-weight:700;white-space:nowrap}
+.remove{border:0;background:transparent;color:#dc2626;font-size:17px;cursor:pointer;padding:2px 6px}.empty{color:#64748b;text-align:center;padding:14px;font-size:12px}.actions{display:flex;gap:7px;flex-wrap:wrap}.hint{font-size:11px;color:#64748b;margin:8px 0 0}
+.load-list{display:grid;gap:9px;padding:10px}.load-item{border:1px solid #dbe3ed;background:#f8fafc;border-radius:7px;padding:9px}.load-item-head{display:flex;align-items:end;gap:8px;margin-bottom:8px}.load-item-head .id-badge{margin-bottom:5px}.load-type{width:150px}.load-type label,.load-field label,.field-label{display:block;color:var(--muted);font-size:10px;margin-bottom:3px}.load-type select,.load-field input,.load-field select{font-size:11px;padding:6px}.load-item-head .remove{margin-left:auto}.load-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.load-fields.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.check{display:flex;gap:7px;align-items:flex-start;margin-top:11px;font-size:12px;color:var(--text)}.check input{accent-color:var(--blue);margin:2px 0 0}
+.error{display:none;border:1px solid #fecaca;background:#fef2f2;color:#991b1b;border-radius:7px;padding:10px 12px;margin-bottom:12px}
+.results{display:grid;gap:13px;min-width:0}.reaction-table{width:100%;border-collapse:collapse}.reaction-table th,.reaction-table td{text-align:right;padding:7px 11px;border-bottom:1px solid #f1f5f9;font-size:12px;white-space:nowrap}.reaction-table td{font-variant-numeric:tabular-nums}.reaction-table th{color:var(--muted);font-size:10px;background:#f8fafc}.reaction-table th:first-child,.reaction-table td:first-child{text-align:left}.reaction-table .left{text-align:left}.reaction-table .none{text-align:center;color:#64748b}.reaction-table tr.first td{border-top:1px solid var(--border)}.equilibrium{padding:10px 13px;color:var(--muted);font-size:11px;border-top:1px solid #e2e8f0}.equilibrium b{color:#0f172a}.hero-result{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:10px 12px}.metric{background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;padding:9px}.metric .label{font-size:10px;color:var(--muted);margin-bottom:5px}.metric strong{font-size:14px;letter-spacing:-.02em}.metric small{display:block;color:#64748b;font-size:10px;margin-top:2px}.reaction-title{margin:4px 12px 6px;color:#334155;font-size:12px}.foot{color:#64748b;font-size:11px;margin-top:15px}
+.table-scroll{overflow-x:auto}.table-note{margin:0;padding:8px 13px 11px}
+.notes{margin:0;padding:10px 13px;border-top:1px solid #e2e8f0;background:#fffbeb;color:#92400e;font-size:12px}.notes p{margin:3px 0}.notes[hidden]{display:none}
+.equilibrium-residual.ok{color:#15803d}.equilibrium-residual.error{color:#dc2626}
+@media(max-width:1050px){.grid{grid-template-columns:340px minmax(0,1fr)}.hero-result{grid-template-columns:1fr 1fr}}
+@media(max-width:780px){.wrap{width:calc(100% - 22px)}.grid{grid-template-columns:minmax(0,1fr)}.title-row{align-items:flex-start;flex-direction:column}}
+@media(max-width:440px){.crumb{display:none}.title-row h1{font-size:23px}.reaction-table th,.reaction-table td{padding:7px 8px}}
+</style>
+<link rel="stylesheet" href="./estilo.css">
+</head>
+<body>
+<header><div class="wrap bar"><a class="brand" href="./index.html"><span class="mark">E</span><span>Estructuras</span></a><span class="crumb">/ <b>Pórticos</b></span><div class="head-right"><span class="pill">Análisis lineal 2D</span><a class="btn small" href="./index.html">← Menú</a></div></div></header>
+<main class="wrap">
+<div class="title-row"><div><div class="eyebrow">Módulo de pórticos</div><h1>Análisis de pórticos</h1><p class="subtitle">Axil, cortante, momento flector y movimientos con el método de rigidez directa.</p></div><div class="actions"><button class="btn" id="exampleBtn">Cargar ejemplo</button><button class="btn danger" id="clearBtn">Limpiar estructura</button><button class="btn primary" id="solveBtn">Calcular</button></div></div>
+<div class="error" id="errorBox" role="alert"></div>
+<div class="grid">
+<aside class="stack">
+<section class="card"><div class="card-head"><h2>Rigidez de las barras</h2></div><div class="card-body">
+<label class="field-label" for="stiffMode">Cómo se introduce</label><select id="stiffMode"><option value="k">En función de EI (EI = 1)</option><option value="EI">EI en kN·m² y EA en kN</option><option value="E">A partir de E, I y A</option></select>
+<p class="hint" id="stiffHint"></p>
+<label class="check"><input type="checkbox" id="axialToggle"><span>Incluir el EA de las barras rígidas. Sin marcar, son inextensibles; los tirantes se alargan siempre.</span></label>
+</div></section>
+<section class="card"><div class="card-head"><h2>Nudos</h2><button class="btn small" id="addNode">+ Añadir</button></div><table class="table nodes-table"><thead><tr><th class="col-id">Nudo</th><th>x (m)</th><th>y (m)</th><th class="col-del"></th></tr></thead><tbody id="nodesBody"></tbody></table><p class="hint" style="padding:0 15px 12px">x positiva hacia la derecha; y positiva hacia arriba.</p></section>
+<section class="card"><div class="card-head"><h2>Barras</h2><button class="btn small" id="addBar">+ Añadir</button></div><div id="barsBody" class="load-list"></div><p class="hint" style="padding:0 15px 13px">Rígida: resiste axil, cortante y flector, con nudos rígidos. Tirante: biarticulado, solo resiste axil.</p></section>
+<section class="card"><div class="card-head"><h2>Apoyos</h2><button class="btn small" id="addSupport">+ Añadir</button></div><table class="table supports-table"><thead><tr><th class="col-node">Nudo</th><th>Tipo</th><th class="col-del"></th></tr></thead><tbody id="supportsBody"></tbody></table><p class="hint" style="padding:0 15px 12px">La guía impide el desplazamiento horizontal y el giro, y deja libre el vertical.</p></section>
+<section class="card"><div class="card-head"><h2>Cargas</h2><button class="btn small" id="addLoad">+ Añadir</button></div><div id="loadsBody" class="load-list"></div><p class="hint" style="padding:0 15px 13px">Fx positiva hacia la derecha, Fy y cargas verticales positivas hacia abajo, momentos positivos en sentido horario. La uniforme se mide por metro de barra. La perpendicular es positiva en el sentido de la flecha.</p></section>
+<section class="card"><div class="card-head"><h2>Modelo</h2><span class="pill">Euler–Bernoulli</span></div><div class="card-body"><p class="hint" style="margin:0">M positivo tracciona la cara inferior del dintel o la cara interior del pilar. N positivo es tracción. V positivo hace girar la rebanada en sentido horario, igual que en vigas. Pulsa <b>Intro</b> en cualquier campo para calcular.</p></div></section>
+</aside>
+<section class="results">
+<div class="card"><div class="card-head"><h2>Resumen de resultados</h2><div class="status-badges"><span class="pill" id="modelStatus">Pendiente</span><span class="classification-pill" id="stabilityBadge">Clasificación pendiente</span></div></div>
+<div class="hero-result" id="extrema"></div>
+<h3 class="reaction-title">Reacciones en apoyos</h3><div class="table-scroll"><table class="reaction-table"><thead><tr><th>Nudo</th><th class="left">Tipo</th><th>H (kN)</th><th>V (kN)</th><th>M (kN·m)</th></tr></thead><tbody id="reactionsBody"></tbody></table></div>
+<div class="equilibrium" id="equilibrium"></div><div class="notes" id="notes" hidden></div></div>
+<div class="card"><div class="card-head"><h2>Esfuerzos en los extremos de las barras</h2></div><div class="table-scroll"><table class="reaction-table"><thead><tr><th>Barra</th><th class="left">Extremo</th><th>N (kN)</th><th>V (kN)</th><th>M (kN·m)</th><th class="left">Cara traccionada</th></tr></thead><tbody id="forcesBody"></tbody></table></div></div>
+<div class="card"><div class="card-head"><h2>Momentos máximos en cada barra</h2></div><div class="table-scroll"><table class="reaction-table"><thead><tr><th>Barra</th><th>M máx. positivo (kN·m)</th><th>Posición</th><th>M máx. negativo (kN·m)</th><th>Posición</th></tr></thead><tbody id="maxBody"></tbody></table></div><p class="hint table-note">La posición se mide a lo largo de la barra, desde el nudo que se indica.</p></div>
+<div class="card"><div class="card-head"><h2>Movimientos de los nudos</h2></div><div class="table-scroll"><table class="reaction-table"><thead><tr id="dispHead"></tr></thead><tbody id="dispBody"></tbody></table></div><p class="hint table-note" id="dispNote"></p></div>
+<div class="foot">Modelo de barras prismáticas, elástico lineal, con pequeñas deformaciones. Herramienta educativa; contrasta los resultados antes de usarlos en diseño.</div>
+</section>
+</div>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+// ===================== Datos =====================
+// Nudos: {id:"A", x, y} con x → e y ↑. Barras: {id, type:"Rigid"|"Tie", i, j, + rigidez en las tres formas}.
+// Cada barra guarda EI y EA absolutos (EI, EA), sección (E en GPa, I en cm⁴, A en cm²) y coeficientes
+// respecto a EI (k, ka). Solo cuentan los del modo activo; al cambiar de modo se convierten (eiRef: EI que vale "1").
+// Apoyos: {id, node, type}. Cargas: {id, type:"Node"|"Point"|"Uniform", ...}. Un campo vacío se guarda como NaN.
+let nodes=[],bars=[],supports=[],loads=[];
+let stiffMode="k",includeAxial=false,eiRef=null,last=null;
+const SUPPORTS={Fixed:"Empotrado",Pin:"Articulado",RollerH:"Rodillo, movimiento horizontal",RollerV:"Rodillo, movimiento vertical",Guide:"Guía (impide u y giro)"};
+const SUPPORT_SHORT={Fixed:"Empotrado",Pin:"Articulado",RollerH:"Rodillo horizontal",RollerV:"Rodillo vertical",Guide:"Guía"};
+const RESTRAINTS={Fixed:[1,1,1],Pin:[1,1,0],RollerH:[0,1,0],RollerV:[1,0,0],Guide:[1,0,1]}; // coacciones [u, v, θ]
+const DEFAULT_BAR={EI:10000,EA:500000,E:210,I:8000,A:50,k:1,ka:50};
+const freeId=list=>list.reduce((m,v)=>Math.max(m,v.id),0)+1;
+function nextNodeName(){for(let n=0;;n++)for(let c=65;c<=90;c++){const id=String.fromCharCode(c)+(n||"");if(!nodes.some(v=>v.id===id))return id}}
+function newBar(type,i,j){const from=[...bars].reverse().find(b=>b.type===type)||[...bars].reverse()[0]||DEFAULT_BAR,o={id:freeId(bars),type,i,j};for(const k in DEFAULT_BAR)o[k]=from[k];return o}
+function newLoad(type){const b=bars.find(v=>v.type==="Rigid");return {id:freeId(loads),type,node:nodes.length?nodes[0].id:"",fx:type==="Node"?10:0,fy:0,m:0,bar:b?b.id:0,a:1,dir:"V",v:10}}
+// Rigidez de una barra en el modo activo: EI y EA en kN·m² y kN, o como múltiplos de EI (con EI = 1).
+function stiffness(b,mode=stiffMode){return mode==="EI"?{EI:b.EI,EA:b.EA}:mode==="E"?{EI:b.E*b.I*1e-2,EA:b.E*b.A*1e2}:{EI:b.k,EA:b.ka}}
+function changeStiffMode(mode){
+ const round=v=>Number(v.toPrecision(12)),abs=bars.map(b=>{const s=stiffness(b),f=stiffMode==="k"?eiRef||DEFAULT_BAR.EI:1;return {EI:s.EI*f,EA:s.EA*f}});
+ if(stiffMode!=="k"){const r=bars.findIndex(b=>b.type==="Rigid");eiRef=r>=0&&abs[r].EI>0?abs[r].EI:1}
+ bars.forEach((b,n)=>{const {EI,EA}=abs[n],set=(key,v)=>{if(Number.isFinite(v))b[key]=round(v)};
+  if(mode==="EI"){set("EI",EI);set("EA",EA)}else if(mode==="E"){if(!(b.E>0))b.E=DEFAULT_BAR.E;set("I",EI/(b.E*1e-2));set("A",EA/(b.E*1e2))}else{set("k",EI/eiRef);set("ka",EA/eiRef)}});
+ stiffMode=mode;
+}
+function setStiffness(mode,axial){stiffMode=mode;includeAxial=axial;eiRef=null;$("stiffMode").value=mode;$("axialToggle").checked=axial}
+
+// ===================== Geometría y convenio de signos de cada barra =====================
+// Dentro del solver el eje vertical va hacia abajo y los giros son horarios: así u, v y θ salen ya con el signo de la página.
+// Ejes locales: x' de i a j; y' a la derecha de ese recorrido. El flector sale positivo si tracciona la cara y'.
+// "side" vale +1 si esa cara es la de referencia (inferior en dinteles, interior en pilares) y −1 si es la contraria.
+function barGeometry(ns,rigid,i,j){
+ const dx=j.x-i.x,dy=-(j.y-i.y),L=Math.hypot(dx,dy),c=dx/L,s=dy/L,beam=Math.abs(dx)>=Math.abs(dy)*(1-1e-12);
+ let side,centred=false;
+ if(beam)side=c>0?1:-1;
+ else{ // Pilar: cara que mira al centro de los nudos del pórtico; si está justo en el centro, la derecha.
+  const ids=new Set(rigid.flatMap(b=>[b.i,b.j])),pts=ns.filter(n=>ids.has(n.id)),cx=pts.reduce((a,n)=>a+n.x,0)/pts.length,cy=-pts.reduce((a,n)=>a+n.y,0)/pts.length;
+  const toward=(cx-(i.x+j.x)/2)*-s+(cy+(i.y+j.y)/2)*c;
+  centred=!(Math.abs(toward)>1e-9*L);side=centred?(-s>0?1:-1):Math.sign(toward);
+ }
+ return {L,c,s,beam,side,centred,nx:-s*side,ny:c*side}; // (nx, ny): normal hacia la cara de referencia, y hacia abajo
+}
+// ===================== Álgebra lineal =====================
+function gaussian(A,b){ // Pivoteo parcial. A debe venir escalada (diagonal ≈ 1). Devuelve null si un pivote es despreciable.
+ const n=b.length,tol=1e-12;
+ for(let k=0;k<n;k++){let p=k,m=Math.abs(A[k][k]);for(let i=k+1;i<n;i++)if(Math.abs(A[i][k])>m){m=Math.abs(A[i][k]);p=i}if(!(m>tol))return null;
+  if(p!==k){[A[k],A[p]]=[A[p],A[k]];[b[k],b[p]]=[b[p],b[k]]}
+  for(let i=k+1;i<n;i++){const f=A[i][k]/A[k][k];if(!f)continue;for(let j=k;j<n;j++)A[i][j]-=f*A[k][j];b[i]-=f*b[k]}}
+ const x=new Float64Array(n);for(let i=n-1;i>=0;i--){let v=b[i];for(let j=i+1;j<n;j++)v-=A[i][j]*x[j];x[i]=v/A[i][i];if(!Number.isFinite(x[i]))return null}return x;
+}
+function scaling(A){return Float64Array.from(A,(r,i)=>r[i]>0?1/Math.sqrt(r[i]):1)}
+const scaled=(A,d)=>A.map((r,i)=>Float64Array.from(r,(v,j)=>v*d[i]*d[j]));
+function solveSymmetric(A,b){ // Escalado simétrico (mezcla metros y radianes) y un paso de refinamiento iterativo.
+ const d=scaling(A),step=r=>{const y=gaussian(scaled(A,d),Float64Array.from(r,(v,i)=>v*d[i]));return y&&y.map((v,i)=>v*d[i])};
+ const x=step(b);if(!x)return null;
+ const dx=step(Float64Array.from(b,(v,i)=>v-A[i].reduce((a,k,j)=>a+k*x[j],0)));return dx?x.map((v,i)=>v+dx[i]):x;
+}
+function nullVector(A){ // Vector x ≠ 0 con A·x = 0, o null si A es regular. Pivoteo total.
+ const n=A.length,M=A.map(r=>Float64Array.from(r)),cols=M.map((_,i)=>i);
+ for(let k=0;k<n;k++){let p=k,q=k,m=0;for(let i=k;i<n;i++)for(let j=k;j<n;j++)if(Math.abs(M[i][j])>m){m=Math.abs(M[i][j]);p=i;q=j}
+  if(m<1e-10){const x=new Float64Array(n),out=new Float64Array(n);x[k]=1;for(let i=k-1;i>=0;i--){let v=0;for(let j=i+1;j<=k;j++)v-=M[i][j]*x[j];x[i]=v/M[i][i]}cols.forEach((c,i)=>out[c]=x[i]);return out}
+  [M[k],M[p]]=[M[p],M[k]];if(q!==k){M.forEach(r=>{[r[k],r[q]]=[r[q],r[k]]});[cols[k],cols[q]]=[cols[q],cols[k]]}
+  for(let i=k+1;i<n;i++){const f=M[i][k]/M[k][k];if(f)for(let j=k;j<n;j++)M[i][j]-=f*M[k][j]}}
+ return null;
+}
+// Condiciones C·u = 0 (una fila por barra inextensible). Devuelve Z, con u = Z·q para todo q, y los gdl dependientes.
+function eliminateConstraints(C,n){
+ const R=C.map(r=>Float64Array.from(r)),dep=[];
+ for(let k=0;k<R.length;k++){let p=k,q=-1,m=1e-9;for(let i=k;i<R.length;i++)for(let j=0;j<n;j++)if(Math.abs(R[i][j])>m){m=Math.abs(R[i][j]);p=i;q=j}
+  if(q<0)break;
+  [R[k],R[p]]=[R[p],R[k]];const w=R[k][q];for(let j=0;j<n;j++)R[k][j]/=w;
+  R.forEach((r,i)=>{const f=r[q];if(i!==k&&f)for(let j=0;j<n;j++)r[j]-=f*R[k][j]});dep.push(q)}
+ const isDep=new Set(dep),ind=[];for(let j=0;j<n;j++)if(!isDep.has(j))ind.push(j);
+ const Z=Array.from({length:n},()=>new Float64Array(ind.length));
+ ind.forEach((j,a)=>{Z[j][a]=1;dep.forEach((q,k)=>{Z[q][a]=-R[k][j]})});
+ return {Z,dep};
+}
+// ===================== Solver: rigidez directa 2D, Euler–Bernoulli =====================
+// m: {nodes, bars:[{id,type,i,j,EI,EA}], supports, loads, axial}. Devuelve {error,unstable} o los resultados.
+//
+// Las barras inextensibles no se simulan con un EA enorme, que haría perder cifras significativas: su condición
+// "el alargamiento es cero" se impone exactamente eliminando movimientos (u = Z·q), y su axil sale después del equilibrio.
+function analyze(m){
+ const rigid=m.bars.filter(b=>b.type==="Rigid"),ix=new Map(m.nodes.map((n,i)=>[n.id,i])),nodeOf=id=>m.nodes[ix.get(id)],nd=3*m.nodes.length;
+ const inRigid=new Set(rigid.flatMap(b=>[b.i,b.j]));
+ const F=new Float64Array(nd),fixed=new Uint8Array(nd);
+ m.supports.forEach(s=>RESTRAINTS[s.type].forEach((r,k)=>{if(r)fixed[3*ix.get(s.node)+k]=1}));
+ // Un nudo al que solo llegan tirantes no tiene giro: no es un grado de libertad.
+ const noTurn=m.nodes.map(n=>!inRigid.has(n.id));
+ const restraints=fixed.reduce((a,v,d)=>a+(v&&!(d%3===2&&noTurn[(d-2)/3])?1:0),0);
+ noTurn.forEach((v,i)=>{if(v)fixed[3*i+2]=1});
+ m.loads.forEach(l=>{if(l.type==="Node"){const d=3*ix.get(l.node);F[d]+=l.fx;F[d+1]+=l.fy;F[d+2]+=l.m}});
+ const nTies=m.bars.length-rigid.length,nOnlyTies=noTurn.filter(Boolean).length,nTurn=m.nodes.length-nOnlyTies;
+ const gh=3*rigid.length+nTies+restraints-3*nTurn-2*nOnlyTies;
+ const count="3·"+rigid.length+(nTies?" + "+nTies:"")+" + "+restraints+" − 3·"+nTurn+(nOnlyTies?" − 2·"+nOnlyTies:"");
+ // Elementos: geometría, cargas en ejes locales y fuerzas nodales equivalentes.
+ const els=m.bars.map(b=>{
+  const i=nodeOf(b.i),j=nodeOf(b.j),g=barGeometry(m.nodes,rigid,i,j),{L,c,s}=g,f=new Float64Array(6),q={x:0,y:0},pts=[];
+  m.loads.forEach(l=>{if(l.type==="Node"||l.bar!==b.id)return;
+   const gx=l.dir==="N"?l.v*g.nx:0,gy=l.dir==="N"?l.v*g.ny:l.v,px=c*gx+s*gy,py=-s*gx+c*gy;
+   if(l.type==="Uniform"){q.x+=px;q.y+=py;f[0]+=px*L/2;f[3]+=px*L/2;f[1]+=py*L/2;f[4]+=py*L/2;f[2]+=py*L*L/12;f[5]-=py*L*L/12}
+   else{const a=l.a,e=L-a;pts.push({a,px,py});f[0]+=px*e/L;f[3]+=px*a/L;f[1]+=py*e*e*(3*a+e)/L**3;f[4]+=py*a*a*(a+3*e)/L**3;f[2]+=py*a*e*e/L**2;f[5]-=py*a*a*e/L**2}});
+  pts.sort((u,v)=>u.a-v.a);
+  const di=3*ix.get(b.i),dj=3*ix.get(b.j);
+  return {b,g,f,q,pts,d:[di,di+1,di+2,dj,dj+1,dj+2],inext:b.type==="Rigid"&&!m.axial};
+ });
+ const bend=(EI,L)=>{const k=EI/L**3;return [[12*k,6*L*k,-12*k,6*L*k],[6*L*k,4*L*L*k,-6*L*k,2*L*L*k],[-12*k,-6*L*k,12*k,-6*L*k],[6*L*k,2*L*L*k,-6*L*k,4*L*L*k]]};
+ const toLocal=(g,v)=>[g.c*v[0]+g.s*v[1],-g.s*v[0]+g.c*v[1],v[2],g.c*v[3]+g.s*v[4],-g.s*v[3]+g.c*v[4],v[5]];
+ const toGlobal=(g,v)=>[g.c*v[0]-g.s*v[1],g.s*v[0]+g.c*v[1],v[2],g.c*v[3]-g.s*v[4],g.s*v[3]+g.c*v[4],v[5]];
+ const axis=g=>[-g.c,-g.s,0,g.c,g.s,0]; // alargamiento = axis · movimientos de los extremos
+ const free=[];for(let d=0;d<nd;d++)if(!fixed[d])free.push(d);
+ const pos=new Map(free.map((d,k)=>[d,k])),n=free.length;
+ const assemble=stiff=>{
+  const K=Array.from({length:n},()=>new Float64Array(n)),add=(r,c,v)=>{if(pos.has(r)&&pos.has(c))K[pos.get(r)][pos.get(c)]+=v};
+  els.forEach(e=>{const {EI,EA}=stiff(e),{L,c,s}=e.g;
+   if(e.b.type==="Rigid"){const k=bend(EI,L),B=[[-s,c,0,0,0,0],[0,0,1,0,0,0],[0,0,0,-s,c,0],[0,0,0,0,0,1]];
+    for(let r=0;r<6;r++)for(let t=0;t<6;t++){let v=0;for(let a=0;a<4;a++)if(B[a][r])for(let h=0;h<4;h++)if(B[h][t])v+=B[a][r]*k[a][h]*B[h][t];if(v)add(e.d[r],e.d[t],v)}}
+   if(!e.inext){const w=axis(e.g);for(let r=0;r<6;r++)for(let t=0;t<6;t++)if(w[r]&&w[t])add(e.d[r],e.d[t],EA/L*w[r]*w[t])}});
+  return K};
+ const inext=els.filter(e=>e.inext),C=inext.map(e=>{const r=new Float64Array(n);axis(e.g).forEach((w,k)=>{if(pos.has(e.d[k]))r[pos.get(e.d[k])]+=w});return r});
+ const {Z,dep}=eliminateConstraints(C,n),nq=n-dep.length;
+ const reduce=K=>{const KZ=K.map(r=>{const o=new Float64Array(nq);r.forEach((v,j)=>{if(v)for(let a=0;a<nq;a++)o[a]+=v*Z[j][a]});return o}),R=Array.from({length:nq},()=>new Float64Array(nq));
+  for(let j=0;j<n;j++)for(let a=0;a<nq;a++){const z=Z[j][a];if(z)for(let b=0;b<nq;b++)R[a][b]+=z*KZ[j][b]}return R};
+ // 1. Estabilidad: depende solo de la geometría, así que se comprueba con rigideces unitarias y no con las del usuario.
+ const Lref=Math.max(...els.map(e=>e.g.L)),K1=reduce(assemble(()=>({EI:Lref,EA:1/Lref}))),d1=scaling(K1),mode=nullVector(scaled(K1,d1));
+ if(mode||gh<0)return {error:unstableMessage(m,mode&&mode.map((v,a)=>v*d1[a]),Z,pos,Lref,gh,count),unstable:true};
+ // 2. Movimientos.
+ els.forEach(e=>e.f.length&&toGlobal(e.g,e.f).forEach((v,k)=>{F[e.d[k]]+=v}));
+ const K=assemble(e=>({EI:e.b.EI,EA:e.b.EA})),Ff=Float64Array.from(free,d=>F[d]),Fr=new Float64Array(nq);
+ for(let j=0;j<n;j++)for(let a=0;a<nq;a++)Fr[a]+=Z[j][a]*Ff[j];
+ const y=solveSymmetric(reduce(K),Fr);
+ if(!y)return {error:"Las rigideces introducidas son demasiado dispares para calcular con precisión. Revisa los valores de EI y EA"+(m.axial?", o desmarca «Incluir el EA de las barras rígidas»":"")+"."};
+ const uf=Z.map(r=>r.reduce((a,v,k)=>a+v*y[k],0)),U=new Float64Array(nd);free.forEach((d,k)=>{U[d]=uf[k]});
+ // 3. Axil de las barras inextensibles, por equilibrio de los nudos: Cᵀ·N = F − K·u. Si el equilibrio no basta para
+ // determinarlo (p. ej. una viga entre dos articulados), se toma el reparto que resulta con EA iguales y muy grandes.
+ const lam=new Float64Array(inext.length),undetermined=[];
+ if(inext.length){
+  const g=dep.map(j=>Ff[j]-K[j].reduce((a,v,k)=>a+v*uf[k],0)),S=dep.map(a=>Float64Array.from(dep,b=>C.reduce((t,r,k)=>t+r[a]*r[b]/inext[k].g.L,0)));
+  const t=dep.length?solveSymmetric(S,Float64Array.from(g)):[];
+  if(!t)return {error:"No se pueden calcular los axiles con precisión: revisa si hay nudos casi coincidentes o barras casi alineadas."};
+  inext.forEach((e,k)=>{lam[k]=dep.reduce((a,j,r)=>a+C[k][j]*t[r],0)/e.g.L});
+  if(dep.length<inext.length)inext.forEach((e,k)=>{const h=solveSymmetric(S,Float64Array.from(dep,j=>C[k][j])),own=dep.reduce((a,j,r)=>a+C[k][j]*h[r],0)/e.g.L;if(1-own>1e-9)undetermined.push(k)});
+ }
+ // 4. Esfuerzos en los extremos y leyes a lo largo de cada barra.
+ const joint=new Float64Array(nd); // suma de las fuerzas que los nudos hacen sobre las barras
+ const results=els.map(e=>{
+  const {L,side}=e.g,ul=toLocal(e.g,e.d.map(d=>U[d])),q=new Float64Array(6),tie=e.b.type==="Tie";
+  if(!tie){const k=bend(e.b.EI,L),v=[ul[1],ul[2],ul[4],ul[5]];[1,2,4,5].forEach((r,a)=>{q[r]=k[a].reduce((t,w,h)=>t+w*v[h],0)})}
+  const Nm=e.inext?lam[inext.indexOf(e)]:e.b.EA/L*(ul[3]-ul[0]);q[0]=-Nm;q[3]=Nm;
+  for(let k=0;k<6;k++)q[k]-=e.f[k];
+  toGlobal(e.g,q).forEach((v,k)=>{joint[e.d[k]]+=v});
+  const N0=-q[0],V0=-q[1],M0=q[2];
+  // Valores a una distancia x del nudo i; before=true los da justo antes de una carga puntual situada en x.
+  const at=(x,before=false)=>{let N=N0-e.q.x*x,V=V0-e.q.y*x,M=M0+V0*x-e.q.y*x*x/2;e.pts.forEach(p=>{if(before?p.a<x-1e-9:p.a<=x+1e-9){N-=p.px;V-=p.py;M-=p.py*(x-p.a)}});return {x,N,V,M:M*side}};
+  const cuts=[0,...e.pts.map(p=>p.a),L],cand=[];
+  cuts.forEach((x,k)=>{if(k)cand.push(at(x,true));if(k<cuts.length-1)cand.push(at(x));
+   if(k<cuts.length-1&&Math.abs(e.q.y)>1e-12){const x0=x+at(x).V/e.q.y;if(x0>x+1e-9&&x0<cuts[k+1]-1e-9)cand.push(at(x0))}});
+  const best=(key,sign)=>cand.reduce((a,p)=>p[key]*sign>a[key]*sign+1e-9*Math.abs(a[key])?p:a);
+  const pick=p=>({v:p.M,x:p.x});
+  return {id:e.b.id,type:e.b.type,i:e.b.i,j:e.b.j,...e.g,EI:e.b.EI,EA:e.b.EA,Ni:-q[0],Nj:q[3],Vi:-q[1],Vj:q[4],Mi:q[2]*side,Mj:-q[5]*side,Mpos:pick(best("M",1)),Mneg:pick(best("M",-1)),candidates:cand,at,q:e.q,pts:e.pts,ul};
+ });
+ // 5. Reacciones y comprobaciones de equilibrio.
+ const P=new Float64Array(nd);m.loads.forEach(l=>{if(l.type==="Node"){const d=3*ix.get(l.node);P[d]+=l.fx;P[d+1]+=l.fy;P[d+2]+=l.m}});
+ const reactions=m.supports.map(s=>{const d=3*ix.get(s.node),r=RESTRAINTS[s.type],R=k=>r[k]&&!(k===2&&noTurn[d/3])?joint[d+k]-P[d+k]:0;return {node:s.node,type:s.type,has:r,H:R(0),V:-R(1),M:R(2)}});
+ let joints=0;for(let d=0;d<nd;d++)if(!fixed[d])joints=Math.max(joints,Math.abs(joint[d]-P[d]));
+ // Equilibrio global, calculado con las cargas tal como se introducen: ΣFx (→), ΣFy (↓) y ΣM (horario) respecto al origen.
+ let Fx=0,Fy=0,M=0;const force=(x,y,fx,fy)=>{Fx+=fx;Fy+=fy;M+=x*fy-y*fx};
+ const total={H:0,V:0};
+ m.loads.forEach(l=>{if(l.type==="Node"){const p=nodeOf(l.node);force(p.x,-p.y,l.fx,l.fy);M+=l.m;return}
+  const e=els.find(v=>v.b.id===l.bar),p=nodeOf(e.b.i),w=l.type==="Uniform"?l.v*e.g.L:l.v,a=l.type==="Uniform"?e.g.L/2:l.a,[fx,fy]=l.dir==="N"?[w*e.g.nx,w*e.g.ny]:[0,w];force(p.x+e.g.c*a,-p.y+e.g.s*a,fx,fy)});
+ total.H=Fx;total.V=Fy;
+ reactions.forEach(r=>{const p=nodeOf(r.node);force(p.x,-p.y,r.H,-r.V);M+=r.M});
+ const barName=e=>e.b.i+"–"+e.b.j,size=Math.max(1e-9,...results.map(r=>Math.max(Math.abs(r.Ni),Math.abs(r.Nj)))),notes=[];
+ const shared=undetermined.filter(k=>Math.abs(lam[k])>1e-9*size);
+ if(shared.length)notes.push("El axil de "+shared.map(k=>barName(inext[k])).join(", ")+" no queda determinado con barras inextensibles. Se da el reparto que resulta si todas tienen el mismo EA; para usar sus rigideces reales, marca «Incluir el EA de las barras rígidas».");
+ results.forEach((r,k)=>{if(r.type==="Tie"&&r.Ni<-1e-9*size)notes.push("El tirante "+barName(els[k])+" trabaja a compresión: solo es válido si es una barra. Un cable se aflojaría.")});
+ return {nodes:m.nodes.map((p,i)=>({...p,u:U[3*i],v:U[3*i+1],th:U[3*i+2],turns:!noTurn[i]})),bars:results,reactions,total,residual:{Fx,Fy,M,joints},gh,notes,
+  stability:gh===0?{label:"Isostática",kind:"isostatic",detail:"GH = "+count+" = 0"}:{label:"Hiperestática (grado "+gh+")",kind:"hyperstatic",detail:"GH = "+count+" = "+gh}};
+}
+// Describe el mecanismo encontrado: qué nudo se mueve y en qué dirección.
+function unstableMessage(m,q,Z,pos,Lref,gh,count){
+ let how="";
+ if(q){
+  const val=d=>pos.has(d)?Z[pos.get(d)].reduce((a,v,k)=>a+v*q[k],0):0,mv=m.nodes.map((n,i)=>({id:n.id,u:val(3*i),v:val(3*i+1),th:val(3*i+2)*Lref}));
+  const size=p=>Math.hypot(p.u,p.v),top=mv.reduce((a,p)=>size(p)>size(a)*(1+1e-6)?p:a),turn=mv.reduce((a,p)=>Math.abs(p.th)>Math.abs(a.th)?p:a);
+  // Giro de sólido rígido: todos los nudos se mueven alrededor de un mismo centro.
+  const w=turn.th/Lref,centre=w&&m.nodes.map((n,i)=>({x:n.x-mv[i].v/w,y:n.y-mv[i].u/w})),rigidTurn=centre&&m.nodes.length>1&&centre.every(c=>Math.hypot(c.x-centre[0].x,c.y-centre[0].y)<1e-6*Lref);
+  if(rigidTurn&&Math.hypot(centre[0].x-m.nodes[0].x,centre[0].y-m.nodes[0].y)<100*Lref){
+   const c=centre[0],at=m.nodes.find(n=>Math.hypot(n.x-c.x,n.y-c.y)<1e-6*Lref);
+   how="todo el pórtico puede girar alrededor "+(at?"del nudo "+at.id:"del punto ("+fmt(c.x,2)+"; "+fmt(c.y,2)+")");
+  }else if(size(top)<1e-6*Math.abs(turn.th))how="el nudo "+turn.id+" puede girar";
+  else{
+   const dir=Math.abs(top.v)<.02*size(top)?"en horizontal":Math.abs(top.u)<.02*size(top)?"en vertical":"en diagonal",same=mv.length>1&&mv.every(p=>Math.hypot(p.u-top.u,p.v-top.v)<1e-6*size(top));
+   how=(same?"todo el pórtico":"el nudo "+top.id)+" puede moverse "+dir;
+  }
+  how=": "+how+" sin que nada lo impida";
+ }
+ return "Estructura inestable"+how+". "+(gh<0?(gh<-1?"Faltan "+(-gh)+" coacciones":"Falta 1 coacción")+" (GH = "+count+" = −"+(-gh)+").":"El número de coacciones basta (GH = "+count+" = "+gh+"), pero están mal dispuestas.")+" Revisa los apoyos y las barras.";
+}
+// ===================== Entrada de datos =====================
+const val=v=>typeof v==="number"&&!Number.isFinite(v)?"":v;
+const parseField=el=>el.type==="number"?(el.value.trim()===""?NaN:Number(el.value)):el.value;
+const option=(v,text,sel)=>`<option value="${v}" ${v===sel?"selected":""}>${text}</option>`;
+const nodeOptions=sel=>nodes.map(n=>option(n.id,n.id,sel)).join("");
+const barLabel=b=>b.i+"–"+b.j;
+const barOptions=sel=>bars.filter(b=>b.type==="Rigid").map(b=>option(b.id,barLabel(b),sel)).join("");
+const inputField=(label,kind,id,field,v)=>`<div class="load-field"><label for="${kind}-${id}-${field}">${label}</label><input id="${kind}-${id}-${field}" type="number" step="any" data-kind="${kind}" data-id="${id}" data-field="${field}" value="${val(v)}"></div>`;
+const selectField=(label,kind,id,field,options)=>`<div class="load-field"><label for="${kind}-${id}-${field}">${label}</label><select id="${kind}-${id}-${field}" data-kind="${kind}" data-id="${id}" data-field="${field}">${options}</select></div>`;
+const removeBtn=(kind,id,text)=>`<button class="remove" data-remove="${kind}" data-id="${id}" aria-label="${text}">×</button>`;
+function perpendicularArrow(barId){ // flecha del sentido positivo de una carga perpendicular a la barra
+ const b=bars.find(v=>v.id===barId),i=b&&nodes.find(n=>n.id===b.i),j=b&&nodes.find(n=>n.id===b.j);
+ if(!i||!j||!(Math.hypot(j.x-i.x,j.y-i.y)>1e-9))return "";
+ const g=barGeometry(nodes,bars.filter(v=>v.type==="Rigid"),i,j);
+ return " "+["→","↗","↑","↖","←","↙","↓","↘"][(Math.round(Math.atan2(-g.ny,g.nx)/(Math.PI/4))+8)%8];
+}
+function renderNodes(){
+ $("nodesBody").innerHTML=nodes.map(n=>`<tr><td><span class="id-badge">${n.id}</span></td><td><input type="number" step="any" aria-label="x del nudo ${n.id}" data-kind="node" data-id="${n.id}" data-field="x" value="${val(n.x)}"></td><td><input type="number" step="any" aria-label="y del nudo ${n.id}" data-kind="node" data-id="${n.id}" data-field="y" value="${val(n.y)}"></td><td>${removeBtn("node",n.id,"Eliminar nudo "+n.id)}</td></tr>`).join("")||'<tr><td colspan="4" class="empty">Añade al menos dos nudos.</td></tr>';
+}
+const STIFF_HINTS={
+ k:"Con EI = 1, los movimientos salen como coeficiente/EI. Cada barra lleva su múltiplo de EI (1 si todas son iguales) y el tirante, su relación EA/EI.",
+ EI:"Introduce el producto EI de cada barra y el EA de cada tirante. Los movimientos salen en mm y mrad.",
+ E:"EI y EA se calculan con E en GPa, I en cm⁴ y A en cm². Los movimientos salen en mm y mrad."};
+function stiffnessFields(b){
+ const f=(label,field)=>inputField(label,"bar",b.id,field,b[field]),tie=b.type==="Tie",axial=tie||includeAxial;
+ if(stiffMode==="EI")return (tie?"":f("EI (kN·m²)","EI"))+(axial?f("EA (kN)","EA"):"");
+ if(stiffMode==="E")return f("E (GPa)","E")+(tie?"":f("I (cm⁴)","I"))+(axial?f("A (cm²)","A"):"");
+ return (tie?"":f("Múltiplo de EI","k"))+(axial?f("EA/EI (m⁻²)","ka"):"");
+}
+function renderBars(){
+ $("stiffHint").textContent=STIFF_HINTS[stiffMode];
+ $("barsBody").innerHTML=bars.map(b=>`<div class="load-item"><div class="load-item-head"><span class="id-badge" data-bar-label="${b.id}">${barLabel(b)}</span><div class="load-type"><label for="bar-${b.id}-type">Tipo de barra</label><select id="bar-${b.id}-type" data-kind="bar" data-id="${b.id}" data-field="type">${option("Rigid","Rígida",b.type)}${option("Tie","Tirante",b.type)}</select></div>${removeBtn("bar",b.id,"Eliminar barra")}</div><div class="load-fields${stiffnessFields(b).split("load-field").length===2?" three":""}">${selectField("Nudo inicial","bar",b.id,"i",nodeOptions(b.i))}${selectField("Nudo final","bar",b.id,"j",nodeOptions(b.j))}${stiffnessFields(b)}</div></div>`).join("")||'<div class="empty">Añade barras rígidas o tirantes entre los nudos.</div>';
+}
+function renderSupports(){
+ $("supportsBody").innerHTML=supports.map(s=>`<tr><td><select aria-label="Nudo del apoyo" data-kind="support" data-id="${s.id}" data-field="node">${nodeOptions(s.node)}</select></td><td><select aria-label="Tipo de apoyo" data-kind="support" data-id="${s.id}" data-field="type">${Object.entries(SUPPORTS).map(([k,t])=>option(k,t,s.type)).join("")}</select></td><td>${removeBtn("support",s.id,"Eliminar apoyo")}</td></tr>`).join("")||'<tr><td colspan="3" class="empty">Añade al menos un apoyo.</td></tr>';
+}
+function renderLoads(){
+ $("loadsBody").innerHTML=loads.map(l=>{
+  const f=(label,field)=>inputField(label,"load",l.id,field,l[field]);
+  const onBar=()=>selectField("Barra","load",l.id,"bar",barOptions(l.bar))+selectField("Dirección","load",l.id,"dir",option("V","Vertical ↓",l.dir)+option("N","Perpendicular"+perpendicularArrow(l.bar),l.dir));
+  const fields=l.type==="Node"?selectField("Nudo","load",l.id,"node",nodeOptions(l.node))+f("Fx (kN) → +","fx")+f("Fy (kN) ↓ +","fy")+f("M (kN·m) ↻ +","m")
+   :l.type==="Point"?onBar()+f(`Distancia desde ${startOf(l)} (m)`,"a")+f("Carga (kN)","v"):onBar()+f("Carga (kN/m)","v");
+  return `<div class="load-item"><div class="load-item-head"><div class="load-type"><label for="load-${l.id}-type">Tipo de carga</label><select id="load-${l.id}-type" data-kind="load" data-id="${l.id}" data-field="type">${option("Node","En un nudo",l.type)}${option("Point","Puntual en barra",l.type)}${option("Uniform","Uniforme en barra",l.type)}</select></div>${removeBtn("load",l.id,"Eliminar carga")}</div><div class="load-fields">${fields}</div></div>`}).join("")||'<div class="empty">Añade cargas en los nudos o en las barras.</div>';
+}
+const startOf=l=>(bars.find(b=>b.id===l.bar)||{i:"el inicio"}).i;
+function renderInputs(){renderNodes();renderBars();renderSupports();renderLoads()}
+// Actualiza rótulos que dependen de otros datos sin volver a crear los campos (no se pierde el foco).
+function refreshLabels(){
+ document.querySelectorAll("[data-bar-label]").forEach(el=>{const b=bars.find(v=>v.id===Number(el.dataset.barLabel));if(b)el.textContent=barLabel(b)});
+ loads.forEach(l=>{if(l.type==="Node")return;const dir=$("load-"+l.id+"-dir"),bar=$("load-"+l.id+"-bar"),a=document.querySelector(`label[for="load-${l.id}-a"]`);
+  if(dir)dir.options[1].textContent="Perpendicular"+perpendicularArrow(l.bar);
+  if(bar)[...bar.options].forEach(o=>{const b=bars.find(v=>v.id===Number(o.value));if(b)o.textContent=barLabel(b)});
+  if(a)a.textContent=`Distancia desde ${startOf(l)} (m)`});
+}
+const LISTS={node:()=>nodes,bar:()=>bars,support:()=>supports,load:()=>loads};
+function onInputChange(e){
+ const el=e.target,{kind,id,field}=el.dataset;if(!kind||!LISTS[kind])return;
+ const item=LISTS[kind]().find(v=>String(v.id)===id);if(!item)return;
+ item[field]=kind==="load"&&field==="bar"?Number(el.value):parseField(el);
+ if(field==="type"){
+  if(kind==="bar"){renderBars();renderLoads()}
+  if(kind==="load"){if(item.type!=="Node"&&!bars.some(b=>b.id===item.bar&&b.type==="Rigid"))item.bar=(bars.find(b=>b.type==="Rigid")||{id:0}).id;renderLoads()}
+ }
+ refreshLabels();invalidate();
+}
+function onRemove(e){
+ const el=e.target.closest("[data-remove]");if(!el)return;const kind=el.dataset.remove,id=el.dataset.id,keep=v=>String(v.id)!==id;
+ if(kind==="node"){nodes=nodes.filter(keep);bars=bars.filter(b=>b.i!==id&&b.j!==id);supports=supports.filter(s=>s.node!==id)}
+ if(kind==="bar")bars=bars.filter(keep);
+ if(kind==="support")supports=supports.filter(keep);
+ if(kind==="load")loads=loads.filter(keep);
+ loads=loads.filter(l=>l.type==="Node"?nodes.some(n=>n.id===l.node):bars.some(b=>b.id===l.bar));
+ renderInputs();invalidate();
+}
+function addNode(){const p=nodes[nodes.length-1];nodes.push({id:nextNodeName(),x:p?p.x+4:0,y:p?p.y:0});renderInputs();invalidate()}
+function addBar(){
+ if(nodes.length<2)return fail("Añade al menos dos nudos antes de crear una barra.");
+ // Propone continuar la cadena: del primer nudo libre anterior al siguiente sin barra.
+ const used=new Set(bars.flatMap(b=>[b.i,b.j])),k=nodes.findIndex(n=>!used.has(n.id)),j=k>0?k:nodes.length-1;
+ bars.push(newBar("Rigid",nodes[k===0?0:j-1].id,nodes[k===0?1:j].id));renderInputs();invalidate()}
+function addSupport(){if(!nodes.length)return fail("Añade nudos antes de colocar un apoyo.");const n=nodes.find(v=>!supports.some(s=>s.node===v.id))||nodes[0];supports.push({id:freeId(supports),node:n.id,type:"Pin"});renderSupports();invalidate()}
+function addLoad(){if(!nodes.length)return fail("Añade nudos antes de colocar una carga.");loads.push(newLoad("Node"));renderLoads();invalidate()}
+
+// ===================== Comprobación de los datos =====================
+// Devuelve el modelo listo para calcular o un texto que dice qué dato falta o sobra.
+function readModel(){
+ const no=error=>({error}),pos=v=>Number.isFinite(v)&&v>0,at=id=>nodes.find(n=>n.id===id);
+ if(nodes.length<2)return no("Añade al menos dos nudos.");
+ for(const n of nodes)for(const k of ["x","y"])if(!Number.isFinite(n[k]))return no(`Falta la coordenada ${k} del nudo ${n.id}.`);
+ for(const [k,n] of nodes.entries())for(const p of nodes.slice(k+1))if(Math.hypot(n.x-p.x,n.y-p.y)<1e-6)return no(`Los nudos ${n.id} y ${p.id} están en el mismo punto. Cambia las coordenadas o elimina uno.`);
+ if(!bars.length)return no("Añade al menos una barra.");
+ const out=[];
+ for(const b of bars){
+  const name=(b.type==="Tie"?"el tirante ":"la barra ")+barLabel(b);
+  if(!at(b.i)||!at(b.j))return no("Hay una barra sin nudo inicial o final. Revisa la lista de barras.");
+  if(b.i===b.j)return no(`Una barra empieza y acaba en el nudo ${b.i}. Elige dos nudos distintos.`);
+  if(out.some(o=>o.type===b.type&&(o.i===b.i&&o.j===b.j||o.i===b.j&&o.j===b.i)))return no(`Hay dos barras del mismo tipo entre ${b.i} y ${b.j}. Elimina una.`);
+  const need=stiffMode==="E"?[["E","E"],...(b.type==="Tie"?[["A","A"]]:[["I","I"],...(includeAxial?[["A","A"]]:[])])]:stiffMode==="EI"?(b.type==="Tie"?[["EA","EA"]]:[["EI","EI"],...(includeAxial?[["EA","EA"]]:[])]):(b.type==="Tie"?[["ka","EA/EI"]]:[["k","el múltiplo de EI"],...(includeAxial?[["ka","EA/EI"]]:[])]);
+  for(const [f,label] of need)if(!pos(b[f]))return no(`Introduce ${label} en ${name}, mayor que cero.`);
+  const s=stiffness(b);out.push({id:b.id,type:b.type,i:b.i,j:b.j,EI:b.type==="Tie"?0:s.EI,EA:s.EA});
+ }
+ for(const n of nodes)if(!bars.some(b=>b.i===n.id||b.j===n.id))return no(`El nudo ${n.id} no está unido a ninguna barra. Añade una barra o elimina el nudo.`);
+ if(!supports.length)return no("Añade apoyos para impedir el movimiento de la estructura.");
+ for(const [k,s] of supports.entries())if(supports.slice(k+1).some(t=>t.node===s.node))return no(`El nudo ${s.node} tiene más de un apoyo. Deja solo uno.`);
+ for(const [k,l] of loads.entries()){
+  const which=`la carga ${k+1}`;
+  if(l.type==="Node"){
+   if([l.fx,l.fy,l.m].some(v=>!Number.isFinite(v)))return no(`Falta un valor en ${which}, aplicada en el nudo ${l.node}. Escribe 0 si no actúa.`);
+   if(l.m&&!bars.some(b=>b.type==="Rigid"&&(b.i===l.node||b.j===l.node)))return no(`No se puede aplicar un momento en el nudo ${l.node}: solo llegan tirantes, que no resisten flexión.`);
+   continue;
+  }
+  const b=bars.find(v=>v.id===l.bar);
+  if(!b||b.type!=="Rigid")return no(`Elige una barra rígida para ${which}. Los tirantes solo resisten axil: aplica la carga en sus nudos.`);
+  if(!Number.isFinite(l.v))return no(`Falta el valor de ${which}, en la barra ${barLabel(b)}.`);
+  if(l.type==="Point"){const L=Math.hypot(at(b.j).x-at(b.i).x,at(b.j).y-at(b.i).y);
+   if(!Number.isFinite(l.a))return no(`Falta la distancia de ${which}, en la barra ${barLabel(b)}.`);
+   if(l.a<0||l.a>L+1e-9)return no(`${which[0].toUpperCase()+which.slice(1)} está fuera de la barra ${barLabel(b)}: la distancia debe estar entre 0 y ${fmt(L,3)} m.`)}
+ }
+ return {model:{nodes:nodes.map(n=>({...n})),bars:out,supports:supports.map(s=>({...s})),loads:loads.map(l=>({...l})),axial:includeAxial}};
+}
+// Nudos situados sobre una barra a la que no están unidos: es legal, pero suele ser un descuido.
+function looseCrossings(){
+ return nodes.flatMap(n=>bars.filter(b=>b.type==="Rigid"&&b.i!==n.id&&b.j!==n.id).filter(b=>{const i=nodes.find(v=>v.id===b.i),j=nodes.find(v=>v.id===b.j),dx=j.x-i.x,dy=j.y-i.y,L2=dx*dx+dy*dy,t=((n.x-i.x)*dx+(n.y-i.y)*dy)/L2;return t>0&&t<1&&Math.hypot(n.x-i.x-t*dx,n.y-i.y-t*dy)<1e-6}).map(b=>`El nudo ${n.id} está sobre la barra ${barLabel(b)}, pero no unido a ella. Si deben estar unidos, divide la barra en ${n.id}.`));
+}
+// ===================== Resultados =====================
+function fmt(v,d=3){if(!Number.isFinite(v))return "—";const t=v.toFixed(d);return Number(t)===0?(0).toFixed(d):t}
+const EQUILIBRIUM_TOL=1e-6;
+const equilibriumTol=()=>EQUILIBRIUM_TOL*Math.max(1,last?1e-3*Math.max(Math.abs(last.total.H),Math.abs(last.total.V)):1);
+function residual(v,unit){const ok=Math.abs(v)<=equilibriumTol();return `<span class="equilibrium-residual ${ok?"ok":"error"}">${fmt(ok?0:v,6)} ${unit}</span>`}
+const arrowed=(v,pos,neg,d=3,suffix="")=>{const t=fmt(Math.abs(v),d)+suffix;return Number(fmt(v,d))===0?fmt(0,d):t+" "+(v>0?pos:neg)};
+const colspanRow=(n,text)=>`<tr><td colspan="${n}" class="none">${text}</td></tr>`;
+function metrics(list){$("extrema").innerHTML=list.map(([label,v,small])=>`<div class="metric"><div class="label">${label}</div><strong>${v}</strong><small>${small}</small></div>`).join("")}
+function emptyResults(text){
+ metrics([["Axil máx.","—","kN"],["Cortante máx.","—","kN"],["Momento máx.","—","kN·m"],["Desplazamiento máx.","—",stiffMode==="k"?"coeficiente/EI":"mm"]]);
+ $("reactionsBody").innerHTML=colspanRow(5,text);$("forcesBody").innerHTML=colspanRow(6,text);$("maxBody").innerHTML=colspanRow(5,text);$("dispBody").innerHTML=colspanRow(4,text);
+ $("equilibrium").textContent="Equilibrio global: —";$("notes").hidden=true;dispHeader();
+}
+function dispHeader(){const k=stiffMode==="k";
+ $("dispHead").innerHTML="<th>Nudo</th>"+(k?["u","v","θ"]:["u (mm)","v (mm)","θ (mrad)"]).map(t=>`<th>${t}</th>`).join("");
+ $("dispNote").textContent=(k?"Coeficientes: divide por EI en kN·m² para obtener metros y radianes. ":"")+"La flecha indica el sentido real del movimiento."}
+function setStability(text,kind,detail){const b=$("stabilityBadge");b.textContent=text;b.className="classification-pill "+kind;b.title=detail||""}
+function invalidate(){last=null;$("errorBox").style.display="none";$("modelStatus").textContent="Pendiente";setStability("Clasificación pendiente","","");emptyResults("Modelo modificado. Vuelve a calcular.")}
+function fail(msg,unstable){$("errorBox").textContent=msg;$("errorBox").style.display="block";$("modelStatus").textContent="Revisar modelo";setStability(unstable?"Inestable":"No clasificada",unstable?"unstable":"",msg);last=null;emptyResults("Sin resultados: revisa el aviso de la parte superior.")}
+function solve(){
+ $("errorBox").style.display="none";$("errorBox").textContent="";
+ const data=readModel();if(data.error)return fail(data.error);
+ const r=analyze(data.model);if(r.error)return fail(r.error,r.unstable);
+ last=r;last.mode=stiffMode;last.notes.push(...looseCrossings());renderResults();
+}
+// Cara traccionada por un momento M en la barra r, con palabras.
+function faceName(r,M){
+ if(Number(fmt(M))===0)return "—";
+ if(r.beam)return M>0?"inferior":"superior";
+ const side=(M>0?r.nx:-r.nx)>0?"derecha":"izquierda";return r.centred?side:(M>0?"interior":"exterior")+" ("+side+")";
+}
+const where=(r,x)=>x<1e-9?"en "+r.i:x>r.L-1e-9?"en "+r.j:"a "+fmt(x)+" m de "+r.i;
+function renderResults(){
+ const k=last.mode==="k",f=k?1:1e3,suf=k?"/EI":"",names=r=>`<span class="id-badge">${barLabel(r)}</span>`;
+ const peak=key=>{let best={v:0,r:last.bars[0],x:0};last.bars.forEach(r=>r.candidates.forEach(p=>{if(Math.abs(p[key])>Math.abs(best.v)*(1+1e-9)+1e-12)best={v:p[key],r,x:p.x}}));return best};
+ const n=peak("N"),v=peak("V"),m=peak("M"),d=last.nodes.reduce((a,p)=>Math.hypot(p.u,p.v)>Math.hypot(a.u,a.v)*(1+1e-9)?p:a);
+ metrics([["Axil máx.",fmt(n.v),"kN · "+barLabel(n.r)+", "+where(n.r,n.x)],["Cortante máx.",fmt(v.v),"kN · "+barLabel(v.r)+", "+where(v.r,v.x)],["Momento máx.",fmt(m.v),"kN·m · "+barLabel(m.r)+", "+where(m.r,m.x)],["Desplazamiento máx.",fmt(Math.hypot(d.u,d.v)*f)+suf,(k?"":"mm · ")+"nudo "+d.id]]);
+ $("reactionsBody").innerHTML=last.reactions.map(r=>`<tr><td><span class="id-badge">${r.node}</span></td><td class="left">${SUPPORT_SHORT[r.type]}</td><td>${r.has[0]?arrowed(r.H,"→","←"):"—"}</td><td>${r.has[1]?arrowed(r.V,"↑","↓"):"—"}</td><td>${r.has[2]?arrowed(r.M,"↻","↺"):"—"}</td></tr>`).join("");
+ const q=last.residual;
+ $("equilibrium").innerHTML=`Equilibrio de cargas y reacciones: ΣFx = ${residual(q.Fx,"kN")}; ΣFy = ${residual(q.Fy,"kN")}; ΣM respecto al origen = ${residual(q.M,"kN·m")}. Residuo máximo en los nudos: ${residual(q.joints,"kN o kN·m")}.`;
+ $("notes").hidden=!last.notes.length;$("notes").innerHTML=last.notes.map(t=>`<p>${t}</p>`).join("");
+ $("forcesBody").innerHTML=last.bars.map(r=>r.type==="Tie"
+  ?`<tr class="first"><td>${names(r)}</td><td class="left">Tirante</td><td>${fmt(r.Ni)}</td><td>—</td><td>—</td><td class="left">—</td></tr>`
+  :`<tr class="first"><td rowspan="2">${names(r)}</td><td class="left">${r.i}</td><td>${fmt(r.Ni)}</td><td>${fmt(r.Vi)}</td><td>${fmt(r.Mi)}</td><td class="left">${faceName(r,r.Mi)}</td></tr><tr><td class="left">${r.j}</td><td>${fmt(r.Nj)}</td><td>${fmt(r.Vj)}</td><td>${fmt(r.Mj)}</td><td class="left">${faceName(r,r.Mj)}</td></tr>`).join("");
+ $("maxBody").innerHTML=last.bars.filter(r=>r.type==="Rigid").map(r=>{const cell=(p,sign)=>Number(fmt(p.v*sign))>0?`<td>${fmt(p.v)}</td><td>${where(r,p.x)}</td>`:"<td>—</td><td>—</td>";return `<tr><td>${names(r)}</td>${cell(r.Mpos,1)}${cell(r.Mneg,-1)}</tr>`}).join("")||colspanRow(5,"No hay barras rígidas.");
+ dispHeader();
+ $("dispBody").innerHTML=last.nodes.map(p=>`<tr><td><span class="id-badge">${p.id}</span></td><td>${arrowed(p.u*f,"→","←",3,suf)}</td><td>${arrowed(p.v*f,"↓","↑",3,suf)}</td><td>${p.turns?arrowed(p.th*f,"↻","↺",3,suf):"—"}</td></tr>`).join("");
+ $("modelStatus").textContent="Resuelto";setStability(last.stability.label,last.stability.kind,last.stability.detail);
+}
+// ===================== Ejemplo y controles =====================
+function example(){ // Enero 2026 con U = 2: q = 36 kN/m en el dintel y 12 kN en B
+ setStiffness("k",false);nodes=[{id:"A",x:0,y:0},{id:"B",x:0,y:4},{id:"C",x:4,y:4},{id:"D",x:4,y:0}];
+ bars=[];for(const [i,j] of ["AB","BC","CD"])bars.push({id:bars.length+1,type:"Rigid",i,j,...DEFAULT_BAR});
+ supports=[{id:1,node:"A",type:"Pin"},{id:2,node:"D",type:"Pin"}];loads=[];
+ loads.push({...newLoad("Uniform"),bar:2,v:36});loads.push({...newLoad("Node"),node:"B",fx:12});
+ renderInputs();solve();
+}
+function clearStructure(){nodes=[];bars=[];supports=[];loads=[];renderInputs();invalidate()}
+const hasData=()=>nodes.length>0||loads.length>0;
+$("solveBtn").addEventListener("click",solve);
+$("exampleBtn").addEventListener("click",()=>{if(!hasData()||confirm("Se sustituirá el pórtico actual por el ejemplo. ¿Continuar?"))example()});
+$("clearBtn").addEventListener("click",()=>{if(!hasData()||confirm("¿Borrar todos los nudos, barras, apoyos y cargas?"))clearStructure()});
+$("addNode").addEventListener("click",addNode);$("addBar").addEventListener("click",addBar);$("addSupport").addEventListener("click",addSupport);$("addLoad").addEventListener("click",addLoad);
+$("stiffMode").addEventListener("change",e=>{changeStiffMode(e.target.value);renderBars();invalidate()});
+$("axialToggle").addEventListener("change",e=>{includeAxial=e.target.checked;renderBars();invalidate()});
+document.querySelector("aside").addEventListener("change",onInputChange);document.querySelector("aside").addEventListener("click",onRemove);
+// Intro en cualquier campo: confirma el valor y calcula.
+document.addEventListener("keydown",e=>{
+ const t=e.target;if(e.key!=="Enter"||!(t instanceof HTMLInputElement||t instanceof HTMLSelectElement)||t.type==="checkbox")return;
+ e.preventDefault();t.dispatchEvent(new Event("change",{bubbles:true}));solve();
+});
+example();
+// Abrir porticos.html?validar ejecuta los casos de validacion_porticos.js (local, sin internet).
+if(/[?&]validar\b/.test(location.search)){const s=document.createElement("script");s.src="./validacion_porticos.js";document.body.appendChild(s)}
+</script>
+</body></html>

@@ -1,0 +1,41 @@
+# Calculadora de estructuras
+
+Web educativa para preparar un examen de Cálculo de Estructuras. Responde y escribe siempre en español (textos, comentarios y commits).
+
+## Reglas
+
+- HTML, CSS y JavaScript puros: sin dependencias, compilación ni peticiones de red. Todo debe funcionar abriendo el archivo desde el disco.
+- Cada módulo es una página con su JavaScript dentro (`vigas.html`, `cerchas.html`, `porticos.html`) y sus casos en `validacion_*.js`. `estilo.css` se carga después del `<style>` de la página y es común a todas. `porticos.html` sigue el estilo, los textos y la organización de `vigas.html`.
+- No cambies el comportamiento de vigas ni de cerchas al trabajar en pórticos.
+- Trabaja en una rama, nunca directamente en `main`.
+- Si un caso de validación no cuadra, no cambies el valor esperado ni la tolerancia: busca la causa y, si el dato parece mal, enseña el cálculo.
+
+## Validar
+
+Abre cada página con `?validar` en un navegador real (con Playwright vale `file://…/porticos.html?validar`). El resultado queda también en `window.validacionVigas`, `validacionCerchas` y `validacionPorticos` (`passed`, `total`, `results`).
+
+| Página | Debe dar |
+|---|---|
+| `vigas.html?validar` | 20/20 |
+| `cerchas.html?validar` | 12/12 |
+| `porticos.html?validar` | 33/33 |
+
+En `validacion_porticos.js`, los valores esperados escritos como número son exactos (0,1 %); los escritos como texto (`"7.411"`) están redondeados y admiten además media unidad de su última cifra.
+
+## Signos en pórticos
+
+- Coordenadas: x →, y ↑, en metros. Fuerzas en kN, momentos en kN·m.
+- Fx, u y reacción H: positivas →. Fy, v y cargas verticales: positivas ↓. Reacción V: positiva ↑.
+- Momentos aplicados, momentos de reacción y giros: positivos en sentido horario.
+- N positivo: tracción. V: mismo signo que en vigas (hace girar la rebanada en sentido horario).
+- M positivo: tracciona la cara inferior en dinteles y la interior en pilares. Un diagrama de M se dibuja en el lado traccionado.
+- Carga perpendicular a una barra: positiva hacia esa misma cara (la página muestra la flecha).
+- El orden de los nudos de una barra (i, j) no cambia ningún signo.
+
+En vigas, la carga positiva también va hacia abajo; en cerchas, Fy y uy son positivas hacia arriba.
+
+## Solver de pórticos
+
+`analyze(modelo)` no toca la página: recibe los datos y devuelve los resultados o `{error}`. Las barras rígidas son inextensibles por defecto, como en clase, y esa condición se impone exactamente eliminando movimientos. No la sustituyas por un EA enorme: se pierden cifras. Los tirantes siempre se alargan.
+
+El procedimiento paso a paso (fase 3) usa áreas de momentos, el método del profesor. En pórticos no uses integrales ni carga unitaria.
