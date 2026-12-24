@@ -22,6 +22,8 @@ Abre cada página con `?validar` en un navegador real (con Playwright vale `file
 
 En `validacion_porticos.js`, los valores esperados escritos como número son exactos (0,1 %); los escritos como texto (`"7.411"`) están redondeados y admiten además media unidad de su última cifra.
 
+Si cambias la apariencia, mira también la página en móvil (320 y 390 px, con pantalla táctil). Mide el desborde contra `documentElement.clientWidth`: `innerWidth` crece con él y no lo detecta.
+
 ## Signos en pórticos
 
 - Coordenadas: x →, y ↑, en metros. Fuerzas en kN, momentos en kN·m.

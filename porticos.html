@@ -46,11 +46,18 @@ main{padding:0 0 42px}.title-row{display:flex;justify-content:space-between;alig
 .equation{margin:7px 0;padding:9px 11px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;overflow-x:auto;color:#0f172a;font:12px/1.65 Consolas,"SFMono-Regular",monospace;white-space:pre-wrap;overflow-wrap:anywhere}
 .table-scroll>.proc-table th,.table-scroll>.proc-table td{white-space:nowrap}.proc-state{margin-top:14px!important;padding-top:10px;border-top:1px dashed #e2e8f0;font-size:13px}h3+.proc-state{border-top:0;padding-top:0}
 .proc-diagrams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:8px 0}.procedure-content .diagram-box{min-width:0;margin:8px 0}.proc-diagrams .diagram-box{margin:0}.procedure-content .diagram-box h3{margin:0 0 4px}.procedure-content canvas{cursor:default}
-@media(max-width:700px){.proc-diagrams{grid-template-columns:minmax(0,1fr)}}
+.cell-label{display:none}.equation .whole{display:inline-block}.equation *,.proc-table td *{font-family:inherit}
+@media(max-width:700px){.proc-diagrams{grid-template-columns:minmax(0,1fr)}.table-scroll>.proc-table th,.table-scroll>.proc-table td{padding:5px 6px}
+.proc-table.cards,.proc-table.cards tbody,.proc-table.cards tr{display:block}.proc-table.cards thead,.table-scroll>.proc-table.cards td:empty{display:none}.proc-table.cards tr{border:1px solid #e2e8f0;border-radius:6px;margin-bottom:8px;padding:5px 9px;background:#fff}
+.table-scroll>.proc-table.cards td{display:grid;grid-template-columns:minmax(0,38%) minmax(0,1fr);gap:8px;border:0;padding:3px 0;white-space:normal}.proc-table.cards td:first-child>span:last-child{font-weight:700}.proc-table td .cell-label{display:block;color:var(--muted);font-family:"Segoe UI",system-ui,sans-serif}}
 @media(max-width:1050px){.grid{grid-template-columns:340px minmax(0,1fr)}.hero-result{grid-template-columns:1fr 1fr}}
 @media(max-width:1180px){.diagram-grid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:780px){.wrap{width:calc(100% - 22px)}.grid{grid-template-columns:minmax(0,1fr)}.title-row{align-items:flex-start;flex-direction:column}}
-@media(max-width:440px){.crumb{display:none}.title-row h1{font-size:23px}.reaction-table th,.reaction-table td{padding:7px 8px}}
+@media(max-width:440px){.title-row .actions{width:100%}.example-picker{flex-wrap:nowrap;width:100%}#exampleSelect{flex:1;min-width:0}.tools-head{flex-direction:column;align-items:flex-start}.chart-toolbar{gap:8px 16px}.crumb{display:none}.title-row h1{font-size:23px}.reaction-table th,.reaction-table td{padding:7px 4px}.reaction-table th,.reaction-table td.left,.reaction-table td.pos{white-space:normal}.reaction-table th:first-child,.reaction-table td:first-child:not(.left){padding-left:9px}.reaction-table th:last-child,.reaction-table td:last-child{padding-right:9px}}
+@media(max-width:360px){header .pill{display:none}.example-picker{flex-wrap:wrap}#exampleSelect{flex:1 1 100%}}
+/* Pantalla táctil: botones más grandes y letra de 16 px en los campos, para que el iPhone no amplíe la página al tocarlos. */
+@media(pointer:coarse){.remove{min-width:36px;min-height:36px}.table .col-del{width:44px}.btn.small{display:inline-flex;align-items:center;min-height:36px;padding-left:12px;padding-right:12px}.check input,.chart-toolbar input{width:18px;height:18px}
+main input:not([type=checkbox]),main select{font-size:16px!important}.load-type{width:auto;flex:0 1 190px;min-width:0}.supports-table .col-node{width:66px}.supports-table select{padding-left:6px;padding-right:2px}}
 </style>
 <link rel="stylesheet" href="./estilo.css">
 </head>
@@ -77,7 +84,7 @@ main{padding:0 0 42px}.title-row{display:flex;justify-content:space-between;alig
 <div class="hero-result" id="extrema"></div>
 <h3 class="reaction-title">Reacciones en apoyos</h3><div class="table-scroll"><table class="reaction-table"><thead><tr><th>Nudo</th><th class="left">Tipo</th><th>H (kN)</th><th>V (kN)</th><th>M (kN·m)</th></tr></thead><tbody id="reactionsBody"></tbody></table></div>
 <div class="equilibrium" id="equilibrium"></div><div class="notes" id="notes" hidden></div></div>
-<div class="card chart-card"><div class="card-head"><h2>Pórtico y diagramas</h2><div class="chart-toolbar"><span class="hint" style="margin:0">Pasa el ratón o toca un diagrama para leer valores</span><label><input type="checkbox" id="dimsToggle" checked> Cotas</label><label><input type="checkbox" id="reactionsToggle" checked> Reacciones</label><label><input type="checkbox" id="deformedToggle" checked> Deformada</label></div></div><div class="chart-wrap">
+<div class="card chart-card"><div class="card-head tools-head"><h2>Pórtico y diagramas</h2><div class="chart-toolbar"><span class="hint" style="margin:0">Pasa el ratón o toca un diagrama para leer valores</span><label><input type="checkbox" id="dimsToggle" checked> Cotas</label><label><input type="checkbox" id="reactionsToggle" checked> Reacciones</label><label><input type="checkbox" id="deformedToggle" checked> Deformada</label></div></div><div class="chart-wrap">
 <div class="diagram-box"><h3>Pórtico, cargas (kN, kN/m) y reacciones (kN, kN·m)</h3><canvas id="frameDiagram" role="img" aria-label="Esquema del pórtico con sus nudos, apoyos, cargas, cotas y reacciones"></canvas></div>
 <div class="diagram-grid">
 <div class="diagram-box"><h3>Axil N (kN) · tracción positiva</h3><canvas id="axialDiagram" role="img" data-name="Diagrama de axiles" aria-label="Diagrama de axiles"></canvas></div>
@@ -470,7 +477,7 @@ function renderResults(){
  $("forcesBody").innerHTML=last.bars.map(r=>r.type==="Tie"
   ?`<tr class="first"><td>${names(r)}</td><td class="left">Tirante</td><td>${fmt(r.Ni)}</td><td>—</td><td>—</td><td class="left">—</td></tr>`
   :`<tr class="first"><td rowspan="2">${names(r)}</td><td class="left">${r.i}</td><td>${fmt(r.Ni)}</td><td>${fmt(r.Vi)}</td><td>${fmt(r.Mi)}</td><td class="left">${faceName(r,r.Mi)}</td></tr><tr><td class="left">${r.j}</td><td>${fmt(r.Nj)}</td><td>${fmt(r.Vj)}</td><td>${fmt(r.Mj)}</td><td class="left">${faceName(r,r.Mj)}</td></tr>`).join("");
- $("maxBody").innerHTML=last.bars.filter(r=>r.type==="Rigid").map(r=>{const cell=(p,sign)=>Number(fmt(p.v*sign))>0?`<td>${fmt(p.v)}</td><td>${where(r,p.x)}</td>`:"<td>—</td><td>—</td>";return `<tr><td>${names(r)}</td>${cell(r.Mpos,1)}${cell(r.Mneg,-1)}</tr>`}).join("")||colspanRow(5,"No hay barras rígidas.");
+ $("maxBody").innerHTML=last.bars.filter(r=>r.type==="Rigid").map(r=>{const cell=(p,sign)=>Number(fmt(p.v*sign))>0?`<td>${fmt(p.v)}</td><td class="pos">${where(r,p.x)}</td>`:"<td>—</td><td>—</td>";return `<tr><td>${names(r)}</td>${cell(r.Mpos,1)}${cell(r.Mneg,-1)}</tr>`}).join("")||colspanRow(5,"No hay barras rígidas.");
  dispHeader();
  $("dispBody").innerHTML=last.nodes.map(p=>`<tr><td><span class="id-badge">${p.id}</span></td><td>${arrowed(p.u*f,"→","←",3,suf)}</td><td>${arrowed(p.v*f,"↓","↑",3,suf)}</td><td>${p.turns?arrowed(p.th*f,"↻","↺",3,suf):"—"}</td></tr>`).join("");
  $("modelStatus").textContent="Resuelto";setStability(last.stability.label,last.stability.kind,last.stability.detail);
@@ -916,9 +923,12 @@ function movesWanted(man){
  man.chain.forEach((n,k)=>{const has=c=>man.items.some(i=>!i.tie&&i.k===k&&i.c===c),any=[0,1,2].some(has),tip=k===0||k===man.chain.length-1;if(k!==man.kO&&(any||tip))[0,1].forEach(c=>{if(!has(c)&&man.states.some(s=>Math.abs(s.move(k,c))>1e-9*s.scale))add(k,c,"libre")})});
  return [...list.values()].sort((a,b)=>a.k-b.k||a.c-b.c);
 }
+// En pantallas estrechas, el resultado de una línea ("→  V = 72 ↑", "tracciona…") baja entero, sin partirse por la mitad.
+const whole=line=>line.replace(/( {2,})((?:→ {2}|tracciona|f = ).*)$/,'$1<span class="whole">$2</span>');
 function procedureHTML(man,chk){
- const {X,O,kO,tie,states,I,II,bars:cb,chain}=man,h=[],eq=lines=>h.push(`<div class="equation">${lines.join("\n")}</div>`),p=t=>h.push("<p>"+t+"</p>"),note=t=>h.push(`<p class="procedure-note">${t}</p>`),title=t=>h.push("<h3>"+t+"</h3>");
- const table=(head,rows)=>h.push(`<div class="table-scroll"><table class="proc-table"><thead><tr>${head.map(t=>`<th>${t}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(t=>`<td>${t}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`);
+ const {X,O,kO,tie,states,I,II,bars:cb,chain}=man,h=[],eq=lines=>h.push(`<div class="equation">${lines.map(whole).join("\n")}</div>`),p=t=>h.push("<p>"+t+"</p>"),note=t=>h.push(`<p class="procedure-note">${t}</p>`),title=t=>h.push("<h3>"+t+"</h3>");
+ // Con cards, en pantallas estrechas cada fila se muestra como una ficha con el nombre de cada columna (cell-label).
+ const table=(head,rows,cards)=>h.push(`<div class="table-scroll"><table class="proc-table${cards?" cards":""}"><thead><tr>${head.map(t=>`<th>${t}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((t,i)=>`<td>${cards&&t!==""?`<span class="cell-label">${head[i]}</span><span>${t}</span>`:t}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`);
  const k=last.mode==="k",list=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" y "+a[a.length-1],heading=st=>`<p class="proc-state"><b>Estado ${st.name}</b> · ${st.unknown?`${st.sym} = ${sub(st.unknown.id)}${st.unknown.tie?" (tracción en el tirante)":""}, sin cargas`:loadText(st.load,man)}</p>`;
  const multiples=cb.filter(b=>Math.abs(b.n-1)>1e-9),wanted=man.wanted,reactName=it=>it.tie?"T":sub(it.id);
  // 1
@@ -959,10 +969,10 @@ function procedureHTML(man,chk){
  // 4
  title("4. Movimientos por áreas de momentos");
  const free=[0,1,2].filter(c=>!man.kept.some(i=>!i.tie&&i.k===kO&&i.c===c)),oId=c=>`${MOVE[c]}<sub>${O.id}</sub>`;
- p(`Se parte de <b>${O.id}</b> (${SUPPORT_SHORT[man.keptAt(kO)].toLowerCase()} en la estructura base), donde ${list([0,1,2].filter(c=>!free.includes(c)).map(c=>oId(c)+" = 0"))}. Cada área A<sub>M</sub> gira lo que queda al otro lado de su centro de gravedad y lo mueve A<sub>M</sub>·d/EI:`);
- eq([`u = u<sub>${O.id}</sub> + θ<sub>${O.id}</sub>·d + Σ(A<sub>M</sub>·d)/EI     d vertical  →  mueve en horizontal (→ ←)`,`v = v<sub>${O.id}</sub> + θ<sub>${O.id}</sub>·d + Σ(A<sub>M</sub>·d)/EI     d horizontal  →  mueve en vertical (↑ ↓)`]);
- note("Sentido: la cara traccionada se estira, así que el nudo gira hacia la cara contraria. d es la distancia del c.d.g. del área al nudo; solo cuentan las áreas situadas entre "+O.id+" y el nudo."+(multiples.length?` EI es la rigidez de ${cb[0].name}; ${list(multiples.map(b=>`${b.name} tiene ${n3(b.n)}·EI`))}, y sus áreas se dividen por ese número.`:""));
- if(free.length)p(`${list(free.map(oId))} no ${free.length>1?"son nulos":"es nulo"}: se obtiene${free.length>1?"n":""} de ${man.kept.filter(i=>i.tie||i.k!==kO).map(i=>i.tie?"que el tirante se alarga T·L/EA":`${MOVE[i.c]}<sub>${i.node}</sub> = 0`).join(" y ")}.`);
+ p(`Se parte de <b>${O.id}</b> (${SUPPORT_SHORT[man.keptAt(kO)].toLowerCase()} en la estructura base), donde ${list([0,1,2].filter(c=>!free.includes(c)).map(c=>oId(c)+"\u00a0=\u00a00"))}. Cada área A<sub>M</sub> gira lo que queda al otro lado de su centro de gravedad y lo mueve A<sub>M</sub>·d/EI:`);
+ eq([`u = u<sub>${O.id}</sub> + θ<sub>${O.id}</sub>·d + Σ(A<sub>M</sub>·d)/EI`,`v = v<sub>${O.id}</sub> + θ<sub>${O.id}</sub>·d + Σ(A<sub>M</sub>·d)/EI`]);
+ note("Sentido: la cara traccionada se estira, así que el nudo gira hacia la cara contraria. El brazo d va del c.d.g. del área al nudo: en vertical para u (→\u00a0←) y en horizontal para v (↑\u00a0↓). Solo cuentan las áreas situadas entre "+O.id+" y el nudo."+(multiples.length?` EI es la rigidez de ${cb[0].name}; ${list(multiples.map(b=>`${b.name} tiene ${n3(b.n)}·EI`))}, y sus áreas se dividen por ese número.`:""));
+ if(free.length)p(`${list(free.map(oId))} no ${free.length>1?"son nulos":"es nulo"}: se obtiene${free.length>1?"n":""} de ${man.kept.filter(i=>i.tie||i.k!==kO).map(i=>i.tie?"que el tirante se alarga T·L/EA":`${MOVE[i.c]}<sub>${i.node}</sub>\u00a0=\u00a00`).join(" y ")}.`);
  states.forEach((st,n)=>{
   h.push(heading(st));if(!st.areas.length){p("No hay flectores, así que no hay áreas.")}
   else{
@@ -971,7 +981,7 @@ function procedureHTML(man,chk){
    table(["Área","Barra y forma","A<sub>M</sub> (kN·m²)","c.d.g. (x; y)",...wanted.map(w=>`${w.c===2?"A<sub>M</sub>":"A<sub>M</sub>·d"} para ${sub(w.id)}`)],[
     ...st.areas.map((a,i)=>[`A<sub>${i+1}</sub>`,`${a.bar}, ${a.form}`,`${a.form.startsWith("parábola")?(a.coef>.5?"⅔·":"⅓·"):FR[a.coef]}${n3(a.b)}·${times(a.h)} = ${times(a.A)}${Math.abs(cb[a.k].n-1)>1e-9?`; /${n3(cb[a.k].n)} = ${times(a.A/cb[a.k].n)}`:""}`,`${n3(a.G.x)}; ${n3(a.G.y)}`,
      ...part.map((l,q)=>{const t=l.find(v=>v.a===a);if(!t)return "—";return wanted[q].c===2?`<b>${times(Math.abs(t.v))}${sense("θ",t.v)}</b>`:n3(t.d)==="0"?"d = 0":`${n3(a.A/cb[a.k].n)}·${n3(Math.abs(t.d))} = <b>${times(Math.abs(t.v))}${sense(MOVE[wanted[q].c],t.v)}</b>`})]),
-    ["Σ","","","",...wanted.map(w=>{const v=st.areaSum(w.k,w.c);return n3(v)==="0"?"0": `<b>${timesSym(Math.abs(v),st.sym)}${sense(MOVE[w.c],v)}</b>`})]]);
+    ["Σ","","","",...wanted.map(w=>{const v=st.areaSum(w.k,w.c);return n3(v)==="0"?"0": `<b>${timesSym(Math.abs(v),st.sym)}${sense(MOVE[w.c],v)}</b>`})]],true);
   }
   const L=[],orgTerm=(c,co)=>coefTerm(co,"EI·"+oId(c)),sumTerm=(v,sym=st.sym)=>n3(v)==="0"?[]:[{v,t:timesSym(Math.abs(v),sym)}];
   st.orgLog.forEach(({conds,find})=>{
@@ -995,7 +1005,7 @@ function procedureHTML(man,chk){
     ...states.map((s,q)=>`EI·δ (${s.name}) = ${joinTerms(dTerms.map(([c,,w,kk])=>({v:c*Math.sign(s.move(kk,w)||1),t:(Math.abs(Math.abs(c)-1)<1e-9?"":n3(Math.abs(c))+"·")+timesSym(Math.abs(s.move(kk,w)),s.sym)})).filter(t=>!/(^|·)0$/.test(t.t)))} = ${timesSym(s.stretch(),s.sym)}`.replace(/ = (\S+) = \1$/," = $1")),
     `EI·T·L/EA = ${n3(tie.L)}·${k?`EI/(${n3(tie.EA/man.EI0)}·EI)`:`${n3(man.EI0)}/${n3(tie.EA)}`}·${x.sym} = ${timesSym(man.flexTie,x.sym)}`,
     `<b>${joinTerms(terms)} = ${timesSym(man.flexTie,x.sym)}</b>`]);
-  }else{p(`<b>${x.sym}</b>: el apoyo ${x.node} impide ${["el movimiento horizontal","el movimiento vertical","el giro"][x.c]}, así que ${MOVE[x.c]}<sub>${x.node}</sub> = 0.`);eq([`EI·${MOVE[x.c]}<sub>${x.node}</sub> = <b>${joinTerms(terms)} = 0</b>`])}
+  }else{p(`<b>${x.sym}</b>: el apoyo ${x.node} impide ${["el movimiento horizontal","el movimiento vertical","el giro"][x.c]}, así que ${MOVE[x.c]}<sub>${x.node}</sub>\u00a0=\u00a00.`);eq([`EI·${MOVE[x.c]}<sub>${x.node}</sub> = <b>${joinTerms(terms)} = 0</b>`])}
  });
  // 6
  title("6. Despejar, sumar estados y leyes finales");
@@ -1025,7 +1035,7 @@ function procedureHTML(man,chk){
  const poly=c=>joinTerms(c.map((v,i)=>({v,t:i&&n3(Math.abs(v))==="1"?["","x","x²"][i]:n3(Math.abs(v))+["","·x","·x²"][i]})).filter(t=>!/^0(·|$)/.test(t.t)));
  table(["Barra","Tramo","N","V","M","M al inicio → al final","M máx. (V = 0)"],cb.flatMap((b,q)=>{const l=man.laws[q],r=finalBars[q],sd=b.g.side,cuts=[...new Set([0,...l.pts.map(v=>v.a),b.g.L])].filter((x,i,a)=>!i||x-a[i-1]>1e-9);
   return cuts.slice(1).map((x1,i)=>{const x0=cuts[i],on=l.pts.filter(v=>v.a<=x0+1e-9),s=g=>on.reduce((a,v)=>a+g(v),0),peak=r.candidates.find(c=>c.x>x0+1e-9&&c.x<x1-1e-9);
-   return [b.name,cuts.length>2?`${n3(x0)} ≤ x ≤ ${n3(x1)}`:`0 ≤ x ≤ ${n3(x1)}`,poly([l.N0-s(v=>v.px),-l.q.x]),poly([l.V0-s(v=>v.py),-l.q.y]),poly([sd*(l.M0+s(v=>v.py*v.a)),sd*(l.V0-s(v=>v.py)),-sd*l.q.y/2]),`${n3(r.at(x0).M)} → ${n3(r.at(x1,true).M)}`,peak?`<b>${n3(peak.M)}</b> a ${n3(peak.x)} m de ${b.from.id}`:"—"]})}));
+   return [b.name,cuts.length>2?`${n3(x0)} ≤ x ≤ ${n3(x1)}`:`0 ≤ x ≤ ${n3(x1)}`,poly([l.N0-s(v=>v.px),-l.q.x]),poly([l.V0-s(v=>v.py),-l.q.y]),poly([sd*(l.M0+s(v=>v.py*v.a)),sd*(l.V0-s(v=>v.py)),-sd*l.q.y/2]),`${n3(r.at(x0).M)} → ${n3(r.at(x1,true).M)}`,peak?`<b>${n3(peak.M)}</b> a ${n3(peak.x)} m de ${b.from.id}`:"—"]})}),true);
  // 7
  title("7. Comprobación con el cálculo matricial");
  h.push(verdict(chk));
@@ -1094,7 +1104,7 @@ function buildStateMoment(man,st,areas){return (v,s)=>{
   const done=[];
   const put=(b,x,M,node)=>{if(n3(M)==="0"||done.some(q=>q.node&&q.node===node&&Math.abs(q.M-M)<1e-9*st.scale))return;done.push({node,M});
    const c=point(b,x,M*b.g.side),k=Math.sign(M),d=[b.g.nx*k,b.g.ny*k],inward=x<b.g.L/2?1:-1;
-   s.label(timesSym(M,st.sym),(w,h)=>[3,11,20,30].flatMap(gap=>[0,.35,-.35,.7,-.7,1,-1,1.5].map(t=>{const o=w*Math.abs(d[0])+h*Math.abs(d[1])+gap,j=inward*t*(Math.abs(b.g.c)*w+Math.abs(b.g.s)*h);return [c[0]+d[0]*o+b.g.c*j,c[1]+d[1]*o+b.g.s*j]})),{color:COLOR.loadText,bold:true})};
+   s.label(timesSym(M,st.sym),(w,h)=>[3,11,20,30].flatMap(gap=>[0,.35,-.35,.7,-.7,1,-1,1.5,2,2.5,3].map(t=>{const o=w*Math.abs(d[0])+h*Math.abs(d[1])+gap,j=inward*t*(Math.abs(b.g.c)*w+Math.abs(b.g.s)*h);return [c[0]+d[0]*o+b.g.c*j,c[1]+d[1]*o+b.g.s*j]})),{color:COLOR.loadText,bold:true})};
   laws.forEach(({b,r})=>{put(b,0,r.at(0).M,b.from.id);put(b,b.g.L,r.at(b.g.L,true).M,b.to.id);r.candidates.filter(p=>p.x>1e-6&&p.x<b.g.L-1e-6).forEach(p=>put(b,p.x,p.M))});
   if(!done.length)s.text("M = 0",v.w/2,v.h+26,{color:COLOR.dim});
  }
