@@ -356,6 +356,37 @@
 .classification-badge.static{background:#dcfce7;border-color:#86efac;color:#166534}
 .classification-badge.hyper{background:#fef3c7;border-color:#fcd34d;color:#92400e}
 .classification-badge.unstable{background:#fee2e2;border-color:#fca5a5;color:#991b1b}
+/* Procedimiento a mano */
+.top-actions{max-width:100%}
+.example-picker{width:auto;max-width:100%;text-align:left;font-size:0.875rem;padding:8px 10px}
+.procedure-card{margin-top:16px;background:#fff;border:1px solid #cbd5e1;border-radius:9px;overflow:hidden}
+.procedure-card summary{cursor:pointer;list-style:none;padding:13px 15px;font-weight:700;font-size:14px;color:#1e293b}
+.procedure-card summary::-webkit-details-marker{display:none}
+.procedure-card summary:after{content:"+";float:right;color:#0284c7;font-size:18px;line-height:1}
+.procedure-card[open] summary:after{content:"−"}
+.procedure-content{border-top:1px solid #e2e8f0;padding:14px 16px 17px;color:#334155;font-size:12px}
+.procedure-content h3{font-size:13px;color:#0f172a;margin:18px 0 6px}
+.procedure-content p{margin:5px 0;line-height:1.6}
+.procedure-content ul{margin:5px 0;padding-left:20px}
+.procedure-content li{margin:4px 0}
+.procedure-content canvas{cursor:default;height:auto}
+.procedure-content select{width:auto;max-width:100%;text-align:left;margin:2px 0}
+.procedure-note{color:#64748b}
+.proc-pick b{color:#0f172a}
+.proc-table{margin:6px 0 10px;font-size:12px;width:auto;min-width:min(100%,560px)}
+.proc-table th,.proc-table td{position:static;border:1px solid #e2e8f0;padding:5px 8px;text-align:right;white-space:nowrap}
+.proc-table th:first-child,.proc-table td:first-child{text-align:left}
+.proc-table td{font-family:Consolas,"SFMono-Regular",monospace}
+.proc-table tr.sum td{font-weight:700;background:#f8fafc}
+.equation{margin:7px 0;padding:9px 11px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;overflow-x:auto;color:#0f172a;font:12px/1.65 Consolas,"SFMono-Regular",monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.equation *,.proc-table td *{font-family:inherit}
+.equation .whole{display:inline-block}
+.diagram-box{border:1px solid #e2e8f0;background:#fff;min-width:0;margin:8px 0;overflow-x:auto}
+.equilibrium-residual{font-weight:700}
+.equilibrium-residual.ok{color:#15803d}
+.equilibrium-residual.error{color:#b91c1c}
+@media(max-width:480px){.proc-table th,.proc-table td{padding:5px 4px;font-size:11px}.proc-table td:last-child{white-space:normal}}
+@media(pointer:coarse){.procedure-content select,.example-picker{font-size:16px}}
 </style>
 <link rel="stylesheet" href="./estilo.css">
 </head>
@@ -368,7 +399,8 @@
     </div>
     <div class="top-actions">
         <a class="btn-secondary nav-btn" href="./index.html">&larr; Menú</a>
-        <button class="btn-example" onclick="if(!nodes.length || confirm('Se sustituirá la cercha actual por el ejemplo. ¿Continuar?')) loadExampleTruss()">Cargar cercha de ejemplo</button>
+        <select class="example-picker" id="exampleSelect" aria-label="Ejemplo"></select>
+        <button class="btn-example" onclick="if(!nodes.length || confirm('Se sustituirá la cercha actual por el ejemplo. ¿Continuar?')) loadExample(document.getElementById('exampleSelect').value)">Cargar ejemplo</button>
         <button class="btn-secondary" onclick="if(!nodes.length || confirm('¿Borrar todos los nodos, barras, apoyos y cargas?')) clearAll()">Limpiar todo</button>
         <button class="btn-calc" onclick="solveTruss()">&#9654; Calcular Axiles</button>
     </div>
@@ -398,6 +430,7 @@
                     <tbody id="nodesBody"></tbody>
                 </table>
             </div>
+            <p class="hint-line" id="exampleNote" hidden></p>
         </div>
 
         <!-- 2. BARRAS -->
@@ -570,6 +603,11 @@
         </div>
     </div>
 </div>
+
+<details class="procedure-card" id="procedureBox">
+    <summary>Procedimiento de cálculo con los valores introducidos</summary>
+    <div class="procedure-content" id="procedureContent"></div>
+</details>
 
 <script>
     // =========================================================================
@@ -817,6 +855,8 @@
         supports = [];
         loads = [];
         lastResults = null;
+        resetProcChoice();
+        showExampleNote();
         hideError();
         renderInputs();
         clearResultsTables();
@@ -830,6 +870,7 @@
             `<tr><td colspan="4" style="color:var(--text-muted); padding: 16px;">${text}</td></tr>`;
         document.getElementById('resultsDispBody').innerHTML =
             `<tr><td colspan="4" style="color:var(--text-muted); padding: 16px;">${text}</td></tr>`;
+        resetProcedure(text);
     }
 
     function showError(msg) {
@@ -1198,6 +1239,7 @@
             const ux = mm(lastResults.U[2 * i]), uy = mm(lastResults.U[2 * i + 1]);
             return `<tr><td><span class="id-badge">N${n.id}</span></td><td>${sgn(ux)}</td><td>${sgn(uy)}</td><td style="font-weight:700;">${Math.hypot(ux, uy).toFixed(4)}</td></tr>`;
         }).join('');
+        updateProcedure();
     }
 
     // =========================================================================
@@ -1670,6 +1712,644 @@
     }
 
     // =========================================================================
+    // PROCEDIMIENTO A MANO: EQUILIBRIO DE NUDOS Y CARGA UNITARIA
+    // =========================================================================
+    // Se calcula aparte de solveTruss, solo con equilibrio, y al final se compara con él. No tomes nada de
+    // lastResults para rellenarlo: dejaría de ser una comprobación.
+    // Signos: tracción positiva; H y Fx positivas hacia la derecha; V y Fy positivas hacia arriba; momentos ↺.
+    const UNSTABLE = 'deja inestable la cercha', STUCK = 'no sale nudo a nudo'; // motivos para no aceptar una incógnita
+    let lastManual = null;
+    let procChoice = {}; // lo que elige el usuario: incógnita (B4, H3, V1…) y movimiento (nudo a; nudo b o dirección V/H)
+
+    function resetProcChoice(choice = {}) {
+        procChoice = { unknown: null, a: null, b: null, dir: null, ...choice };
+    }
+    resetProcChoice();
+
+    // Devuelve {ok: true, …} con los estados, la tabla y los resultados, o {ok: false, reason} si no hay procedimiento.
+    function manualSolve(m, choice) {
+        const at = id => m.nodes.find(n => n.id === id);
+        const EA0 = m.bars[0].E * m.bars[0].A; // EA de referencia: el de la primera barra. n = EA de cada barra / EA0
+        const geo = m.bars.map(b => {
+            const i = at(b.ni), j = at(b.nj), L = Math.hypot(j.x - i.x, j.y - i.y);
+            const twin = m.bars.some(q => q !== b && [q.ni, q.nj].includes(b.ni) && [q.ni, q.nj].includes(b.nj));
+            const title = `${b.ni}-${b.nj}`, n = b.E * b.A / EA0;
+            return { type: 'bar', id: b.id, key: 'B' + b.id, title, name: `N<sub>${title}${twin ? ' (B' + b.id + ')' : ''}</sub>`, i, j, L, c: (j.x - i.x) / L, s: (j.y - i.y) / L, n: Math.abs(n - 1) < 1e-9 ? 1 : n };
+        });
+        const reacts = m.nodes.flatMap(node => [['H', 'X', [1, 0]], ['V', 'Y', [0, 1]]]
+            .filter(([, axis]) => m.supports.some(s => s.node === node.id && s.type.includes(axis)))
+            .map(([kind, , dir]) => ({ type: 'react', key: kind + node.id, name: `${kind}<sub>${node.id}</sub>`, node, kind, dir })));
+        const gh = geo.length + reacts.length - 2 * m.nodes.length;
+        const man = { nodes: m.nodes, bars: geo, reacts, gh, EA0: EA0 * 1e6, spec: moveSpec(m, choice), options: [], X: null };
+        man.uneven = geo.some(b => b.n !== 1);
+        const no = reason => ({ ...man, ok: false, reason });
+        if (gh > 1) return no(`es hiperestática de grado ${gh}, y a mano solo se resuelve hasta grado 1`);
+
+        const force = new Map();
+        m.loads.forEach(l => { const f = force.get(l.node) || [0, 0]; force.set(l.node, [f[0] + l.fx, f[1] + l.fy]); });
+        const state = (X, f) => solveState(m.nodes, geo.filter(b => b !== X), reacts.filter(r => r !== X), f);
+        if (gh === 1) {
+            // Solo vale como incógnita lo que participa en el autoequilibrio: quitar otra cosa deja un mecanismo.
+            const self = selfStress(m.nodes, geo, reacts), top = Math.max(...self.map(Math.abs));
+            man.options = [...geo, ...reacts].map((item, k) => {
+                const stable = Math.abs(self[k]) > 1e-7 * top;
+                const I = stable && state(item, force), II = stable && state(item, unitForce(item));
+                return { key: item.key, item, I, II, ok: stable && I.ok && II.ok, why: stable ? STUCK : UNSTABLE };
+            });
+            const valid = man.options.filter(o => o.ok);
+            if (!valid.length) return no('con ninguna incógnita se puede resolver nudo a nudo');
+            const last = type => valid.filter(o => o.item.type === type).pop();
+            const pick = valid.find(o => o.key === choice.unknown) || (reacts.length > 3 ? last('react') || last('bar') : last('bar') || last('react'));
+            Object.assign(man, { X: pick.item, I: pick.I, II: pick.II });
+        } else {
+            man.I = state(null, force);
+            if (!man.I.ok) return no('no se puede resolver nudo a nudo, porque llega un momento en que todos los nudos que quedan tienen más de 2 incógnitas');
+        }
+
+        // Tabla, compatibilidad y suma de estados
+        man.base = geo.filter(b => b !== man.X);
+        const sum = f => man.base.reduce((t, b) => t + f(b) * b.L / b.n, 0);
+        man.S1 = man.X ? sum(b => man.I.val.get(b.key) * man.II.val.get(b.key)) : 0;
+        man.S2 = man.X ? sum(b => man.II.val.get(b.key) ** 2) : 0;
+        man.LX = man.X && man.X.type === 'bar' ? man.X.L / man.X.n : 0;
+        man.x = man.X ? -man.S1 / (man.S2 + man.LX) : 0;
+        if (Math.abs(man.x) < 1e-10 * man.I.scale) man.x = 0;
+        const total = key => man.X && man.X.key === key ? man.x : man.I.val.get(key) + (man.X ? man.x * man.II.val.get(key) : 0);
+        const tidy = v => Math.abs(v) < 1e-9 * man.I.scale ? 0 : v;
+        man.N = new Map(m.bars.map(b => [b.id, tidy(total('B' + b.id))]));
+        man.R = new Map(reacts.map(r => [r.key, tidy(total(r.key))]));
+
+        // Movimiento con carga unitaria, sobre la misma estructura isostática
+        man.aux = state(man.X, man.spec.force);
+        if (man.aux.ok) man.move = sum(b => man.N.get(b.id) * man.aux.val.get(b.key));
+        return { ...man, ok: true };
+    }
+
+    // Estado II: la incógnita vale 1. En una barra cortada, dos fuerzas opuestas que tiran de sus extremos.
+    function unitForce(X) {
+        return X.type === 'react' ? new Map([[X.node.id, X.dir]]) : new Map([[X.i.id, [X.c, X.s]], [X.j.id, [-X.c, -X.s]]]);
+    }
+
+    // Movimiento pedido y su carga unitaria. Positivo: hacia abajo, hacia la derecha o alejándose.
+    function moveSpec(m, choice) {
+        const at = id => m.nodes.find(n => n.id === id);
+        let a = at(choice.a), b = at(choice.b), dir = choice.dir;
+        if (!a) {
+            const fixed = id => m.supports.some(s => s.node === id && s.type === 'XY');
+            const l = m.loads.find(q => (q.fx || q.fy) && at(q.node) && !fixed(q.node));
+            a = l ? at(l.node) : m.nodes[m.nodes.length - 1];
+            b = null;
+            dir = l && Math.abs(l.fx) > Math.abs(l.fy) ? 'H' : 'V';
+        }
+        const D = b ? Math.hypot(b.x - a.x, b.y - a.y) : 0;
+        if (D > 1e-9) {
+            const e = [(b.x - a.x) / D, (b.y - a.y) / D];
+            return { a, b, name: `δ<sub>${a.id}-${b.id}</sub>`, what: `relativo entre N${a.id} y N${b.id}`, load: `dos fuerzas opuestas de valor 1 en N${a.id} y N${b.id}, que los separan`,
+                force: new Map([[a.id, [-e[0], -e[1]]], [b.id, e]]), sense: [', se alejan', ', se acercan'], none: 'la distancia entre los dos nudos no cambia' };
+        }
+        if (dir === 'H') return { a, dir, name: `u<sub>${a.id}</sub>`, what: `horizontal de N${a.id}`, load: `una fuerza de valor 1 en N${a.id}, hacia la derecha`, force: new Map([[a.id, [1, 0]]]), sense: [' hacia la derecha', ' hacia la izquierda'], none: 'el nudo no se mueve en esa dirección' };
+        return { a, dir: 'V', name: `v<sub>${a.id}</sub>`, what: `vertical de N${a.id}`, load: `una fuerza de valor 1 en N${a.id}, hacia abajo`, force: new Map([[a.id, [0, -1]]]), sense: [' hacia abajo', ' hacia arriba'], none: 'el nudo no se mueve en esa dirección' };
+    }
+
+    // Esfuerzos que se equilibran solos, sin cargas (grado 1): vector x ≠ 0 con A·x = 0, siendo A el equilibrio de los nudos.
+    function selfStress(ns, geo, reacts) {
+        const items = [...geo, ...reacts], w = items.length;
+        const A = ns.flatMap(n => [0, 1].map(d => items.map(q => (pull(q, n) || [0, 0])[d])));
+        const pivots = [];
+        for (let col = 0, row = 0; col < w && row < A.length; col++) {
+            let p = row;
+            for (let i = row + 1; i < A.length; i++) if (Math.abs(A[i][col]) > Math.abs(A[p][col])) p = i;
+            if (Math.abs(A[p][col]) < 1e-9) continue;
+            [A[row], A[p]] = [A[p], A[row]];
+            for (let i = 0; i < A.length; i++) {
+                if (i === row) continue;
+                const f = A[i][col] / A[row][col];
+                if (f) for (let k = col; k < w; k++) A[i][k] -= f * A[row][k];
+            }
+            pivots.push(col);
+            row++;
+        }
+        const free = [...Array(w).keys()].find(k => !pivots.includes(k)), x = Array(w).fill(0);
+        x[free] = 1;
+        pivots.forEach((col, row) => { x[col] = -A[row][free] / A[row][col]; });
+        return x;
+    }
+
+    // Fuerza que una barra a tracción de valor 1, o una reacción de valor 1, hace sobre un nudo (null si no le llega).
+    function pull(item, node) {
+        if (item.type === 'react') return item.node === node ? item.dir : null;
+        return item.i === node ? [item.c, item.s] : item.j === node ? [-item.c, -item.s] : null;
+    }
+
+    // Resuelve un estado isostático como en clase: reacciones con el equilibrio global, barras nulas a simple vista y
+    // nudo a nudo con 2 incógnitas como máximo. Devuelve los valores y las líneas escritas de cada paso.
+    function solveState(ns, geo, reacts, force) {
+        const val = new Map(), log = { react: [], zero: [], node: [] }, used = new Set(), items = [...geo, ...reacts];
+        const scale = Math.max(...[...force.values()].flat().map(Math.abs), 0) || 1;
+        const load = n => force.get(n.id) || [0, 0];
+        const set = (q, v) => val.set(q.key, Math.abs(v) < 1e-10 * scale ? 0 : v);
+        const product = (v, c, arm) => ({ v: v * c, t: !arm && Math.abs(Math.abs(c) - 1) < 1e-9 ? n3(Math.abs(v)) : `${n3(Math.abs(v))}·${n3(Math.abs(c))}` });
+        // «ecuación = 0  →  resultado», sin repetirlo cuando la ecuación ya es «incógnita = 0».
+        const solved = (c, q, terms, result) => { const left = joinTerms([coefTerm(c, q.name), ...terms]); return left === q.name ? `<b>${left} = 0</b>` : `${left} = 0  <span class="whole">→  <b>${result()}</b></span>`; };
+        const answer = q => `${q.name} = ${n3(val.get(q.key))}${q.type === 'react' ? arrow(q.kind, val.get(q.key)) : ''}`;
+
+        // Una ecuación global sirve cuando solo le queda una reacción por conocer.
+        const global = () => {
+            const open = reacts.filter(r => !val.has(r.key));
+            if (!open.length) return false;
+            const count = n => open.filter(r => r.node === n).length;
+            const points = ns.filter(n => reacts.some(r => r.node === n)).sort((p, q) => count(q) - count(p)).map(n => ({ x: n.x, y: n.y, name: `ΣM<sub>N${n.id}</sub>` }));
+            open.filter(r => r.kind === 'V').forEach(v => open.filter(r => r.kind === 'H').forEach(h => points.push({ x: v.node.x, y: h.node.y, name: `ΣM en (${n3(v.node.x)}; ${n3(h.node.y)})` })));
+            const size = Math.max(...ns.flatMap(n => points.map(P => Math.hypot(n.x - P.x, n.y - P.y))), 1e-9);
+            const eqs = [{ name: 'ΣF<sub>x</sub>', k: (n, d) => d[0], min: .5 }, { name: 'ΣF<sub>y</sub>', k: (n, d) => d[1], min: .5 },
+                ...points.map(P => ({ name: P.name, arm: true, k: (n, d) => (n.x - P.x) * d[1] - (n.y - P.y) * d[0], min: 1e-7 * size }))];
+            for (const eq of eqs) {
+                const left = open.filter(r => Math.abs(eq.k(r.node, r.dir)) > eq.min);
+                if (left.length !== 1) continue;
+                const r = left[0], k = eq.k(r.node, r.dir), known = [];
+                reacts.forEach(q => { if (val.has(q.key)) known.push(product(val.get(q.key), eq.k(q.node, q.dir), eq.arm)); });
+                ns.forEach(n => load(n).forEach((f, d) => known.push(product(f, eq.k(n, d ? [0, 1] : [1, 0]), eq.arm))));
+                const terms = known.filter(t => Math.abs(t.v) > 1e-10 * scale);
+                set(r, -terms.reduce((a, t) => a + t.v, 0) / k);
+                log.react.push(`${eq.name} = 0:  ` + solved(k, r, terms, () => answer(r)));
+                return true;
+            }
+            return false;
+        };
+
+        // Barras de esfuerzo nulo que se ven sin calcular: nudos sin carga ni reacción.
+        const zeros = () => {
+            for (const n of ns) {
+                if (load(n).some(Math.abs) || reacts.some(r => r.node === n && val.get(r.key) !== 0)) continue;
+                const alive = geo.filter(b => pull(b, n) && val.get(b.key) !== 0), aligned = (p, q) => Math.abs(p.c * q.s - p.s * q.c) < 1e-9;
+                let list = [], why = '';
+                if (alive.length === 1) { list = alive; why = 'solo le queda esa barra'; }
+                else if (alive.length === 2 && !aligned(...alive)) { list = alive; why = 'solo tiene dos barras y no están alineadas'; }
+                else if (alive.length === 3) {
+                    const odd = alive.filter(b => { const [p, q] = alive.filter(o => o !== b); return aligned(p, q) && !aligned(b, p); });
+                    if (odd.length === 1) { list = odd; const [p, q] = alive.filter(o => o !== odd[0]); why = `${p.title} y ${q.title} están alineadas y nada equilibra a la tercera barra`; }
+                }
+                if (!list.length) continue;
+                list.forEach(b => val.set(b.key, 0));
+                used.add(n);
+                log.zero.push(`Nudo N${n.id}, sin carga: ${why}  →  <b>${list.map(b => b.name).join(' = ')} = 0</b>`);
+                return true;
+            }
+            return false;
+        };
+
+        // Un nudo sirve cuando le quedan 1 o 2 incógnitas que no van en la misma dirección.
+        const joint = () => {
+            for (const n of ns) {
+                const near = items.filter(q => pull(q, n)), open = near.filter(q => !val.has(q.key)), k = open.map(q => pull(q, n));
+                const det = open.length === 2 ? k[0][0] * k[1][1] - k[0][1] * k[1][0] : 0;
+                if (!open.length || open.length > 2 || open.length === 2 && Math.abs(det) < 1e-9) continue;
+                const known = d => [...near.filter(q => val.has(q.key)).map(q => product(val.get(q.key), pull(q, n)[d])), { v: load(n)[d], t: n3(Math.abs(load(n)[d])) }].filter(t => Math.abs(t.v) > 1e-10 * scale);
+                const rest = d => known(d).reduce((a, t) => a + t.v, 0), lines = [];
+                const name = d => `  ΣF<sub>${d ? 'y' : 'x'}</sub> = 0:  `;
+                const one = (q, d) => { const terms = known(d); set(q, -rest(d) / pull(q, n)[d]); lines.push(name(d) + solved(pull(q, n)[d], q, terms, () => answer(q))); };
+                if (open.length === 1) one(open[0], Math.abs(k[0][0]) > Math.abs(k[0][1]) ? 0 : 1);
+                else {
+                    // Se empieza por la ecuación en la que solo aparece una incógnita, si la hay.
+                    const d = [1, 0].find(e => k.some(p => Math.abs(p[e]) < 1e-9));
+                    if (d !== undefined) {
+                        const first = Math.abs(k[0][d]) < 1e-9 ? 1 : 0;
+                        one(open[first], d);
+                        one(open[1 - first], 1 - d);
+                    } else {
+                        const b = [-rest(0), -rest(1)];
+                        [0, 1].forEach(e => lines.push(name(e) + joinTerms([...open.map((q, i) => coefTerm(k[i][e], q.name)), ...known(e)]) + ' = 0'));
+                        set(open[0], (b[0] * k[1][1] - b[1] * k[1][0]) / det);
+                        set(open[1], (b[1] * k[0][0] - b[0] * k[0][1]) / det);
+                        lines.push(`  Resolviendo:  <b>${open.map(answer).join(';  ')}</b>`);
+                    }
+                }
+                used.add(n);
+                log.node.push({ n, open, lines });
+                return true;
+            }
+            return false;
+        };
+
+        while (global());
+        while (zeros());
+        while (items.some(q => !val.has(q.key)) && (joint() || global()));
+        const ok = items.every(q => val.has(q.key));
+        const spare = ok ? ns.filter(n => !used.has(n)) : [];
+        const closes = n => [0, 1].every(d => Math.abs(load(n)[d] + items.reduce((a, q) => a + (pull(q, n) ? pull(q, n)[d] * val.get(q.key) : 0), 0)) < 1e-8 * scale);
+        return { ok, val, log, scale, force, geo, reacts, spare, closes: spare.every(closes) };
+    }
+
+    // Compara con el cálculo matricial: esfuerzos, reacciones y el movimiento pedido.
+    function manualMatchesMatrix(man) {
+        const group = (name, unit, rows, top, round = 0) => {
+            const bad = rows.filter(r => !(Math.abs(r.hand - r.matrix) <= 1e-6 * top + round));
+            return { name, unit, rows, bad, ok: !bad.length, diff: Math.max(...rows.map(r => Math.abs(r.hand - r.matrix))) };
+        };
+        const top = Math.max(man.I.scale, ...[...man.N.values(), ...man.R.values()].map(Math.abs));
+        const reaction = r => { const q = lastResults.reactions.find(v => v.node === r.node.id); return r.kind === 'H' ? q.rx : q.ry; };
+        // La página escribe 0 en los axiles menores que 0,0001 kN: ese redondeo se admite aquí.
+        const groups = [
+            group('Esfuerzos N', ' kN', lastResults.bars.map(b => ({ what: man.bars.find(q => q.id === b.id).name, hand: man.N.get(b.id), matrix: b.axial })), top, 1e-4),
+            group('Reacciones', ' kN', man.reacts.map(r => ({ what: r.name, hand: man.R.get(r.key), matrix: reaction(r) })), top)
+        ];
+        const move = man.aux.ok ? { hand: man.move, matrix: matrixMove(man) } : null;
+        if (move) groups.push(group(`Movimiento ${man.spec.name}`, '/EA', [{ what: man.spec.name, ...move }], man.base.reduce((a, b) => a + Math.abs(man.N.get(b.id) * man.aux.val.get(b.key)) * b.L / b.n, man.I.scale)));
+        return { ok: groups.every(g => g.ok), groups, move };
+    }
+
+    // El mismo movimiento con los desplazamientos del cálculo matricial, como coeficiente de 1/EA.
+    function matrixMove(man) {
+        let v = 0;
+        man.spec.force.forEach(([fx, fy], id) => {
+            const k = nodes.findIndex(n => n.id === id);
+            v += fx * lastResults.U[2 * k] + fy * lastResults.U[2 * k + 1];
+        });
+        return v * man.EA0;
+    }
+
+    // --- Textos del procedimiento ---
+    const n3 = v => { const a = Math.abs(v); return a > 1e-9 ? (v < 0 ? '−' : '') + Number(a >= .01 ? a.toFixed(3) : a.toPrecision(3)) : '0'; };
+    const joinTerms = t => t.map((q, i) => (q.v < 0 ? (i ? ' − ' : '−') : (i ? ' + ' : '')) + q.t).join('') || '0';
+    const coefTerm = (c, name) => ({ v: c, t: Math.abs(Math.abs(c) - 1) < 1e-9 ? name : n3(Math.abs(c)) + '·' + name });
+    const arrow = (kind, v) => n3(v) === '0' ? '' : '\u00a0' + (kind === 'H' ? (v > 0 ? '→' : '←') : (v > 0 ? '↑' : '↓'));
+    const list = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' y ' + a[a.length - 1];
+    const kindOfN = v => n3(v) === '0' ? 'nula' : v > 0 ? 'tracción' : 'compresión';
+    const senseOf = (kind, v) => kind === 'H' ? (v > 0 ? 'hacia la derecha' : 'hacia la izquierda') : (v > 0 ? 'hacia arriba' : 'hacia abajo');
+    const moveText = (spec, v) => n3(v) === '0' ? `0: ${spec.none}` : `${n3(Math.abs(v))}/EA${spec.sense[v > 0 ? 0 : 1]}`;
+    const longNumber = v => { const [a, b] = String(Number(v.toPrecision(12))).split('.'); return a.replace(/\B(?=(\d{3})+$)/g, '\u00a0') + (b ? '.' + b : ''); };
+    const verdict = ok => ok ? '<p><span class="equilibrium-residual ok">✓ Verificado: las cifras obtenidas a mano coinciden con las del cálculo matricial.</span></p>'
+        : '<p><span class="equilibrium-residual error">✗ Atención: el procedimiento manual no coincide con el cálculo matricial. No lo uses sin revisarlo: en el paso 8 se indica qué cifras difieren.</span></p>';
+    const procTable = (head, rows, sum) => `<div class="table-container"><table class="proc-table"><thead><tr>${head.map(t => `<th>${t}</th>`).join('')}</tr></thead><tbody>${[...rows, ...(sum ? [sum] : [])].map((r, i) => `<tr${sum && i === rows.length ? ' class="sum"' : ''}>${r.map(t => `<td>${t}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+    const equation = lines => `<div class="equation">${lines.join('\n')}</div>`;
+
+    // Reacciones, barras nulas y nudos de un estado, con su dibujo.
+    function stateHTML(st, id, reactLabel) {
+        const h = [`<div class="diagram-box"><canvas id="${id}" role="img"></canvas></div>`];
+        const quiet = st.reacts.length === 3 && st.reacts.every(r => st.val.get(r.key) === 0);
+        if (quiet && [...st.force.values()].some(f => f.some(Math.abs))) h.push('<p><b>Reacciones</b>: las fuerzas se equilibran entre sí, así que todas son 0.</p>');
+        else if (st.log.react.length) h.push(equation([`<b>${reactLabel}</b>`, ...st.log.react]));
+        if (st.reacts.some(r => st.log.node.some(j => j.open.includes(r)))) h.push('<p>El equilibrio global no basta para todas las reacciones: las que faltan salen en sus nudos.</p>');
+        if (st.log.zero.length) h.push(equation(['<b>Barras de esfuerzo nulo a simple vista</b>', ...st.log.zero]));
+        if (st.log.node.length) {
+            const first = st.log.node[0];
+            h.push(`<p>Nudo a nudo. Se empieza por <b>N${first.n.id}</b>, que tiene ${first.open.length === 1 ? '1 incógnita' : '2 incógnitas'}.</p>`);
+            h.push(equation(st.log.node.flatMap(j => [`<b>Nudo N${j.n.id}</b> (${j.open.length === 1 ? 'incógnita' : 'incógnitas'} ${list(j.open.map(q => q.name))})`, ...j.lines])));
+        }
+        if (st.spare.length) h.push(`<p class="procedure-note">${st.spare.length > 1 ? 'Los nudos' : 'El nudo'} ${list(st.spare.map(n => 'N' + n.id))} no ha${st.spare.length > 1 ? 'n' : ''} hecho falta y sirve${st.spare.length > 1 ? 'n' : ''} de comprobación: sus fuerzas ${st.closes ? 'suman 0 ✓' : 'no suman 0 ✗'}</p>`);
+        const nil = st.geo.filter(b => st.val.get(b.key) === 0);
+        h.push(nil.length ? `<p>Barras de esfuerzo nulo en este estado: <b>${list(nil.map(b => b.title))}</b>.</p>` : '<p>En este estado no hay barras de esfuerzo nulo.</p>');
+        return h.join('');
+    }
+
+    function movePicker(man) {
+        const { a, b, dir } = man.spec;
+        const option = (value, text, on) => `<option value="${value}"${on ? ' selected' : ''}>${text}</option>`;
+        return `<p class="proc-pick"><b>Movimiento</b> del nudo <select id="procNode" aria-label="Nudo" onchange="pickInPlace(this, v => setProcMove(Number(v), null))">${man.nodes.map(n => option(n.id, 'N' + n.id, n === a)).join('')}</select>
+            <select id="procDir" aria-label="Dirección del movimiento" onchange="pickInPlace(this, v => setProcMove(${a.id}, v))">${option('V', 'vertical', !b && dir === 'V')}${option('H', 'horizontal', !b && dir === 'H')}${man.nodes.filter(n => n !== a).map(n => option(n.id, 'relativo al nudo N' + n.id, n === b)).join('')}</select></p>`;
+    }
+
+    function procedureHTML(man, chk) {
+        const h = [], p = t => h.push(`<p>${t}</p>`), note = t => h.push(`<p class="procedure-note">${t}</p>`), title = t => h.push(`<h3>${t}</h3>`), eq = lines => h.push(equation(lines));
+        const { X, I, II, bars: geo, reacts, base, spec } = man, m = geo.length, r = reacts.length, j = man.nodes.length;
+        const bar = X && X.type === 'bar', over = man.uneven ? '/n' : '', barTitle = b => `${b.title}${/\(/.test(b.name) ? ` (B${b.id})` : ''}`;
+
+        title('1. Clasificar');
+        eq([`Barras: ${m};  reacciones: ${r} (${reacts.map(q => q.name).join(', ')});  nudos: ${j}`,
+            `Grado = barras + reacciones − 2·nudos = ${m} + ${r} − 2·${j} = <b>${man.gh}</b>  →  ${man.gh ? 'hiperestática de grado 1' : 'isostática'}`]);
+        const less = 2 * j - 3 - m, spare = `Hay ${r} reacciones, ${r - 3} más de las 3 necesarias`;
+        // Es externo si alguna reacción se puede quitar. El recuento solo no basta: puede haber una reacción de más y ser necesaria.
+        const external = man.options.some(o => o.item.type === 'react' && o.why !== UNSTABLE);
+        if (man.gh && !external && r > 3) p(`El hiperestatismo es <b>interno</b>: aunque hay ${r} reacciones, todas hacen falta para que la cercha sea estable, y lo que sobra es una <b>barra</b>.`);
+        else if (man.gh && !external) p('El hiperestatismo es <b>interno</b>: hay 3 reacciones, las justas para sujetar la cercha, así que sobra una <b>barra</b>.');
+        else if (man.gh) p(`El hiperestatismo es <b>externo</b>: sobra una coacción de <b>apoyo</b>. ${spare}${less ? `, y ${less === 1 ? 'una suple la barra' : less + ' suplen las barras'} que falta${less === 1 ? '' : 'n'} dentro` : ''}.`);
+        else if (r > 3) p(`${spare}, pero suple${r > 4 ? 'n' : ''} ${less === 1 ? 'la barra que falta' : `las ${less} barras que faltan`} dentro: no sobra ninguna.`);
+
+        title('2. Elegir la incógnita hiperestática');
+        if (!X) p('No hay: la cercha es isostática y basta el equilibrio.');
+        else {
+            const label = o => (o.item.type === 'bar' ? `barra ${o.item.title} (${o.key})` : `reacción ${o.key} (${o.item.kind === 'H' ? 'horizontal' : 'vertical'} en N${o.item.node.id})`) + (o.ok ? '' : ': ' + o.why);
+            h.push(`<p class="proc-pick"><b>X</b> = <select id="procUnknown" aria-label="Incógnita hiperestática" onchange="pickInPlace(this, setProcUnknown)">${man.options.map(o => `<option value="${o.key}"${o.item === X ? ' selected' : ''}${o.ok ? '' : ' disabled'}>${label(o)}</option>`).join('')}</select></p>`);
+            if (bar) p(`X = ${X.name}, el esfuerzo de la barra ${X.title}, que se supone a <b>tracción</b>. Se corta esa barra y queda una cercha isostática.`);
+            else {
+                const left = reacts.find(q => q.node === X.node && q !== X);
+                p(`X = ${X.name}, que se supone <b>${senseOf(X.kind, 1)}</b>. Se quita esa coacción: N${X.node.id} ${left ? `queda apoyado solo en ${left.kind === 'H' ? 'horizontal' : 'vertical'}` : 'queda sin apoyo'} y la cercha es isostática.`);
+            }
+            const no = why => man.options.filter(o => !o.ok && o.why === why).map(o => o.item.type === 'bar' ? o.item.title : o.item.name), bad = no(UNSTABLE), stuck = no(STUCK);
+            if (bad.length) note(`No se puede${bad.length > 1 ? 'n' : ''} elegir ${list(bad)}: al quitar ${bad.length > 1 ? 'cualquiera de ellas' : 'esa'}, la cercha queda inestable.`);
+            if (stuck.length) note(`Con ${list(stuck)} como incógnita, la cercha isostática no se puede resolver nudo a nudo.`);
+        }
+
+        title(`3. Estado I: ${X ? 'cercha isostática con las cargas' : 'reacciones y esfuerzos'}`);
+        note('Las barras se suponen a tracción: tiran de los nudos. H → y V ↑ positivas; momentos ↺ positivos. Fuerzas en kN y longitudes en m.');
+        h.push(stateHTML(I, 'procState1', 'Reacciones'));
+
+        if (!X) {
+            title('4 a 7. Estado II, tabla, compatibilidad y suma de estados');
+            p('No hacen falta: no hay incógnita hiperestática y los esfuerzos del estado I son los finales.');
+            h.push(procTable(['Barra', 'N (kN)', 'Estado'], geo.map(b => [barTitle(b), `<b>${n3(man.N.get(b.id))}</b>`, kindOfN(man.N.get(b.id))])));
+        } else {
+            title('4. Estado II: solo la incógnita, con valor 1');
+            p(bar ? `En lugar de la barra ${X.title} se ponen dos fuerzas unitarias opuestas en N${X.i.id} y N${X.j.id}, que tiran de cada nudo hacia el otro.` : `En lugar de ${X.name} se pone una fuerza de valor 1 en N${X.node.id}, ${senseOf(X.kind, 1)}. No hay cargas.`);
+            h.push(stateHTML(II, 'procState2', 'Reacciones, con X = 1'));
+
+            title('5. Tabla');
+            if (man.uneven) note(`Las barras no tienen todas el mismo EA. Se toma como referencia el de ${geo[0].title}, y n es el EA de cada barra entre ese: los productos se dividen por n.`);
+            const row = b => { const a = I.val.get(b.key), c = II.val.get(b.key); return [barTitle(b), n3(b.L), ...(man.uneven ? [n3(b.n)] : []), n3(a), n3(c), n3(a * c * b.L / b.n), n3(c * c * b.L / b.n)]; };
+            h.push(procTable(['Barra', 'L (m)', ...(man.uneven ? ['n'] : []), 'N<sub>I</sub>', 'N<sub>II</sub>', `N<sub>I</sub>·N<sub>II</sub>·L${over}`, `N<sub>II</sub>²·L${over}`], base.map(row), ['Σ', '', ...(man.uneven ? [''] : []), '', '', n3(man.S1), n3(man.S2)]));
+            if (bar) note(`La barra cortada (${X.title}) no entra en la tabla: su alargamiento se pone en el paso 6.`);
+
+            title('6. Compatibilidad');
+            const sums = `Σ(N<sub>I</sub>·N<sub>II</sub>·L)/EA + X·Σ(N<sub>II</sub>²·L)/EA`, values = joinTerms([{ v: man.S1, t: n3(Math.abs(man.S1)) }, { v: 1, t: n3(man.S2) + '·X' }]);
+            if (bar) {
+                p(`Las fuerzas unitarias miden cuánto se <b>acercan</b> N${X.i.id} y N${X.j.id}. La barra ${X.title}, a tracción, se alarga N·L/EA = X·${n3(X.L)}${man.uneven ? '/' + n3(X.n) : ''}/EA, y eso los <b>separa</b>. Por eso lleva signo menos:`);
+                eq([`${sums} = −X·L/EA${man.uneven ? '  (L/n en cada barra)' : ''}`, `<b>${values} = −${n3(man.LX)}·X</b>   (multiplicando todo por EA)`]);
+            } else {
+                p(`El apoyo N${X.node.id} impide el movimiento ${X.kind === 'H' ? 'horizontal' : 'vertical'}: la suma de los dos estados tiene que ser <b>nula</b>.`);
+                eq([`${sums} = 0`, `<b>${values} = 0</b>   (multiplicando todo por EA)`]);
+            }
+
+            title('7. Despejar X y sumar los estados');
+            const den = bar ? `(${n3(man.S2)} + ${n3(man.LX)})` : n3(man.S2);
+            eq([`X = ${n3(-man.S1)}/${den}  →  <b>X = ${n3(man.x)} kN</b>`]);
+            const real = bar ? `${X.name} = ${n3(Math.abs(man.x))} kN de ${kindOfN(man.x)}` : `${X.name} = ${n3(Math.abs(man.x))} kN ${senseOf(X.kind, man.x)}`;
+            if (n3(man.x) === '0') p(`X es nula: con estas cargas, ${bar ? 'la barra' : 'esa reacción'} no trabaja.`);
+            else p(man.x > 0 ? `Sale positiva: el sentido supuesto era correcto. <b>${real}</b>.` : `Sale negativa: el sentido real es el contrario al supuesto. <b>${real}</b>.`);
+            const add = (q, name, end, word) => { const a = q === X ? 0 : I.val.get(q.key), c = q === X ? man.x : man.x * II.val.get(q.key); return [name, n3(a), n3(c), `<b>${n3(end)}</b>`, word]; };
+            p('N = N<sub>I</sub> + X·N<sub>II</sub>, y lo mismo en las reacciones:');
+            h.push(procTable(['', 'Estado I', 'X · Estado II', 'Final (kN)', ''], [
+                ...geo.map(b => add(b, barTitle(b), man.N.get(b.id), kindOfN(man.N.get(b.id)))),
+                ...reacts.map(q => add(q, q.name, man.R.get(q.key), n3(man.R.get(q.key)) === '0' ? 'nula' : senseOf(q.kind, man.R.get(q.key))))]));
+        }
+
+        title('8. Comprobación con el cálculo matricial');
+        h.push(verdict(chk.ok));
+        h.push(procTable(['Qué se compara', '', 'Valores', 'Dif. máxima'], chk.groups.map(g => [g.name, `<span class="equilibrium-residual ${g.ok ? 'ok">✓' : 'error">✗'}</span>`, g.rows.length, (g.diff < 5e-7 ? '&lt; 0.000001' : n3(g.diff)) + g.unit])));
+        const bad = chk.groups.flatMap(g => g.bad.map(q => [q.what, n3(q.hand), n3(q.matrix)]));
+        if (bad.length) h.push(procTable(['No coincide', 'A mano', 'Matricial'], bad));
+
+        title('Movimiento de un nudo, o relativo entre dos, con carga unitaria');
+        h.push(movePicker(man));
+        if (!man.aux.ok) {
+            p('El estado auxiliar no se puede resolver nudo a nudo, así que aquí solo está el resultado matricial.');
+            h.push(matrixMoveHTML(man));
+            return h.join('');
+        }
+        p(`Estado auxiliar: solo ${spec.load}${X ? `, sobre la misma cercha isostática (sin ${X.name})` : ''}. Los esfuerzos N son los finales de la cercha real.`);
+        h.push(stateHTML(man.aux, 'procAux', 'Reacciones del estado auxiliar'));
+        const row = b => { const a = man.N.get(b.id), c = man.aux.val.get(b.key); return [barTitle(b), n3(b.L), ...(man.uneven ? [n3(b.n)] : []), n3(a), n3(c), n3(a * c * b.L / b.n)]; };
+        h.push(procTable(['Barra', 'L (m)', ...(man.uneven ? ['n'] : []), 'N', 'N<sub>aux</sub>', `N·N<sub>aux</sub>·L${over}`], base.map(row), ['Σ', '', ...(man.uneven ? [''] : []), '', '', n3(man.move)]));
+        const g = chk.groups[2];
+        eq([`${spec.name} = Σ(N·N<sub>aux</sub>·L)/EA = ${n3(man.move) === '0' || man.move > 0 ? '' : n3(man.move) + '/EA  →  '}<b>${moveText(spec, man.move)}</b>`,
+            ...inMillimetres(man, man.move),
+            `Cálculo matricial: ${moveText(spec, chk.move.matrix)} <span class="equilibrium-residual ${g.ok ? 'ok">✓' : 'error">✗ no coincide'}</span>`]);
+        return h.join('');
+    }
+
+    const inMillimetres = (man, v) => n3(v) === '0' ? [] : [`Con EA = ${longNumber(man.EA0)} kN${man.uneven ? ` (el de ${man.bars[0].title})` : ''}: ${n3(Math.abs(v) / man.EA0 * 1000)} mm`];
+    const matrixMoveHTML = man => { const v = matrixMove(man), top = Math.abs(v) < 1e-7 ? 0 : v; return equation([`Cálculo matricial: <b>${man.spec.name} = ${moveText(man.spec, top)}</b>`, ...inMillimetres(man, top)]); };
+
+    function updateProcedure() {
+        const man = lastManual = manualSolve({ nodes, bars, supports, loads }, procChoice), host = document.getElementById('procedureContent');
+        if (!man.ok) {
+            host.innerHTML = `<p>Para esta cercha no hay procedimiento manual: ${man.reason}.</p><p class="procedure-note">Los resultados de la página, calculados con el método matricial, sí son válidos.</p><h3>Movimiento de un nudo, o relativo entre dos</h3>${movePicker(man)}${matrixMoveHTML(man)}`;
+            return;
+        }
+        const chk = manualMatchesMatrix(man);
+        host.innerHTML = verdict(chk.ok) + '<p class="procedure-note">Los resultados de la página se calculan con el método matricial. Aquí se resuelve la misma cercha como en el examen, solo con equilibrio y carga unitaria, y después se comparan.</p>' + procedureHTML(man, chk);
+        drawProcedure();
+    }
+
+    function resetProcedure(text) {
+        lastManual = null;
+        document.getElementById('procedureContent').innerHTML = `<p class="procedure-note">${text}</p>`;
+    }
+
+    // Una incógnita que deje inestable la cercha no se acepta. Con null se vuelve a la que se propone por defecto.
+    function setProcUnknown(key) {
+        if (!lastManual || key !== null && !lastManual.options.some(o => o.key === key && o.ok)) return;
+        procChoice.unknown = key;
+        updateProcedure();
+    }
+
+    // dir: 'V', 'H' o el número del otro nudo. Con null se conserva lo que hubiera, si sigue siendo posible.
+    function setProcMove(a, dir) {
+        if (!lastManual) return;
+        const now = lastManual.spec;
+        if (dir === null) dir = now.b && now.b.id !== a ? now.b.id : now.dir || 'V';
+        Object.assign(procChoice, dir === 'V' || dir === 'H' ? { a, b: null, dir } : { a, b: Number(dir), dir: null });
+        updateProcedure();
+    }
+
+    // Cambia una opción sin que la página salte: el desplegable se vuelve a escribir y queda donde estaba.
+    function pickInPlace(select, change) {
+        const { id, value } = select, before = select.getBoundingClientRect().top;
+        change(value);
+        const now = document.getElementById(id);
+        now.focus({ preventScroll: true });
+        window.scrollBy(0, now.getBoundingClientRect().top - before);
+    }
+
+    // --- Dibujos del procedimiento ---
+    // Cada dibujo se compone como una lista de trazos y se ajusta la escala hasta que caben flechas y rótulos, igual que en
+    // pórticos. Se pintan al abrir el desplegable, porque cerrado mide cero.
+    function drawProcedure() {
+        const man = lastManual;
+        if (!man || !man.ok || !document.getElementById('procedureBox').open) return;
+        const put = (id, st, name) => {
+            const c = document.getElementById(id);
+            if (!c) return;
+            c.style.width = ''; // vuelve a medir el ancho disponible
+            if (c.clientWidth) paintSketch(c, composeSketch(man.nodes, c.clientWidth, 190, 60 / Math.min(...man.bars.map(b => b.L)), buildState(man, st)));
+            c.setAttribute('aria-label', `${name}: ` + st.geo.map(b => `barra ${b.title}, ${n3(st.val.get(b.key))}`).join('; '));
+        };
+        put('procState1', man.I, 'Estado I');
+        if (man.X) put('procState2', man.II, 'Estado II');
+        if (man.aux.ok) put('procAux', man.aux, 'Estado auxiliar');
+    }
+
+    // Barras con su esfuerzo, apoyos, fuerzas (verde) y reacciones (morado) de un estado.
+    function buildState(man, st) {
+        return (v, s) => {
+            const X = n => v.X(n.x), Y = n => v.Y(n.y), cx = man.nodes.reduce((a, n) => a + n.x, 0) / man.nodes.length, cy = man.nodes.reduce((a, n) => a + n.y, 0) / man.nodes.length;
+            const color = q => q === 0 ? '#64748b' : q > 0 ? '#dc2626' : '#2563eb', cut = man.X && man.X.type === 'bar' ? man.X : null;
+            const occ = new Map(man.nodes.map(n => [n, []])); // direcciones ocupadas en cada nudo, en pantalla
+            st.geo.forEach(b => { occ.get(b.i).push([b.c, -b.s]); occ.get(b.j).push([-b.c, b.s]); });
+            if (cut) s.line([[X(cut.i), Y(cut.i)], [X(cut.j), Y(cut.j)]], { color: '#94a3b8', width: 1.4, dash: [5, 4] });
+            st.geo.forEach(b => {
+                const q = st.val.get(b.key);
+                s.line([[X(b.i), Y(b.i)], [X(b.j), Y(b.j)]], { color: color(q), width: q === 0 ? 1.5 : 2.6 });
+            });
+            // Apoyos de este estado: si la incógnita es una reacción, su coacción ya no está.
+            const held = new Map(), out = n => [n.x - cx, cy - n.y];
+            st.reacts.forEach(r => held.set(r.node, (held.get(r.node) || '') + r.kind));
+            held.forEach((kinds, n) => {
+                const side = out(n)[0] < 0 ? [-1, 0] : [1, 0], busy = d => Math.max(0, ...occ.get(n).map(o => o[0] * d[0] + o[1] * d[1]));
+                const d = kinds === 'H' ? side : busy([0, 1]) > .95 && busy([0, -1]) < .95 ? [0, -1] : [0, 1];
+                held.set(n, { kinds, d });
+                drawSketchSupport(s, kinds, X(n), Y(n), d);
+            });
+            man.nodes.forEach(n => { s.circle(X(n), Y(n), 3.6, { fill: '#0f172a', width: 0 }); s.block(X(n) - 4, Y(n) - 4, 8, 8); });
+            man.nodes.forEach(n => {
+                const used = [...occ.get(n), ...(held.has(n) ? [held.get(n).d] : [])], o = out(n), size = Math.hypot(...o) || 1;
+                let best = 0, score = -Infinity;
+                for (let k = 0; k < 8; k++) {
+                    const a = k * Math.PI / 4, c = Math.cos(a), t = Math.sin(a);
+                    const free = -Math.max(-1, ...used.map(u => u[0] * c + u[1] * t)) + .15 * (c * o[0] + t * o[1]) / size + (k % 2 ? .05 : 0);
+                    if (free > score + 1e-9) { score = free; best = a; }
+                }
+                s.label('N' + n.id, aroundPoint(X(n), Y(n), [17, 25, 33], best), { size: 12, bold: true });
+            });
+            // Fuerzas: llegan al nudo por el lado libre; si no lo hay, salen de él. Las unitarias de una barra cortada van a lo largo de ella.
+            const unit = st !== man.I, taken = [];
+            const gap = st === man.II && cut ? Math.hypot(X(cut.j) - X(cut.i), Y(cut.j) - Y(cut.i)) : Infinity;
+            st.force.forEach((f, id) => {
+                const n = man.nodes.find(q => q.id === id), x = X(n), y = Y(n);
+                const parts = unit ? [[f[0], -f[1]]] : [[f[0], 0], [0, -f[1]]];
+                parts.forEach(([fx, fy]) => {
+                    const size = Math.hypot(fx, fy);
+                    if (size < 1e-9) return;
+                    const u = [fx / size, fy / size], used = [...occ.get(n), ...(held.has(n) ? [held.get(n).d] : [])], hit = k => Math.max(-1, ...used.map(d => (d[0] * u[0] + d[1] * u[1]) * k));
+                    const arrive = !(unit && st.force.size > 1) && hit(-1) <= Math.max(.6, hit(1)), [t, e] = arrive ? [-44, -8] : [8, Math.min(45, gap * .42)];
+                    const tail = [x + u[0] * t, y + u[1] * t], tip = [x + u[0] * e, y + u[1] * e];
+                    taken.push({ n, x: u[0] * (arrive ? -1 : 1) });
+                    s.arrow(...tail, ...tip, '#16a34a', 2.2);
+                    s.label(unit ? '1' : n3(size) + ' kN', arrive ? besideArrow(...tail, ...tip) : besideArrow(...tip, ...tail), { color: '#166534', bold: true });
+                });
+            });
+            // Reacciones: detrás del símbolo del apoyo o a su lado.
+            st.reacts.forEach(r => {
+                const q = st.val.get(r.key);
+                if (n3(q) === '0') return;
+                const { d } = held.get(r.node), x = X(r.node), y = Y(r.node), u = r.kind === 'H' ? [Math.sign(q), 0] : [0, -Math.sign(q)];
+                const along = Math.abs(d[0] * u[0] + d[1] * u[1]) > .5, o = out(r.node), side = along ? d : r.kind === 'H' ? [o[0] < 0 ? -1 : 1, 0] : [0, 1];
+                const c = along ? [x, y] : [x + d[0] * 12, y + d[1] * 12], near = along ? 33 : taken.some(k => k.n === r.node && k.x * side[0] > .5) ? 58 : 24; // más lejos si por ahí ya sale una fuerza
+                const a = [c[0] + side[0] * near, c[1] + side[1] * near], b = [c[0] + side[0] * (near + 34), c[1] + side[1] * (near + 34)];
+                const [tail, tip] = u[0] * side[0] + u[1] * side[1] < 0 ? [b, a] : [a, b];
+                s.arrow(...tail, ...tip, '#9333ea', 2.2);
+                s.label(`${r.key} = ${n3(Math.abs(q))}`, besideArrow(...b, ...a), { color: '#7e22ce', bold: true });
+            });
+            // Los esfuerzos se colocan los últimos, porque son los rótulos con más sitios posibles.
+            st.geo.forEach(b => {
+                const q = st.val.get(b.key), dx = X(b.j) - X(b.i), dy = Y(b.j) - Y(b.i);
+                s.label(n3(q), (w, h) => [.5, .4, .6, .3, .7, .22, .78].flatMap(t => [1, -1].map(k => {
+                    const o = k * (w * Math.abs(b.s) + h * Math.abs(b.c) + 2);
+                    return [X(b.i) + dx * t + b.s * o, Y(b.i) + dy * t + b.c * o];
+                })), { color: color(q) });
+            });
+            s.place();
+        };
+    }
+
+    function drawSketchSupport(s, kinds, x, y, d) {
+        const e = [-d[1], d[0]], P = (a, b) => [x + d[0] * a + e[0] * b, y + d[1] * a + e[1] * b], o = { color: '#334155', width: 1.6 }, roll = kinds.length === 1, top = roll ? 13 : 15;
+        s.line([P(1, 0), P(top, -10), P(top, 10), P(1, 0)], { ...o, fill: '#94a3b8' });
+        if (roll) {
+            [-5.5, 5.5].forEach(b => { const p = P(17, b); s.circle(p[0], p[1], 3, { color: '#334155', width: 1.4 }); });
+            s.line([P(21.5, -15), P(21.5, 15)], o);
+        } else {
+            s.line([P(15, -15), P(15, 15)], o);
+            for (let b = -15; b <= 12; b += 6) s.line([P(15, b + 5), P(21, b)], { color: '#334155', width: 1, obstacle: false });
+        }
+        const a = P(0, -16), b = P(24, 16);
+        s.block(Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1]));
+    }
+
+    // Sitios posibles para un rótulo: junto a una flecha (de cola a punta) o alrededor de un punto.
+    const besideArrow = (x1, y1, x2, y2) => (w, h) => {
+        const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, L = Math.hypot(x2 - x1, y2 - y1) || 1, ux = (x2 - x1) / L, uy = (y2 - y1) / L, tail = [x1 - ux * (w + 4), y1 - uy * (h + 3)];
+        return Math.abs(ux) > Math.abs(uy) ? [[mx, my - h - 4], [mx, my + h + 4], tail] : [tail, [mx + w + 5, my], [mx - w - 5, my], [x1 + w + 5, y1], [x1 - w - 5, y1]];
+    };
+    const aroundPoint = (x, y, dists, first) => (w, h) => dists.flatMap(d => [0, 1, -1, 2, -2, 3, -3, 4].map(k => { const a = first + k * Math.PI / 4; return [x + Math.cos(a) * (d + w - 6), y + Math.sin(a) * (d + h - 6)]; }));
+
+    function newSketch() {
+        const items = [], box = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity }, rects = [], segs = [], pending = [];
+        const grow = (x, y, p = 0) => { box.x0 = Math.min(box.x0, x - p); box.y0 = Math.min(box.y0, y - p); box.x1 = Math.max(box.x1, x + p); box.y1 = Math.max(box.y1, y + p); };
+        const font = (size, bold) => (bold ? '600 ' : '') + size + 'px Segoe UI,system-ui';
+        const measure = (t, size, bold) => { ctx.save(); ctx.font = font(size, bold); const w = ctx.measureText(t).width; ctx.restore(); return w; };
+        // Longitud del segmento a–b dentro de un rectángulo (Liang–Barsky): mide cuánto tapa un rótulo a un trazo.
+        const inside = ([ax, ay], [bx, by], r) => {
+            let t0 = 0, t1 = 1;
+            const dx = bx - ax, dy = by - ay;
+            for (const [p, q] of [[-dx, ax - r.x], [dx, r.x + r.w - ax], [-dy, ay - r.y], [dy, r.y + r.h - ay]]) {
+                if (!p) { if (q < 0) return 0; continue; }
+                if (p < 0) t0 = Math.max(t0, q / p); else t1 = Math.min(t1, q / p);
+            }
+            return t1 > t0 ? (t1 - t0) * Math.hypot(dx, dy) : 0;
+        };
+        const s = {
+            items, box,
+            line(pts, { color, width = 1.5, dash, fill, stroke = true, obstacle = true }) {
+                pts.forEach(p => grow(p[0], p[1], width / 2));
+                if (obstacle) pts.slice(1).forEach((p, i) => segs.push([pts[i], p]));
+                items.push(g => {
+                    g.beginPath();
+                    pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y));
+                    if (fill) { g.fillStyle = fill; g.fill(); }
+                    if (stroke) { g.setLineDash(dash || []); g.strokeStyle = color; g.lineWidth = width; g.lineCap = dash ? 'butt' : 'round'; g.lineJoin = 'round'; g.stroke(); g.setLineDash([]); }
+                });
+            },
+            circle(x, y, r, { fill = '#fff', color, width = 1.5 }) {
+                grow(x, y, r + 1);
+                items.push(g => { g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fillStyle = fill; g.fill(); if (width) { g.strokeStyle = color; g.lineWidth = width; g.stroke(); } });
+            },
+            arrow(x1, y1, x2, y2, color, width) {
+                const L = Math.hypot(x2 - x1, y2 - y1) || 1, ux = (x2 - x1) / L, uy = (y2 - y1) / L;
+                s.line([[x1, y1], [x2 - ux * 5, y2 - uy * 5]], { color, width });
+                s.line([[x2, y2], [x2 - ux * 8 - uy * 4.4, y2 - uy * 8 + ux * 4.4], [x2 - ux * 8 + uy * 4.4, y2 - uy * 8 - ux * 4.4]], { fill: color, stroke: false, obstacle: false });
+            },
+            block(x, y, w, h) { rects.push({ x, y, w, h }); },
+            // Rótulo: se coloca al final, en el primer sitio libre de la lista o en el que menos tape.
+            label(t, spots, opt) { pending.push({ t, spots, opt }); },
+            place() {
+                pending.splice(0).forEach(({ t, spots, opt }) => {
+                    const size = opt.size || 11, w = measure(t, size, opt.bold) + 6, h = size + 4;
+                    let best = null;
+                    spots(w / 2, h / 2).forEach(([x, y], i) => {
+                        const r = { x: x - w / 2, y: y - h / 2, w, h };
+                        let cost = i * .9;
+                        for (const o of rects) cost += Math.max(0, Math.min(r.x + w, o.x + o.w) - Math.max(r.x, o.x)) * Math.max(0, Math.min(r.y + h, o.y + o.h) - Math.max(r.y, o.y));
+                        for (const q of segs) cost += 6 * inside(q[0], q[1], r);
+                        if (!best || cost < best.cost) best = { cost, x, y, r };
+                    });
+                    rects.push(best.r);
+                    const { x, y } = best;
+                    grow(x - w / 2, y - h / 2);
+                    grow(x + w / 2, y + h / 2);
+                    items.push(g => { g.font = font(size, opt.bold); g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.strokeStyle = '#fff'; g.lineWidth = 3.5; g.strokeText(t, x, y); g.fillStyle = opt.color || '#0f172a'; g.fillText(t, x, y); });
+                });
+            }
+        };
+        return s;
+    }
+
+    // La barra más corta mide al menos 60 px, para que quepa su esfuerzo. Si no cabe a lo ancho, el dibujo se desliza en su recuadro.
+    function composeSketch(ns, W, maxH, least, build) {
+        const xs = ns.map(n => n.x), ys = ns.map(n => n.y), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), pad = 9;
+        let mx = 70, s, v;
+        for (let k = 0; k < 4; k++) {
+            const wide = q => (x1 > x0 ? q / (x1 - x0) : Infinity), fits = Math.min(wide(Math.max(70, W - mx)), y1 > y0 ? maxH / (y1 - y0) : Infinity);
+            const scale = Math.max(fits, Math.min(least, wide(2.5 * W)));
+            v = { X: x => (x - x0) * scale, Y: y => (y1 - y) * scale, w: (x1 - x0) * scale };
+            s = newSketch();
+            build(v, s);
+            mx = Math.ceil(s.box.x1 - s.box.x0 - v.w) + 2 * pad;
+        }
+        W = Math.max(W, Math.ceil(s.box.x1 - s.box.x0 + 2 * pad));
+        return { items: s.items, W, H: Math.ceil(s.box.y1 - s.box.y0 + 2 * pad), ox: (W - s.box.x0 - s.box.x1) / 2, oy: pad - s.box.y0 };
+    }
+
+    function paintSketch(c, comp) {
+        const dpr = window.devicePixelRatio || 1, g = c.getContext('2d');
+        c.style.width = comp.W + 'px';
+        c.style.height = comp.H + 'px';
+        c.width = Math.max(1, Math.round(comp.W * dpr));
+        c.height = Math.round(comp.H * dpr);
+        g.setTransform(dpr, 0, 0, dpr, dpr * comp.ox, dpr * comp.oy);
+        comp.items.forEach(f => f(g));
+    }
+
+    // =========================================================================
     // CERCHA DE EJEMPLO PRECARGADA (CERCHA PRATT / HOWE CON CARGAS VERTICALES)
     // =========================================================================
     function loadExampleTruss() {
@@ -1706,13 +2386,67 @@
             { node: 5, fx: 15, fy: -30 }  // Carga combinada en N5
         ];
 
+        showLoadedExample('base');
+    }
+
+    // =========================================================================
+    // EJERCICIOS DE EXAMEN
+    // =========================================================================
+    // Nudos numerados en el orden del enunciado. X: incógnita que se propone; move: movimiento que se pide [nudo, V/H o el otro nudo].
+    // validacion_cerchas.js comprueba cada uno con su solución.
+    const EXAMPLES = (() => {
+        const down = (P, ...ns) => ns.map(n => [n, 0, -P]), EX = 'Exámenes';
+        const ene26 = { nodes: [[0, 0], [3, 0], [6, 0], [9, 0], [0, 4], [3, 4], [6, 4], [9, 4]], bars: ['1-2', '3-4', '5-6', '6-7', '7-8', '1-5', '2-6', '3-7', '4-8', '1-6', '2-7', '3-6', '4-7'],
+            sup: { 1: 'XY', 4: 'Y' }, loads: [...down(6, 5, 8), ...down(12, 6, 7)], move: [2, 3] };
+        const ene24 = { nodes: [[0, 0], [2, 0], [4, 0], [6, 0], [2, 1.5], [4, 1.5]], bars: ['1-2', '1-5', '2-5', '2-6', '5-3', '5-6', '3-6', '6-4', '3-4'],
+            sup: { 1: 'XY', 4: 'Y' }, loads: down(50, 5, 6), move: [2, 3], note: 'En el enunciado: A = N2, B = N3, C = N5, D = N6.' };
+        return [
+            { id: 'base', group: 'Ejemplo', name: 'Cercha de ejemplo' },
+            { id: 'enero26', group: EX, name: 'Enero 2026, U = 2', ...ene26 },
+            { id: 'enero26b', group: EX, name: 'Enero 2026, U = 2, con la barra N2–N3', ...ene26, bars: [...ene26.bars, '2-3'], X: 'B14' },
+            { id: 'junio26', group: EX, name: 'Junio 2026', nodes: [[0, 0], [3, 0], [6, 0], [9, 0], [0, 3], [3, 3], [6, 3], [9, 3]],
+                bars: ['1-2', '2-3', '3-4', '5-6', '6-7', '7-8', '1-5', '2-6', '3-7', '4-8', '5-2', '6-3', '7-4', '1-6'], sup: { 1: 'XY', 2: 'Y' }, loads: down(100, 4), X: 'B14', move: [4, 'V'] },
+            { id: 'enero24', group: EX, name: 'Enero 2024', ...ene24 },
+            { id: 'enero24b', group: EX, name: 'Enero 2024, con la barra A–B', ...ene24, bars: [...ene24.bars, '2-3'], X: 'B10' },
+            { id: 'julio24', group: EX, name: 'Julio 2024', nodes: [[0, 0], [4, 0], [8, 0], [2, 2], [6, 2]], bars: ['1-2', '2-3', '1-4', '4-2', '2-5', '4-5', '5-3'],
+                sup: { 1: 'XY', 3: 'XY' }, loads: down(20, 4, 5), X: 'H3', move: [2, 'V'], note: 'En el enunciado: A = N1, B = N2, C = N3, D = N4, E = N5.' },
+            { id: 'noviembre23', group: EX, name: 'Parcial, noviembre 2023', nodes: [[0, 0], [3, 0], [0, 3], [3, 3]], bars: ['1-2', '1-3', '2-3', '1-4', '2-4', '3-4'],
+                sup: { 1: 'XY', 3: 'X' }, loads: down(200, 2), X: 'B4', move: [2, 'V'], note: 'En el enunciado: A = N1, B = N2, C = N3, D = N4.' }
+        ];
+    })();
+
+    function loadExample(id) {
+        const x = EXAMPLES.find(e => e.id === id);
+        if (!x.nodes) { loadExampleTruss(); return; }
+        nodes = x.nodes.map(([px, py], k) => ({ id: k + 1, x: px, y: py }));
+        bars = x.bars.map((b, k) => { const [ni, nj] = b.split('-').map(Number); return { id: k + 1, ni, nj, E: 210, A: 0.001 }; });
+        supports = Object.entries(x.sup).map(([node, type]) => ({ node: Number(node), type }));
+        loads = x.loads.map(([node, fx, fy]) => ({ node, fx, fy }));
+        showLoadedExample(id);
+    }
+
+    function showLoadedExample(id) {
+        const x = EXAMPLES.find(e => e.id === id), [a, to] = x.move || [];
+        resetProcChoice({ unknown: x.X || null, ...(a ? typeof to === 'number' ? { a, b: to } : { a, dir: to } : {}) });
+        document.getElementById('exampleSelect').value = id;
+        showExampleNote(x.note);
         renderInputs();
         resetCamera();
         solveTruss();
     }
 
+    function showExampleNote(text) {
+        const p = document.getElementById('exampleNote');
+        p.textContent = text || '';
+        p.hidden = !text;
+    }
+
     // Inicialización al abrir el archivo
     window.addEventListener('DOMContentLoaded', () => {
+        document.getElementById('exampleSelect').innerHTML = [...new Set(EXAMPLES.map(e => e.group))].map(g =>
+            `<optgroup label="${g}">${EXAMPLES.filter(e => e.group === g).map(e => `<option value="${e.id}">${e.name}</option>`).join('')}</optgroup>`).join('');
+        document.getElementById('procedureBox').addEventListener('toggle', drawProcedure);
+        window.addEventListener('resize', drawProcedure);
         resizeCanvas();
         loadExampleTruss();
         // Intro en cualquier campo: confirma el valor (dispara su onchange) y calcula.
