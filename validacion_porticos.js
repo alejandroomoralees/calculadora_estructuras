@@ -170,7 +170,7 @@
   add("Cierre de la deformada en las barras (relativo)",Math.max(...last.bars.map(r=>{const d=r.disp(r.L),j=nd(r.j);return Math.hypot(d.u-j.u,d.v-j.v)/top})),0);
   // Procedimiento manual: calculado aparte del solver, debe dar lo mismo.
   if(c.trampa){ // se altera una reacción matricial en 0,01 kN: debe avisar en rojo al principio y en el paso 7, con el procedimiento a la vista
-   last.reactions[0].H+=.01;renderProcedure();const box=$("procedureContent"),warn=[...box.querySelectorAll("p .equilibrium-residual.error")].filter(e=>/el procedimiento manual no coincide/.test(e.textContent)),test=(what,ok)=>res.checks.push({what,got:ok?"sí":"no",exp:"sí",ok});
+   last.reactions[0].H+=.01;renderProcedure();const box=$("procedureContent"),warn=[...box.querySelectorAll("p .equilibrium-residual.error")].filter(e=>/el procedimiento manual no coincide/.test(e.textContent)&&getComputedStyle(e).display!=="none"),test=(what,ok)=>res.checks.push({what,got:ok?"sí":"no",exp:"sí",ok});
    test("Avisa al principio y en la comprobación",warn.length===2&&box.firstElementChild.contains(warn[0]));test("No dice que está verificado",!/Verificado/.test(box.textContent));test("Indica qué cifra difiere",/H en A1\.21\.21/.test(box.textContent));test("No oculta el procedimiento",/5\. Ecuación de compatibilidad/.test(box.textContent));
    last.reactions[0].H-=.01;renderProcedure()}
   const man=last.manual,p=k.proc||{};

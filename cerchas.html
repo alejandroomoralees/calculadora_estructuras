@@ -711,6 +711,7 @@
         badge.title = '';
         badge.className = 'classification-badge';
         hideError();
+        clearResultsTables('Modelo modificado. Vuelve a calcular.');
         drawScene();
     }
 
@@ -822,13 +823,13 @@
         drawScene();
     }
 
-    function clearResultsTables() {
+    function clearResultsTables(text = 'Sin resultados calculados.') {
         document.getElementById('resultsBarsBody').innerHTML =
-            `<tr><td colspan="5" style="color:var(--text-muted); padding: 16px;">Sin resultados calculados.</td></tr>`;
+            `<tr><td colspan="5" style="color:var(--text-muted); padding: 16px;">${text}</td></tr>`;
         document.getElementById('resultsReactionsBody').innerHTML =
-            `<tr><td colspan="4" style="color:var(--text-muted); padding: 16px;">Sin resultados calculados.</td></tr>`;
+            `<tr><td colspan="4" style="color:var(--text-muted); padding: 16px;">${text}</td></tr>`;
         document.getElementById('resultsDispBody').innerHTML =
-            `<tr><td colspan="4" style="color:var(--text-muted); padding: 16px;">Sin resultados calculados.</td></tr>`;
+            `<tr><td colspan="4" style="color:var(--text-muted); padding: 16px;">${text}</td></tr>`;
     }
 
     function showError(msg) {
@@ -862,6 +863,7 @@
     function solveTruss() {
         hideError();
         lastResults = null;
+        clearResultsTables(); // si el cálculo falla, no debe quedar a la vista el resultado anterior
 
         // 1. Validaciones geométricas y topológicas básicas
         if (nodes.length < 2) {

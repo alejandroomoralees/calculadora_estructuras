@@ -21,7 +21,7 @@ main{padding:0 0 42px}.title-row{display:flex;justify-content:space-between;alig
 .table-wrap{max-height:205px;overflow:auto}.table{width:100%;border-collapse:collapse;min-width:500px}.table th{position:sticky;top:0;background:#f8fafc;color:var(--muted);text-align:left;font-size:10px;font-weight:700;padding:7px 5px;border-bottom:1px solid var(--border)}.table td{padding:4px;border-bottom:1px solid #f1f5f9}.table input,.table select{padding:5px 4px;font-size:11px}.support-table-wrap{overflow:visible;max-height:none}.support-table{min-width:0;width:100%;table-layout:fixed}.support-table th:first-child{width:108px}.support-table th:nth-child(2){width:105px}.support-table th:last-child{width:32px}.support-table td:nth-child(2) input{width:88px;max-width:100%}
 .remove{border:0;background:transparent;color:#dc2626;font-size:17px;cursor:pointer;padding:2px 6px}.empty{color:#64748b;text-align:center;padding:14px;font-size:12px}.actions{display:flex;gap:7px;flex-wrap:wrap}.hint{font-size:11px;color:#64748b;margin:8px 0 0}
 .load-list{display:grid;gap:9px;padding:10px}.load-item{border:1px solid #dbe3ed;background:#f8fafc;border-radius:7px;padding:9px}.load-item-head{display:flex;align-items:end;gap:8px;margin-bottom:8px}.load-type{width:138px}.load-type label,.load-field label{display:block;color:var(--muted);font-size:10px;margin-bottom:3px}.load-type select,.load-field input{font-size:11px;padding:6px}.load-item-head .remove{margin-left:auto}.load-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.error{display:none;border:1px solid #fecaca;background:#fef2f2;color:#991b1b;border-radius:7px;padding:10px 12px;margin-bottom:12px}
+#errorBox{display:none;border:1px solid #fecaca;background:#fef2f2;color:#991b1b;border-radius:7px;padding:10px 12px;margin-bottom:12px}
 .results{display:grid;gap:13px}.chart-card{padding:0}.chart-toolbar{display:flex;gap:13px;align-items:center;flex-wrap:wrap}.chart-toolbar label{font-size:11px;color:var(--muted);display:flex;gap:4px;align-items:center;white-space:nowrap}.chart-toolbar input{accent-color:var(--blue)}.chart-wrap{padding:8px 12px 12px}.beam-chart,.plot{width:100%;display:block}.beam-chart{height:178px;border-bottom:1px solid #e2e8f0}.diagram-stack{display:grid;gap:10px}.diagram-box{border:1px solid #dbe3ed;border-radius:7px;padding:8px;background:#fff}.diagram-box[hidden]{display:none}.diagram-box h3{font-size:12px;color:#334155;margin:0 0 4px;padding-left:4px}.plot{height:196px}.reaction-table{width:100%;border-collapse:collapse}.reaction-table th,.reaction-table td{text-align:right;padding:7px 11px;border-bottom:1px solid #f1f5f9;font-size:12px}.reaction-table th{color:var(--muted);font-size:10px;background:#f8fafc}.reaction-table th:first-child,.reaction-table td:first-child{text-align:left}.equilibrium{padding:10px 13px;color:var(--muted);font-size:11px;border-top:1px solid #e2e8f0}.equilibrium b{color:#0f172a}.hero-result{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:10px 12px}.metric{background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;padding:9px}.metric .label{font-size:10px;color:var(--muted);margin-bottom:5px}.metric strong{font-size:14px;letter-spacing:-.02em}.metric small{display:block;color:#64748b;font-size:10px;margin-top:2px}.reaction-title{margin:4px 12px 6px;color:#334155;font-size:12px}.foot{color:#64748b;font-size:11px;margin-top:15px}
 @media(max-width:1050px){.grid{grid-template-columns:340px minmax(0,1fr)}.hero-result{grid-template-columns:1fr 1fr}.chart-toolbar{gap:8px}}
 @media(max-width:780px){.wrap{width:calc(100% - 22px)}.grid{grid-template-columns:1fr}.title-row{align-items:flex-start;flex-direction:column}.plot{height:188px}.table-wrap{max-height:190px}}
@@ -41,6 +41,8 @@ main{padding:0 0 42px}.title-row{display:flex;justify-content:space-between;alig
 .proc-table{border-collapse:collapse;margin:6px 0 10px;font-size:12px;width:100%}.proc-table th,.proc-table td{border:1px solid #e2e8f0;padding:5px 8px;text-align:left;vertical-align:top}.proc-table th{background:#f1f5f9;color:#334155;font-weight:600}.proc-table td{font-family:Consolas,"SFMono-Regular",monospace}
 .equation{margin:7px 0;padding:9px 11px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;overflow-x:auto;color:#0f172a;font:12px/1.65 Consolas,"SFMono-Regular",monospace;white-space:pre-wrap;overflow-wrap:anywhere}
 .procedure-note{color:#64748b;font-size:11px}
+.procedure-warning{margin:8px 0;padding:9px 11px;background:#fef3c7;border:1px solid #fcd34d;border-radius:6px;color:#78350f;line-height:1.6}.procedure-warning .equation{margin-bottom:0}
+.proc-scroll{overflow-x:auto}.proc-fig{display:block;width:100%;margin:8px 0 14px}
 
 .section-query{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 13px 12px;border-top:1px solid #e2e8f0;font-size:12px}.section-query label{font-weight:600;color:#334155}.section-query input{width:90px;padding:6px;border:1px solid var(--border);border-radius:4px;font:13px "Segoe UI",system-ui,sans-serif}.section-query .unit{color:var(--muted)}.section-out{flex-basis:100%;color:var(--muted)}.section-out table{border-collapse:collapse;margin-top:2px}.section-out th,.section-out td{padding:4px 12px 4px 0;text-align:right;font-size:12px;border-bottom:1px solid #f1f5f9}.section-out th{color:var(--muted);font-weight:600}.section-out th:first-child,.section-out td:first-child{text-align:left}.section-out td{color:#0f172a;font-variant-numeric:tabular-nums}
 .plot{cursor:crosshair}
@@ -52,7 +54,7 @@ main{padding:0 0 42px}.title-row{display:flex;justify-content:space-between;alig
 <header><div class="wrap bar"><a class="brand" href="./index.html"><span class="mark">E</span><span>Estructuras</span></a><span class="crumb">/ <b>Vigas</b></span><div class="head-right"><span class="pill">Análisis lineal 1D</span><a class="btn small" href="./index.html">← Menú</a></div></div></header>
 <main class="wrap">
 <div class="title-row"><div><div class="eyebrow">Módulo de vigas</div><h1>Análisis de vigas</h1><p class="subtitle">Cortante, momento flector, giro y flecha con el método de rigidez directa.</p></div><div class="actions"><button class="btn" id="exampleBtn">Cargar ejemplo</button><button class="btn danger" id="clearBtn">Limpiar estructura</button><button class="btn primary" id="solveBtn">Calcular</button></div></div>
-<div class="error" id="errorBox" role="alert"></div>
+<div id="errorBox" role="alert"></div>
 <div class="grid">
 <aside class="stack">
 <section class="card"><div class="card-head"><h2>Geometría y material</h2></div><div class="card-body"><div class="field-grid">
@@ -139,11 +141,13 @@ function solve(){
  const allValues=[...supports.map(s=>s.x),...loads.flatMap(l=>[l.x0,l.x1,l.v0,l.v1])];
  if(allValues.some(v=>!Number.isFinite(v)))return fail("Hay datos vacíos o no numéricos.");
  for(const s of supports)if(s.x<0||s.x>L)return fail("Cada apoyo debe estar dentro de la longitud de la viga.");
+ const repeated=supports.find((s,i)=>supports.some((t,j)=>j<i&&Math.abs(t.x-s.x)<1e-9));if(repeated)return fail("Hay más de un apoyo en x = "+fmt(repeated.x)+" m. Deja solo uno.");
  for(const l of loads){if(l.x0<0||l.x0>L)return fail("Cada carga debe comenzar dentro de la viga.");if(l.type==="Distributed"&&(!(l.x1>l.x0)||l.x1>L))return fail("La carga distribuida debe tener x final mayor que x inicial y estar dentro de la viga.");if(l.type!=="Distributed"&&l.x1<0)return fail("Posición de carga inválida.");}
- // Mesh uniform plus exact support and load application coordinates.
- const positions=new Set();const N=80;for(let i=0;i<=N;i++)positions.add(L*i/N);
- supports.forEach(s=>positions.add(s.x));loads.forEach(l=>{positions.add(l.x0);if(l.type==="Distributed")positions.add(l.x1)});
- const xs=[...positions].sort((a,b)=>a-b);const n=xs.length,nd=2*n;const indexAt=x=>{let lo=0,hi=n-1;while(lo<=hi){const m=(lo+hi)>>1;if(Math.abs(xs[m]-x)<1e-9)return m;if(xs[m]<x)lo=m+1;else hi=m-1}return -1};
+ // Malla: posiciones exactas de apoyos y cargas, más puntos uniformes. Se omiten los puntos uniformes casi pegados
+ // a una posición exacta: un tramo diminuto es tan rígido que estropea la matriz (salía «singular» en vigas estables).
+ const N=80,exact=[0,L,...supports.map(s=>s.x),...loads.flatMap(l=>l.type==="Distributed"?[l.x0,l.x1]:[l.x0])].sort((a,b)=>a-b).filter((x,i,a)=>!i||x-a[i-1]>1e-9);
+ const xs=[...exact];for(let i=1;i<N;i++){const x=L*i/N;if(exact.every(p=>Math.abs(p-x)>.25*L/N))xs.push(x)}
+ xs.sort((a,b)=>a-b);const n=xs.length,nd=2*n;const indexAt=x=>{let lo=0,hi=n-1;while(lo<=hi){const m=(lo+hi)>>1;if(Math.abs(xs[m]-x)<1e-9)return m;if(xs[m]<x)lo=m+1;else hi=m-1}return -1};
  const K=Array.from({length:nd},()=>new Float64Array(nd)),F=new Float64Array(nd);
  for(let e=0;e<n-1;e++){
   const x0=xs[e],x1=xs[e+1],le=x1-x0,k=E*I;
@@ -196,13 +200,15 @@ function solve(){
 }
 function fmt(v,d=3){return Number.isFinite(v)?v.toFixed(d):"—"}
 const EQUILIBRIUM_TOL=1e-6;
-function fmtResidual(v,d=6){return fmt(Math.abs(v)<=EQUILIBRIUM_TOL?0:v,d)}
-function residualClass(v){return "equilibrium-residual "+(Math.abs(v)<=EQUILIBRIUM_TOL?"ok":"error")}
+function fmtResidual(v,d=6,tol=EQUILIBRIUM_TOL){return fmt(Math.abs(v)<=tol?0:v,d)}
+function residualClass(v,tol){return "equilibrium-residual "+(Math.abs(v)<=tol?"ok":"error")}
+// El redondeo crece con las cargas: el umbral es 1e-6 o una diezmillonésima de la suma de cargas (por L en los momentos).
+function equilibriumTols(L){const size=loads.reduce((s,l)=>s+(l.type==="Distributed"?.5*(Math.abs(l.v0)+Math.abs(l.v1))*(l.x1-l.x0):l.type==="Moment"?Math.abs(l.v0)/L:Math.abs(l.v0)),0),V=EQUILIBRIUM_TOL*Math.max(1,.1*size);return {V,M:V*Math.max(1,L)}}
 // ===================== Procedimiento manual ("a mano", como en el examen) =====================
 // Calcula de nuevo la viga siguiendo el procedimiento humano, independiente del motor matricial:
 //  · reacciones por equilibrio (ΣFy = 0, ΣM = 0) en la estructura isostática;
-//  · si es hiperestática, método de las fuerzas: redundantes = reacciones sobrantes, estructura base
-//    isostática y compatibilidad por trabajos virtuales  δ = ∫ M·m / EI dx  (solo flexión, como Euler–Bernoulli);
+//  · si es hiperestática, el método de clase: superposición de casos biapoyados con los giros tabulados del
+//    formulario (manSuperpose). Sin áreas de momentos, integrales ni carga unitaria, salvo aviso expreso;
 //  · leyes de cortante y flector por tramos, con sus polinomios y los máximos donde V = 0.
 // Convenio: cargas hacia abajo +, reacciones hacia arriba +, momentos aplicados y de reacción horarios +,
 // flector + con tracción inferior. Mismo convenio que el resto de la página.
@@ -247,8 +253,285 @@ function manPolyStr(c){
  return parts.map((p,i)=>i?(p.neg?" − ":" + ")+p.t:(p.neg?"−":"")+p.t).join("");
 }
 function manGauss(f,a,b){const h=(b-a)/2,m=(a+b)/2,r=Math.sqrt(3/5);return h*(5/9*f(m-h*r)+8/9*f(m)+5/9*f(m+h*r))}
+// ---------- Vigas hiperestáticas: superposición con los giros tabulados del formulario (método de clase) ----------
+// Cada vano se separa en casos biapoyados: uno por carga y uno por cada momento de extremo. Las incógnitas son los momentos
+// en empotramientos y apoyos interiores, positivos si traccionan arriba. Los giros se guardan como EI·θ, positivos horarios.
+// Número corto, como se escribe a mano: sin ceros de relleno y con cuatro cifras si es menor que 1.
+function manShort(v){const a=Math.abs(v),r=a<5e-7?0:Number(a<1?a.toPrecision(4):a.toFixed(3));return (v<0&&r?"−":"")+r}
+const manPar=v=>v<0?"("+manShort(v)+")":manShort(v),manSign=v=>v<0?"−\u00a0":"+\u00a0"; // el signo no se separa de su número
+const MAN_AJENO="Este paso no sigue el método de clase";
+// Trozo de una carga repartida entre a y b, o null si no llega.
+function manClip(l,a,b){
+ const x0=Math.max(l.x0,a),x1=Math.min(l.x1,b);if(x1-x0<1e-9)return null;
+ const q=x=>l.v0+(l.v1-l.v0)*(x-l.x0)/(l.x1-l.x0),c={...l,x0,x1,v0:q(x0),v1:q(x1)};
+ return Math.abs(c.v0)+Math.abs(c.v1)<1e-12?null:c;
+}
+const manUniform=l=>l.type==="Distributed"&&Math.abs(l.v0-l.v1)<1e-9*Math.max(1,Math.abs(l.v0));
+function manWhat(l,len,where){ // descripción de una carga en coordenadas del vano o del voladizo
+ if(l.type==="Moment")return l.name+' = '+manShort(l.v0)+' kN·m a '+manShort(l.x0)+' m de '+where;
+ if(l.type==="Point")return l.name+' = '+manShort(l.v0)+' kN a '+manShort(l.x0)+' m de '+where;
+ const all=l.x0<1e-9&&len-l.x1<1e-9;
+ return l.name+' = '+(manUniform(l)?manShort(l.v0):'de '+manShort(l.v0)+' a '+manShort(l.v1))+' kN/m'+(all?'':' entre '+manShort(l.x0)+' y '+manShort(l.x1)+' m desde '+where);
+}
+// Integral de f·g por tramos, para las cargas sin giro o flecha tabulados.
+function manIntegral(f,g,cuts){const parts=[];for(let i=0;i<cuts.length-1;i++)parts.push(manGauss(x=>f(x)*g(x),cuts[i],cuts[i+1]));return {parts,sum:parts.reduce((s,v)=>s+v,0)}}
+const manCuts=(l,L)=>[...new Set([0,L,l.x0,...(l.type==="Distributed"?[l.x1]:[])])].sort((a,b)=>a-b);
+// Caso biapoyado con una carga (x medida desde el apoyo izquierdo). A y B: giro en cada extremo, con su fórmula.
+function manLoadCase(l,L,A,B){
+ const n=manShort,p=manPar,c={name:l.name,load:l,tab:true};
+ const ends=(f,num,a,b)=>{c.A={sg:"+",f:f[0],num:num[0],val:a};c.B={sg:"−",f:f[1],num:num[1],val:b}};
+ if(l.type==="Distributed"&&manUniform(l)&&l.x0<1e-9&&L-l.x1<1e-9){
+  const q=l.v0,t=q*L**3/24;c.kind="uniform";c.what=l.name+' = '+n(q)+' kN/m en todo el vano';
+  ends(["qL³/(24EI)","qL³/(24EI)"],Array(2).fill(p(q)+'·'+n(L)+'³/(24EI)'),t,-t);
+ }else if(l.type==="Point"){
+  const P=l.v0,a=l.x0,b=L-a;
+  if(Math.abs(a-b)<1e-9*L){const t=P*L*L/16;c.what=l.name+' = '+n(P)+' kN en el centro';ends(["PL²/(16EI)","PL²/(16EI)"],Array(2).fill(p(P)+'·'+n(L)+'²/(16EI)'),t,-t)}
+  else{
+   c.what=l.name+' = '+n(P)+' kN, a = '+n(a)+' m de '+A.name+' y b = '+n(b)+' m de '+B.name;
+   const s=k=>p(P)+'·'+n(a)+'·'+n(b)+'·('+n(L)+' + '+n(k)+')/(6EI·'+n(L)+')';
+   ends(["Pab(L + b)/(6EIL)","Pab(L + a)/(6EIL)"],[s(b),s(a)],P*a*b*(L+b)/(6*L),-P*a*b*(L+a)/(6*L));
+  }
+ }else c.tab=false;
+ const re=manIso({kind:"ss",a:{x:0},b:{x:L}},[l]).reacts,rs=re.map(r=>({x:r.x,R:r.R,M:0}));
+ c.Ra=re[0].R;c.Rb=re[1].R;c.at=x=>manVM(rs,[l],x);
+ if(!c.tab){
+  c.what=manWhat(l,L,A.name);
+  const cuts=manCuts(l,L),M0=x=>c.at(x).M,ia=manIntegral(M0,x=>1-x/L,cuts),ib=manIntegral(M0,x=>x/L,cuts);
+  c.A={val:ia.sum};c.B={val:-ib.sum};
+  const sum=i=>i.parts.length>1?i.parts.map((v,k)=>k?manSign(v)+n(Math.abs(v)):n(v)).join(' ')+' = ':'';
+  c.html='<div class="procedure-warning"><b>'+l.name+' no tiene giro en la lista de clase</b> ('+(l.type==="Moment"?'momento dentro del vano':manUniform(l)?'carga parcial':'carga no uniforme')+'). '+MAN_AJENO+': el giro se calcula con una integral (trabajos virtuales, con un momento unidad en cada extremo).'+
+   '<div class="equation">'+cuts.slice(1).map((v,k)=>'M₀(x) = '+manPolyStr(manPoly(M0,cuts[k],v))+'   para '+n(cuts[k])+' ≤ x ≤ '+n(v)+' (x desde '+A.name+')').join('\n')+
+   '\nEI·θ<sub>'+A.name+'</sub> = ∫ M₀·(1 − x/L) dx = '+sum(ia)+'<b>'+n(c.A.val)+'</b>\nEI·θ<sub>'+B.name+'</sub> = −∫ M₀·(x/L) dx = '+(ib.parts.length>1?'−('+sum(ib).replace(/ = $/,'')+') = ':'')+'<b>'+n(c.B.val)+'</b></div></div>';
+ }
+ return c;
+}
+// Caso biapoyado con un momento en un extremo. couple: par aplicado (horario +); si no, momento flector que tracciona arriba.
+function manEndCase(o,L){
+ const left=o.end==="A",own=o.couple?1:left?-1:1,c={...o,tab:true,isEnd:true};
+ const side=k=>{const near=k===o.end,s=near?own:-own,d=near?3:6;return {sg:s<0?"−":"+",f:o.name+'·L/('+d+'EI)',num:(o.unknown?o.name:manPar(o.value))+'·'+manShort(L)+'/('+d+'EI)',k:s*L/d}};
+ c.A=side("A");c.B=side("B");
+ c.set=v=>{c.value=v;c.A.val=c.A.k*v;c.B.val=c.B.k*v;const h=c.hog=o.couple&&left?-v:v;c.Ra=(left?h:-h)/L;c.Rb=-c.Ra;c.at=x=>({V:c.Ra,M:left?-h*(1-x/L):-h*x/L})};
+ if(!o.unknown)c.set(o.value);
+ return c;
+}
+function manSuperpose(L,EI,groups,named){
+ const n=manShort,p=manPar,last_=groups.length-1,near=(a,b)=>Math.abs(a-b)<1e-9,sense=v=>v<0?"antihorario":"horario",face=v=>v<0?"abajo":"arriba";
+ const spans=groups.slice(0,-1).map((A,i)=>({A,B:groups[i+1],L:groups[i+1].x-A.x,name:A.name+groups[i+1].name,loads:[],cases:[]}));
+ const ovs=[];
+ if(groups[0].x>1e-9)ovs.push({g:groups[0],right:false,len:groups[0].x,loads:[]});
+ if(L-groups[last_].x>1e-9)ovs.push({g:groups[last_],right:true,len:L-groups[last_].x,loads:[]});
+ groups.forEach(g=>{g.direct=[]});
+ // Reparto de las cargas: vanos (x desde su apoyo izquierdo), voladizos (x desde su apoyo) y las que caen justo en un apoyo.
+ named.forEach(l=>{
+  const g=l.type!=="Distributed"&&groups.find(v=>near(v.x,l.x0));if(g){if(l.v0)g.direct.push(l);return}
+  spans.forEach(s=>{
+   if(l.type==="Distributed"){const c=manClip(l,s.A.x,s.B.x);if(c)s.loads.push({...c,x0:c.x0-s.A.x,x1:c.x1-s.A.x})}
+   else if(l.v0&&l.x0>s.A.x&&l.x0<s.B.x)s.loads.push({...l,x0:l.x0-s.A.x});
+  });
+  ovs.forEach(o=>{
+   const a=o.right?o.g.x:0,b=o.right?L:o.g.x,to=x=>o.right?x-o.g.x:o.g.x-x;
+   if(l.type==="Distributed"){const c=manClip(l,a,b);if(c)o.loads.push(o.right?{...c,x0:to(c.x0),x1:to(c.x1)}:{...c,x0:to(c.x1),x1:to(c.x0),v0:c.v1,v1:c.v0})}
+   else if(l.v0&&l.x0>=a&&l.x0<=b)o.loads.push({...l,x0:to(l.x0)});
+  });
+ });
+ // 1. Voladizos: fuerza y momento en el apoyo (el momento, positivo si tracciona arriba).
+ let h='<h3>1. Quitar los voladizos</h3>';
+ const ovMoment=(o,l,x)=>l.type==="Moment"?(o.right?1:-1)*l.v0:manMomentAbout(l,x);
+ ovs.forEach(o=>{
+  o.F=o.loads.reduce((s,l)=>s+manForce(l),0);o.h=o.loads.reduce((s,l)=>s+ovMoment(o,l,0),0);
+  h+='<p><b>Voladizo '+(o.right?'derecho':'izquierdo')+'</b> ('+n(o.len)+' m, desde '+o.g.name+' hasta la punta).';
+  if(!o.loads.length){h+=' No tiene cargas: no transmite nada al apoyo.</p>';return}
+  const fs=o.loads.filter(l=>l.type!=="Moment").map(l=>(l.type==="Point"?p(l.v0):manUniform(l)?p(l.v0)+'·'+n(l.x1-l.x0):p(manForce(l)))+' ('+l.name+')');
+  const ms=o.loads.map(l=>{const Q=manForce(l),xc=l.type==="Distributed"?manCentroid(l):l.x0;
+   return (l.type==="Moment"||xc===null?p(ovMoment(o,l,0)):manUniform(l)?p(l.v0)+'·'+n(l.x1-l.x0)+'·'+n(xc):p(Q)+'·'+n(xc))+' ('+l.name+')'});
+  h+=' Se sustituye por su fuerza y su momento en '+o.g.name+':</p><div class="equation">Fuerza en '+o.g.name+' = '+(fs.length?fs.join(' + ')+' = ':'')+'<b>'+n(o.F)+' kN</b>'+(o.F<0?' (hacia arriba)':'')+'\nMomento en '+o.g.name+' = '+ms.join(' + ')+' = <b>'+n(o.h)+' kN·m</b> (tracciona '+face(o.h)+')</div>';
+  h+='<p>'+(o.g.fixed?'En '+o.g.name+' hay un empotramiento: absorbe la fuerza y el momento, y el vano no los nota. Se suman al final, en las reacciones.':!fs.length?'Solo transmite un momento, que actúa en el extremo del vano.':'La fuerza va directa a la reacción '+o.g.R+' y no produce flexión en el vano. No hay que olvidar sumarla al final. El momento sí actúa en el extremo del vano.')+'</p>';
+ });
+ if(!ovs.length)h+='<p>Esta viga no tiene voladizos.</p>';
+ groups.forEach(g=>g.direct.forEach(l=>{h+='<p>'+l.name+' = '+n(l.v0)+(l.type==="Point"?' kN actúa justo sobre '+g.name+': va directa a la reacción '+g.R+' y no produce flexión en los vanos.':' kN·m actúa justo en '+g.name+': '+(g.fixed?'lo absorbe el empotramiento.':'es un momento en el extremo del vano '+(g===groups[last_]?spans[last_-1]:spans[groups.indexOf(g)]).name+'.'))+'</p>'}));
+ // 2. Incógnitas.
+ const X=[],unknown=(g,side,name,why,cond)=>{const u={g,side,name,why,cond,value:0};X.push(u);return u};
+ groups.forEach((g,i)=>{
+  const l=i>0,r=i<last_;g.xl=g.xr=null;
+  if(g.fixed){
+   const two=l&&r,nm=s=>two?'M<sub>'+g.name+','+s+'</sub>':g.M,why=s=>'momento del empotramiento '+g.name+(two?', lado '+s:'');
+   if(l)g.xl=unknown(g,"l",nm("izq"),why("izquierdo"),'giro en '+g.name+' = 0');
+   if(r)g.xr=unknown(g,"r",nm("der"),why("derecho"),'giro en '+g.name+' = 0');
+  }else if(l&&r)g.xl=g.xr=unknown(g,"both",g.M,'momento en el apoyo interior '+g.name+(g.direct.some(v=>v.type==="Moment")?', justo a su izquierda':''),'giro en '+g.name+' por la izquierda = giro en '+g.name+' por la derecha');
+ });
+ h+='<h3>2. Elegir los momentos incógnita</h3><p>'+(X.length>1?'Hay '+X.length+' incógnitas y se plantea una ecuación por cada una.':'Hay una incógnita y se plantea una ecuación.')+' Se supone que cada momento tracciona arriba.</p><ul>'+X.map(u=>'<li><b>'+u.name+'</b>: '+u.why+'. Compatibilidad: '+u.cond+'.</li>').join('')+'</ul>';
+ // 3. Casos biapoyados de cada vano.
+ spans.forEach((s,i)=>{
+  const end=(g,e)=>{
+   const u=e==="A"?g.xr:g.xl,outer=e==="A"?i===0:i===last_-1,o=ovs.find(v=>v.g===g),add=c=>s.cases.push(manEndCase({...c,end:e,g},s.L));
+   if(u)add({name:u.name,unknown:u,what:u.name+' en '+g.name+' (incógnita)'});
+   else if(o&&Math.abs(o.h)>1e-12)add({name:g.M,value:o.h,what:g.M+' = '+n(o.h)+' kN·m en '+g.name+' (del voladizo)'});
+   if(!g.fixed&&(e==="A"||outer))g.direct.filter(l=>l.type==="Moment").forEach(l=>add({name:l.name,couple:true,value:l.v0,what:l.name+' = '+n(l.v0)+' kN·m aplicado en '+g.name}));
+  };
+  s.loads.forEach(l=>s.cases.push(manLoadCase(l,s.L,s.A,s.B)));end(s.A,"A");end(s.B,"B");
+ });
+ const cell=e=>e.f?e.sg+'\u00a0'+e.f:manSign(e.val)+n(Math.abs(e.val))+'/EI (no tabulado)';
+ h+='<h3>3. Separar cada vano en casos biapoyados</h3><p><b>Sentido positivo de los giros: horario.</b> Se mantiene en todo el ejercicio. Una carga hacia abajo gira el extremo izquierdo en sentido horario (+) y el derecho en sentido antihorario (−). Un momento que tracciona arriba los gira al revés.</p>'+
+  spans.map(s=>'<p><b>Vano '+s.name+'</b>, L = '+n(s.L)+' m:</p>'+(s.cases.length?'<div class="proc-scroll"><table class="proc-table"><tr><th>Caso</th><th>Giro en '+s.A.name+'</th><th>Giro en '+s.B.name+'</th></tr>'+s.cases.map(c=>'<tr><td>'+c.what+'</td><td>'+cell(c.A)+'</td><td>'+cell(c.B)+'</td></tr>').join('')+'</table></div>'+s.cases.map(c=>c.html||'').join(''):'<p>Sin cargas ni momentos: no gira.</p>')).join('');
+ // 4. Ecuaciones de giros.
+ const isX=c=>!!c.unknown,sumStr=list=>{let t='';list.forEach(v=>{const k=v.v;if(Math.abs(k)<5e-7)return;t+=(t?' '+manSign(k):k<0?'−':'')+(v.x&&near(Math.abs(k),1)?'':n(Math.abs(k)))+(v.x?(near(Math.abs(k),1)?'':'·')+v.x:'')});return t||'0'};
+ const terms=(s,e)=>s.cases.map(c=>isX(c)?{v:c[e].k,x:c.name,u:c.unknown}:{v:c[e].val});
+ const lines=(s,e,solved)=>s.cases.map(c=>{const t=c[e],k=isX(c)&&!solved?t.k:t.val;
+  if(!c.tab)return c.name+':  '+manSign(k)+n(Math.abs(k))+'/EI   (calculado en el paso 3)';
+  const num=solved&&isX(c)?t.num.replace(c.name,p(c.value)):t.num;
+  return c.name+':  '+t.sg+'\u00a0'+t.f+' = '+t.sg+'\u00a0'+num+' = '+manSign(k)+(isX(c)&&!solved?(near(Math.abs(k),1)?'':n(Math.abs(k))+'·')+c.name:n(Math.abs(k)))+'/EI'}).join('\n');
+ const A=X.map(()=>new Float64Array(X.length)),b=new Float64Array(X.length);
+ h+='<h3>4. Ecuación de giros</h3><p>Se suman los giros de la tabla anterior, primero con la fórmula y después con los números. Positivo: horario. EI aparece en todos los términos y se va.</p>';
+ X.forEach((u,k)=>{
+  const i=groups.indexOf(u.g),L_=u.side!=="r"?spans[i-1]:null,R_=u.side!=="l"?spans[i]:null,tl=L_?terms(L_,"B"):[],tr=R_?terms(R_,"A"):[];
+  const put=(list,s)=>list.forEach(t=>{if(t.u)A[k][X.indexOf(t.u)]+=s*t.v;else b[k]-=s*t.v});
+  put(tl,1);put(tr,L_?-1:1);
+  const head='<p><b>'+u.name+'</b>: '+u.cond+'.</p><div class="equation">';
+  if(u.side==="both")h+=head+'Giro en '+u.g.name+' por la izquierda (vano '+L_.name+'):\n'+lines(L_,"B")+'\n\nGiro en '+u.g.name+' por la derecha (vano '+R_.name+'):\n'+lines(R_,"A")+'\n\nSe igualan:  <b>'+sumStr(tl)+' = '+sumStr(tr)+'</b></div>';
+  else{const s=L_||R_,e=L_?"B":"A";h+=head+'Giro en '+u.g.name+' (vano '+s.name+'):\n'+lines(s,e)+'\n\nLa suma es cero:  <b>'+sumStr(L_?tl:tr)+' = 0</b></div>'}
+ });
+ // 5. Despejar.
+ const rows=X.map((u,k)=>{const s=A[k][k]<0?-1:1,t=sumStr(X.map((w,j)=>({v:s*A[k][j],x:w.name})));return {t,rhs:s*b[k],one:A[k].filter(v=>v).length===1,d:s*A[k][k]}});
+ const sol=gaussian(A.map(r=>Float64Array.from(r)),Float64Array.from(b));
+ if(!sol)return null;
+ X.forEach((u,k)=>{u.value=sol[k]});spans.forEach(s=>s.cases.forEach(c=>{if(isX(c))c.set(c.unknown.value)}));
+ h+='<h3>5. Despejar '+(X.length>1?'los momentos':'el momento')+'</h3><div class="equation">'+rows.map((r,k)=>r.t+' = '+n(r.rhs)+(r.one&&!near(r.d,1)?'   →   '+X[k].name+' = '+n(r.rhs)+' / '+n(r.d):'')).join('\n')+'\n\n'+X.map(u=>u.name+' = <b>'+n(u.value)+' kN·m</b>').join('\n')+'</div>'+
+  X.map(u=>'<p>'+u.name+(Math.abs(u.value)<5e-7?' es nulo.':u.value<0?' sale negativo: el sentido real es el contrario al supuesto. Tracciona abajo.':' sale positivo: el sentido supuesto es el real. Tracciona arriba.')+'</p>').join('');
+ // 6. Reacciones: suma de las de cada caso, más las fuerzas de los voladizos.
+ const many=spans.length>1;
+ const final=groups.map((g,i)=>{
+  const parts=[],sp=(s,k)=>s&&s.cases.forEach(c=>parts.push({v:c[k],t:c.name+(many?', '+s.name:'')})),o=ovs.filter(v=>v.g===g);
+  sp(spans[i-1],"Rb");sp(spans[i],"Ra");o.forEach(v=>{if(v.F)parts.push({v:v.F,t:'fuerza del voladizo'})});g.direct.forEach(l=>{if(l.type==="Point")parts.push({v:l.v0,t:l.name+', sobre el apoyo'})});
+  const R=parts.reduce((s,v)=>s+v.v,0),shown=parts.filter(v=>Math.abs(v.v)>=5e-7);
+  let line=g.R+' = '+(shown.map((v,k)=>(k?' '+manSign(v.v):(v.v<0?'−':''))+n(Math.abs(v.v))+' ('+v.t+')').join('')+(shown.length?' = ':''))+'<b>'+n(R)+' kN</b>'+(R<-5e-7?' (hacia abajo)':''),M=0;
+  if(g.fixed){
+   const ol=o.find(v=>!v.right),or=o.find(v=>v.right),hl=g.xl?g.xl.value:ol?ol.h:0,hr=g.xr?g.xr.value:or?or.h:0,C=g.direct.filter(l=>l.type==="Moment").reduce((s,l)=>s+l.v0,0);
+   M=hl-hr-C;
+   const q=[],flat=Math.abs(M)<5e-7;if(hl)q.push({v:hl,t:'a la izquierda de '+g.name});if(hr)q.push({v:-hr,t:'a la derecha de '+g.name});if(C)q.push({v:-C,t:'momento aplicado'});
+   line+='\nMomento de reacción en '+g.name+(q.length>1?' (horario +) = '+q.map((v,k)=>(k?' '+manSign(v.v):(v.v<0?'−':''))+n(Math.abs(v.v))+' ('+v.t+')').join('')+' = <b>'+n(M)+' kN·m</b>':' = <b>'+n(Math.abs(M))+' kN·m</b>'+(flat?'':' en sentido '+sense(M)+(M<0?' ('+n(M)+' en la tabla de resultados, que usa horario +)':'')));
+  }
+  return {g,x:g.x,R,M,line};
+ });
+ h+='<h3>6. Reacciones</h3><p>En cada caso biapoyado: una carga uniforme da qL/2 en cada apoyo; una puntual, Pb/L en el izquierdo y Pa/L en el derecho; un momento de extremo que tracciona arriba, M/L hacia arriba en su apoyo y M/L hacia abajo en el otro. '+(ovs.some(o=>o.F)?'Al final se suman las fuerzas de los voladizos.':'')+'</p><div class="equation">'+final.map(v=>v.line).join('\n')+'</div>';
+ // 7. Dibujos de cada caso y su suma, y momento en el centro del vano.
+ const figs=[],fig=(f,label)=>{figs.push(f);return '<canvas class="proc-fig" data-fig="'+(figs.length-1)+'" role="img" aria-label="'+label+'"></canvas>'};
+ const VMs=s=>x=>s.cases.reduce((t,c)=>{const v=c.at(x);return {V:t.V+v.V,M:t.M+v.M}},{V:0,M:0});
+ let draw='';
+ spans.forEach(s=>{
+  s.at=VMs(s);if(!s.cases.length)return;
+  const cuts=[...new Set([0,s.L,...s.loads.flatMap(l=>l.type==="Distributed"?[l.x0,l.x1]:[l.x0])])].sort((a,b)=>a-b);
+  draw+='<p><b>Vano '+s.name+'.</b> Cada caso por separado y, al final, la suma:</p>'+fig({L:s.L,cuts,ends:[s.A.name,s.B.name],rows:[...s.cases.map(c=>({title:c.unknown?c.name+' = '+n(c.value)+' kN·m en '+c.g.name:c.what,c,at:c.at})),{title:'Suma del vano '+s.name,at:s.at,total:true}]},'Diagramas de cortante y flector de cada caso del vano '+s.name+' y de su suma');
+  const hog=e=>s.cases.filter(c=>c.isEnd&&c.end===e).reduce((t,c)=>t+c.hog,0),hi=hog("A"),hd=hog("B"),us=s.cases.filter(c=>c.kind==="uniform"),rest=s.cases.filter(c=>!c.isEnd&&c.kind!=="uniform");
+  if(us.length&&rest.every(c=>c.load.type!=="Moment"||!near(c.load.x0,s.L/2))){
+   const mid=s.at(s.L/2).M,q=us.reduce((t,c)=>t+c.load.v0,0);
+   draw+='<div class="equation">Momento en el centro del vano '+s.name+' = qL²/8 − (M<sub>izq</sub> + M<sub>der</sub>)/2'+(rest.length?' + lo que aporta'+(rest.length>1?'n ':' ')+rest.map(c=>c.name).join(' y '):'')+'\n = '+p(q)+'·'+n(s.L)+'²/8 − ('+n(hi)+' + '+p(hd)+')/2'+rest.map(c=>{const m=c.at(s.L/2).M;return ' '+manSign(m)+n(Math.abs(m))}).join('')+' = <b>'+n(mid)+' kN·m</b></div>';
+  }
+ });
+ const whole=ovs.length||spans.length>1?VM=>'<p><b>Viga completa'+(ovs.length?', con los voladizos':'')+':</b></p>'+fig({L,whole:true,cuts:[...new Set([0,L,...groups.map(g=>g.x),...named.flatMap(l=>l.type==="Distributed"?[l.x0,l.x1]:[l.x0])])].sort((a,b)=>a-b),marks:groups.map(g=>({x:g.x,name:g.name})),rows:[{title:'',at:VM,total:true}]},'Diagramas de cortante y flector de la viga completa'):()=>'';
+ // 8. Giros en los apoyos y flecha en la punta de los voladizos.
+ const rot=[],tips=[],per=v=>n(Math.abs(v))+'/EI';
+ let h8='<h3>8. Giros en los apoyos y flecha en la punta</h3><p>El giro de un apoyo es otra suma de giros tabulados, con el mismo sentido positivo: horario.</p>';
+ groups.forEach((g,i)=>{
+  if(g.fixed)return;
+  const s=spans[Math.max(0,i-1)],e=s.A===g?"A":"B",v=s.cases.reduce((t,c)=>t+c[e].val,0);
+  rot.push({g,EIth:v});
+  h8+='<div class="equation">Giro en '+g.name+' (vano '+s.name+'):\n'+(lines(s,e,true)||'sin cargas')+'\nSuma:  '+sumStr(s.cases.map(c=>({v:c[e].val})))+'  →  <b>θ<sub>'+g.name+'</sub> = '+(Math.abs(v)<5e-7?'0':per(v)+' en sentido '+sense(v))+'</b>'+(Math.abs(v)<5e-7?'':' = '+manShort(Math.abs(v)/EI*1000)+'·10⁻³ rad')+'</div>';
+ });
+ if(!rot.length)h8+='<p>Todos los apoyos son empotramientos: su giro es nulo.</p>';
+ ovs.forEach(o=>{
+  const a=o.len,r=rot.find(v=>v.g===o.g),th=r?r.EIth:0,down=v=>Math.abs(v)<5e-7?'':v<0?' hacia arriba':' hacia abajo',know='   (no está en el formulario, hay que saberla)';
+  const first=(o.right?1:-1)*th*a,out=[],vals=[first];let extra='';
+  out.push(r?'Giro de '+o.g.name+' · longitud = '+n(Math.abs(th))+'·'+n(a)+'/EI = '+per(first)+down(first):'El empotramiento '+o.g.name+' no gira: no aporta flecha.');
+  o.loads.forEach(l=>{
+   let v;
+   if(manUniform(l)&&l.x0<1e-9&&a-l.x1<1e-9){v=l.v0*a**4/8;out.push(l.name+' en todo el voladizo: qL⁴/(8EI) = '+p(l.v0)+'·'+n(a)+'⁴/(8EI) = '+per(v)+down(v)+know)}
+   else if(l.type==="Point"&&near(l.x0,a)){v=l.v0*a**3/3;out.push(l.name+' en la punta: PL³/(3EI) = '+p(l.v0)+'·'+n(a)+'³/(3EI) = '+per(v)+down(v)+know)}
+   else{
+    // Momento (tracción arriba +) a una distancia x del apoyo, solo con lo que queda entre x y la punta.
+    const M=x=>{if(l.type==="Distributed"){const c=manClip(l,x,a);return c?ovMoment(o,c,x):0}return l.x0>x?ovMoment(o,l,x):0},cuts=manCuts(l,a),it=manIntegral(M,x=>a-x,cuts);v=it.sum;
+    out.push(l.name+': '+per(v)+down(v)+'   (calculado aparte, más abajo)');
+    extra+='<div class="procedure-warning"><b>'+manWhat(l,a,o.g.name)+' no tiene flecha en la lista de clase.</b> '+MAN_AJENO+': la flecha del voladizo empotrado se calcula con una integral (trabajos virtuales, con una carga unidad en la punta).<div class="equation">'+
+     cuts.slice(1).map((c,k)=>'M(x) = '+manPolyStr(manPoly(M,cuts[k],c))+'   para '+n(cuts[k])+' ≤ x ≤ '+n(c)+' (x desde '+o.g.name+', tracción arriba +)').join('\n')+'\nEI·flecha = ∫ M·('+n(a)+' − x) dx = <b>'+n(v)+'</b></div></div>';
+   }
+   vals.push(v);
+  });
+  const EIv=vals.reduce((s,v)=>s+v,0);tips.push({right:o.right,x:o.right?L:0,EIv});
+  h8+='<p><b>Flecha en la punta del voladizo '+(o.right?'derecho':'izquierdo')+'</b> (L = '+n(a)+' m): giro del apoyo · longitud, combinado con la flecha del voladizo como si estuviera empotrado, cada una con su sentido.</p><div class="equation">'+out.join('\n')+'\n\nSuma (hacia abajo +):  '+sumStr(vals.map(v=>({v})))+'  →  <b>flecha = '+(Math.abs(EIv)<5e-7?'0':per(EIv)+down(EIv))+'</b>'+(Math.abs(EIv)<5e-7?'':' = '+manShort(Math.abs(EIv)/EI*1000)+' mm')+'</div>'+extra;
+ });
+ return {html:h,html8:h8,draw,whole,figs,final,X,rot,tips,spans};
+}
+// ---------- Dibujos del procedimiento: cada caso biapoyado y la suma ----------
+// Todos los casos de un vano comparten escala. V positivo hacia arriba; M en el lado traccionado (positivo hacia abajo).
+function figText(ctx,html,x,y,size,align="left",weight="400"){ // texto con subíndices <sub>
+ const parts=html.replace(/<\/?b>/g,"").split(/<\/?sub>/),font=i=>weight+" "+(i%2?size-2:size)+"px Segoe UI,system-ui",w=parts.map((t,i)=>{ctx.font=font(i);return ctx.measureText(t).width}),W=w.reduce((s,v)=>s+v,0);
+ let px=align==="right"?x-W:align==="center"?x-W/2:x;ctx.textAlign="left";
+ parts.forEach((t,i)=>{ctx.font=font(i);ctx.fillText(t,px,y+(i%2?3:0));px+=w[i]});return W;
+}
+function figPanel(ctx,box,fig,row,key,range,color){
+ const {x,y,w,h}=box,L=fig.L,e=1e-9*Math.max(1,L),top=y+17,bot=y+h-(fig.whole?34:31),flip=key==="M",[lo,hi]=range,tx=v=>x+4+(w-8)*v/L,ty=v=>{const t=(v-lo)/(hi-lo);return flip?top+t*(bot-top):bot-t*(bot-top)},y0=ty(0);
+ const pts=[];for(let i=0;i<fig.cuts.length-1;i++){const a=fig.cuts[i],b=fig.cuts[i+1];for(let k=0;k<=40;k++){const s=a+(b-a)*k/40,q=Math.min(Math.max(s,a+e),b-e);pts.push([s,row.at(q)[key]])}}
+ // Punto exacto donde V = 0: ahí está el máximo o el mínimo del flector.
+ if(key==="M")for(let i=1;i<pts.length;i++){let a=pts[i-1][0],b=pts[i][0];if(b-a<e*10)continue;const V=q=>row.at(Math.min(Math.max(q,e),L-e)).V,va=V(a+e*2);if(va*V(b-e*2)>=0)continue;for(let k=0;k<60;k++){const c=(a+b)/2;if(V(c)*va>0)a=c;else b=c}pts.splice(i++,0,[a,row.at(a).M])}
+ ctx.fillStyle="#fff";ctx.fillRect(x,y,w,h);ctx.strokeStyle="#e2e8f0";ctx.lineWidth=1;ctx.strokeRect(x+.5,y+.5,w-1,h-1);
+ if(fig.marks){ctx.setLineDash([3,4]);fig.marks.forEach(m=>{ctx.beginPath();ctx.moveTo(tx(m.x),top-8);ctx.lineTo(tx(m.x),bot+8);ctx.stroke();ctx.fillStyle="#475569";figText(ctx,m.name,Math.min(Math.max(tx(m.x),x+8),x+w-8),y+h-5,11,"center","600")});ctx.setLineDash([])}
+ ctx.beginPath();ctx.moveTo(tx(0),y0);pts.forEach(q=>ctx.lineTo(tx(q[0]),ty(q[1])));ctx.lineTo(tx(L),y0);ctx.closePath();ctx.globalAlpha=row.total?.2:.1;ctx.fillStyle=color;ctx.fill();ctx.globalAlpha=1;
+ ctx.strokeStyle="#64748b";ctx.beginPath();ctx.moveTo(tx(0),y0);ctx.lineTo(tx(L),y0);ctx.stroke();
+ ctx.strokeStyle=color;ctx.lineWidth=row.total?2.2:1.6;ctx.beginPath();pts.forEach((q,i)=>{i?ctx.lineTo(tx(q[0]),ty(q[1])):ctx.moveTo(tx(q[0]),ty(q[1]))});ctx.stroke();
+ // Valores: extremos, máximo y mínimo y, en la viga completa, los apoyos. Se omite el que no cabe sin pisar a otro.
+ const near=(s,side)=>row.at(Math.min(Math.max(s+side*e*2,e),L-e))[key],labs=[[0,near(0,1)],[L,near(L,-1)]],mx=pts.reduce((a,b)=>b[1]>a[1]?b:a),mn=pts.reduce((a,b)=>b[1]<a[1]?b:a);
+ labs.unshift(...[mx,mn].filter(q=>Math.abs(q[1])>5e-4));if(fig.marks)fig.marks.forEach(m=>{labs.push([m.x,near(m.x,-1)]);if(key==="V")labs.push([m.x,near(m.x,1),1])});
+ const used=[];ctx.font="600 11px Segoe UI,system-ui";
+ labs.forEach(([s,v,after])=>{
+  if(Math.abs(v)<5e-4&&(key==="M"||fig.marks))return;
+  const t=String(Number(v.toFixed(2))).replace("-","−"),tw=ctx.measureText(t).width,px=tx(s),up=(v>=0)!==flip,lx=Math.min(Math.max(after?px+2:s<1e-9?px:L-s<1e-9?px-tw:px-tw/2,x+3),x+w-tw-3),ly=ty(v)+(up?-5:13);
+  if(used.some(u=>lx<u.x+u.w+4&&u.x<lx+tw+4&&Math.abs(u.y-ly)<12))return;
+  used.push({x:lx,w:tw,y:ly});ctx.strokeStyle="#fff";ctx.lineWidth=3;ctx.lineJoin="round";ctx.textAlign="left";ctx.strokeText(t,lx,ly);ctx.fillStyle="#1e293b";ctx.fillText(t,lx,ly);
+ });
+}
+function figSketch(ctx,box,fig,row){
+ const {x,y,w,h}=box,x0=x+22,x1=x+w-22,px=v=>x0+(x1-x0)*v/fig.L,by=y+h-26,green="#15803d",purple="#7e22ce";
+ ctx.strokeStyle="#334155";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x0,by);ctx.lineTo(x1,by);ctx.stroke();ctx.fillStyle="#475569";
+ [x0,x1].forEach((p,i)=>{ctx.beginPath();ctx.moveTo(p,by+2);ctx.lineTo(p-6,by+12);ctx.lineTo(p+6,by+12);ctx.closePath();ctx.fill();figText(ctx,fig.ends[i],p,by+24,11,"center","600")});
+ const arrow=(p,len,down)=>{const a=down?by-3-len:by-3,b=down?by-3:by-3-len,d=down?1:-1;ctx.strokeStyle=ctx.fillStyle=green;ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(p,a);ctx.lineTo(p,b);ctx.stroke();ctx.beginPath();ctx.moveTo(p,b);ctx.lineTo(p-3,b-5*d);ctx.lineTo(p+3,b-5*d);ctx.closePath();ctx.fill()};
+ // Giro dibujado sobre el extremo: horario si cw.
+ const turn=(p,cw)=>{const r=11,c=by-1,a0=cw?Math.PI*.95:Math.PI*.05,a1=cw?Math.PI*1.9:Math.PI*1.1;ctx.strokeStyle=ctx.fillStyle=purple;ctx.lineWidth=1.8;ctx.beginPath();ctx.arc(p,c,r,a0,a1,!cw);ctx.stroke();const ex=p+r*Math.cos(a1),ey=c+r*Math.sin(a1),t=a1+(cw?1:-1)*Math.PI/2;ctx.beginPath();ctx.moveTo(ex+6*Math.cos(t),ey+6*Math.sin(t));ctx.lineTo(ex+4*Math.cos(a1),ey+4*Math.sin(a1));ctx.lineTo(ex-4*Math.cos(a1),ey-4*Math.sin(a1));ctx.closePath();ctx.fill()};
+ const c=row.c;if(!c)return;
+ if(c.isEnd){if(Math.abs(c.hog)>5e-7)turn(c.end==="A"?x0:x1,(c.end==="B")===(c.hog>0));return}
+ const l=c.load;
+ if(l.type==="Point")arrow(px(l.x0),30,l.v0>=0);
+ else if(l.type==="Moment")turn(px(l.x0),l.v0>=0);
+ else{const a=px(l.x0),b=px(l.x1),k=Math.max(3,Math.round((b-a)/18)),qm=Math.max(Math.abs(l.v0),Math.abs(l.v1)),len=q=>24*Math.abs(q)/qm;
+  for(let i=0;i<=k;i++){const q=l.v0+(l.v1-l.v0)*i/k;if(len(q)>5)arrow(a+(b-a)*i/k,len(q),q>0)}
+  ctx.beginPath();ctx.moveTo(a,by-3-len(l.v0));ctx.lineTo(b,by-3-len(l.v1));ctx.stroke()}
+}
+function drawFig(c,fig){
+ const W=c.clientWidth;if(!W)return;
+ const dpr=window.devicePixelRatio||1,narrow=W<620,gap=8,head=fig.whole?18:20,sk=62,pH=fig.whole?142:124,rowH=fig.whole?2*(pH+head)+gap:head+(narrow?sk:0)+pH,H=fig.rows.length*(rowH+gap)-gap;
+ c.style.height=H+"px";c.width=Math.max(1,W*dpr);c.height=H*dpr;const ctx=c.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+ const e=1e-9*Math.max(1,fig.L),range=k=>{let lo=0,hi=0;fig.rows.forEach(r=>{for(let i=0;i<fig.cuts.length-1;i++)for(let j=0;j<=40;j++){const a=fig.cuts[i],b=fig.cuts[i+1],v=r.at(Math.min(Math.max(a+(b-a)*j/40,a+e),b-e))[k];lo=Math.min(lo,v);hi=Math.max(hi,v)}});return hi-lo<1e-9?[-1,1]:[lo,hi]},rV=range("V"),rM=range("M");
+ const tag=(t,b)=>{ctx.fillStyle="#475569";figText(ctx,t,b.x+b.w/2,b.y+b.h-5,10,"center")};
+ fig.rows.forEach((r,i)=>{
+  const y=i*(rowH+gap);let bV,bM;
+  if(fig.whole){bV={x:0,y:y+head,w:W,h:pH};bM={x:0,y:y+2*head+pH+gap,w:W,h:pH}}
+  else{
+   if(r.total){ctx.fillStyle="#f1f5f9";ctx.fillRect(0,y,W,head)}
+   ctx.fillStyle="#0f172a";figText(ctx,r.title,r.total?6:2,y+14,12,"left","600");
+   const sw=narrow?W:Math.round(W*.28),pw=narrow?(W-gap)/2:(W-sw-2*gap)/2,py=y+head+(narrow?sk:0);
+   figSketch(ctx,{x:0,y:y+head+(narrow?0:14),w:sw,h:narrow?sk:78},fig,r);
+   bV={x:narrow?0:sw+gap,y:py,w:pw,h:pH};bM={x:bV.x+pw+gap,y:py,w:pw,h:pH};
+  }
+  figPanel(ctx,bV,fig,r,"V",rV,"#2563eb");figPanel(ctx,bM,fig,r,"M",rM,"#16a34a");
+  if(!fig.whole){tag("V (kN)",bV);tag("M (kN·m)",bM)}else{ctx.fillStyle="#475569";figText(ctx,"V (kN)",2,bV.y-6,11);figText(ctx,"M (kN·m)",2,bM.y-6,11)}
+ });
+}
+// Los dibujos se pintan con el desplegable abierto: cerrado miden cero.
+function drawProcedure(){
+ const m=last&&last.manual;if(!m||!m.figs||!$("procedureBox").open)return;
+ $("procedureContent").querySelectorAll("canvas[data-fig]").forEach(c=>drawFig(c,m.figs[Number(c.dataset.fig)]));
+}
 function manSolve(L,EI,sups,lds){
- const f3=v=>fmt(v,3),s3=v=>(v<0?"−":"")+fmt(Math.abs(v),3),par=v=>v<0?"("+s3(v)+")":f3(v);
+ let short=false; // en las hiperestáticas, números cortos, como se escriben a mano
+ const f3=v=>short?manShort(v):fmt(v,3),s3=v=>short?manShort(v):(v<0?"−":"")+fmt(Math.abs(v),3),par=v=>v<0?"("+s3(v)+")":f3(v);
  // Nombres de las cargas: P (puntual), M (momento) y q (repartida), numeradas por tipo.
  const cnt={Point:0,Moment:0,Distributed:0},pre={Point:"P",Moment:"C",Distributed:"q"};
  const named=lds.map(l=>({...l,name:pre[l.type]+"<sub>"+(++cnt[l.type])+"</sub>"}));
@@ -257,31 +540,28 @@ function manSolve(L,EI,sups,lds){
  [...sups].sort((a,b)=>a.x-b.x).forEach(s=>{let g=groups.find(v=>Math.abs(v.x-s.x)<1e-9);if(!g)groups.push(g={x:s.x,fixed:false,types:[]});g.types.push(s.type);if(s.type==="Fixed")g.fixed=true});
  groups.forEach((g,i)=>{g.name=String.fromCharCode(65+i);g.R="R<sub>"+g.name+"</sub>";g.M="M<sub>"+g.name+"</sub>"});
  const r=groups.length+groups.filter(g=>g.fixed).length,gh=r-2;
+ short=gh>0;const head=(k,t)=>"<h3>"+(short?"":k+". ")+t+"</h3>";
  const typeName=g=>g.fixed?"empotramiento":g.types.includes("Pin")?"apoyo articulado fijo":"apoyo deslizante (rodillo)";
  let h='<p class="procedure-note">Convenio: cargas hacia abajo (+), reacciones verticales hacia arriba (+), momentos aplicados y de empotramiento en sentido horario (+), flector positivo con tracción en la cara inferior. x se mide desde el extremo izquierdo.</p>';
  // 1. Datos
- h+='<h3>1. Datos</h3><p>L = <b>'+f3(L)+' m</b> · EI = <b>'+fmt(EI,2)+' kN·m²</b> (solo interviene en los giros, las flechas y la compatibilidad de las vigas hiperestáticas).</p>';
+ h+=head(1,'Datos')+'<p>L = <b>'+f3(L)+' m</b> · EI = <b>'+fmt(EI,2)+' kN·m²</b> ('+(short?'es igual en toda la viga, así que solo interviene en el valor final de los giros y las flechas':'solo interviene en los giros, las flechas y la compatibilidad de las vigas hiperestáticas')+').</p>';
  // 2. Cargas y resultantes
- h+='<h3>2. Cargas y sus resultantes</h3>';
+ h+=head(2,'Cargas y sus resultantes');
  if(!named.length)h+='<p>No hay cargas aplicadas.</p>';
- else h+='<table class="proc-table"><tr><th>Carga</th><th>Definición</th><th>Resultante</th><th>Punto de aplicación</th></tr>'+named.map(l=>{
+ else h+='<div class="proc-scroll"><table class="proc-table"><tr><th>Carga</th><th>Definición</th><th>Resultante</th><th>Punto de aplicación</th></tr>'+named.map(l=>{
   if(l.type==="Point")return '<tr><td>'+l.name+'</td><td>Puntual en x = '+f3(l.x0)+' m</td><td>'+s3(l.v0)+' kN</td><td>x = '+f3(l.x0)+' m</td></tr>';
   if(l.type==="Moment")return '<tr><td>'+l.name+'</td><td>Momento en x = '+f3(l.x0)+' m</td><td>'+s3(l.v0)+' kN·m (horario +)</td><td>—</td></tr>';
   const d=l.x1-l.x0,Q=manForce(l),xc=manCentroid(l),uni=Math.abs(l.v0-l.v1)<1e-12;
   const how=uni?'Q = q·l = '+f3(l.v0)+'·'+f3(d):'Q = (q₀+q₁)·l/2 = ('+f3(l.v0)+' + '+par(l.v1)+')·'+f3(d)+'/2';
   const where=xc===null?'Q = 0 (solo produce el par J = '+s3(manJ(l))+' kN·m)':uni?'x̄ = x₀ + l/2 = <b>'+f3(xc)+' m</b>':'x̄ = x₀ + l(q₀+2q₁)/(3(q₀+q₁)) = <b>'+f3(xc)+' m</b>';
   return '<tr><td>'+l.name+'</td><td>Repartida de '+s3(l.v0)+' a '+s3(l.v1)+' kN/m entre x = '+f3(l.x0)+' y '+f3(l.x1)+' m</td><td>'+how+' = <b>'+s3(Q)+' kN</b></td><td>'+where+'</td></tr>';
- }).join('')+'</table>';
+ }).join('')+'</table></div>';
  // 3. Grado de hiperestaticidad
- h+='<h3>3. Incógnitas y grado de hiperestaticidad</h3><ul>'+groups.map(g=>'<li><b>'+g.name+'</b> (x = '+f3(g.x)+' m), '+typeName(g)+': '+g.R+(g.fixed?' y '+g.M:'')+'.</li>').join('')+'</ul>';
- h+='<p>Sin cargas horizontales, ΣF<sub>x</sub> = 0 da reacciones horizontales nulas. Quedan <b>r = '+r+'</b> incógnitas para 2 ecuaciones útiles (ΣF<sub>y</sub> = 0 y ΣM = 0): <b>GH = r − 2 = '+gh+'</b> → '+(gh<0?'<b>hipostática</b> (mecanismo).':gh===0?'<b>isostática</b>: las reacciones salen solo con equilibrio.':'<b>hiperestática de grado '+gh+'</b>: hacen falta '+gh+(gh>1?' ecuaciones':' ecuación')+' de compatibilidad.')+'</p>';
+ h+=head(3,'Incógnitas y grado de hiperestaticidad')+'<ul>'+groups.map(g=>'<li><b>'+g.name+'</b> (x = '+f3(g.x)+' m), '+typeName(g)+': '+g.R+(g.fixed?' y '+g.M:'')+'.</li>').join('')+'</ul>';
+ h+='<p>Sin cargas horizontales, ΣF<sub>x</sub> = 0 da reacciones horizontales nulas. Quedan <b>r = '+r+'</b> incógnitas para 2 ecuaciones útiles (ΣF<sub>y</sub> = 0 y ΣM = 0): <b>GH = r − 2 = '+gh+'</b> → '+(gh<0?'<b>hipostática</b> (mecanismo).':gh===0?'<b>isostática</b>: las reacciones salen solo con equilibrio.':'<b>hiperestática de grado '+gh+'</b>: '+(gh>1?'hacen falta '+gh+' ecuaciones':'hace falta 1 ecuación')+' de compatibilidad.')+'</p>';
  if(gh<0||(groups.length===1&&!groups[0].fixed))return {ok:false,html:h+'<p>La viga no es estable con estos apoyos; no hay equilibrio posible.</p>'};
- // Estructura isostática base
- let base,red=[];
- const fixedG=groups.find(g=>g.fixed);
- if(fixedG){base={kind:"cant",f:fixedG};groups.filter(g=>g!==fixedG).forEach(g=>{red.push({kind:"R",g});if(g.fixed)red.push({kind:"M",g})})}
- else{base={kind:"ss",a:groups[0],b:groups[groups.length-1]};groups.slice(1,-1).forEach(g=>red.push({kind:"R",g}))}
- red.forEach((x,i)=>{x.i=i+1;x.X="X<sub>"+x.i+"</sub>";x.unit=x.kind==="R"?{type:"Point",x0:x.g.x,x1:x.g.x,v0:-1,v1:0,name:x.X+" = 1 (↑)"}:{type:"Moment",x0:x.g.x,x1:x.g.x,v0:1,v1:0,name:x.X+" = 1 (↻)"}});
+ // Estructura isostática: biapoyada o en voladizo.
+ const fixedG=groups.find(g=>g.fixed),base=fixedG?{kind:"cant",f:fixedG}:{kind:"ss",a:groups[0],b:groups[groups.length-1]};
  // Ecuaciones de equilibrio de la estructura base, escritas término a término.
  const term=(l,p,pn)=>{
   if(l.type==="Moment")return l.name+' (par) = '+s3(l.v0);
@@ -305,51 +585,21 @@ function manSolve(L,EI,sups,lds){
  const cuts=[...new Set([0,L,...groups.map(g=>g.x),...lds.flatMap(l=>l.type==="Distributed"?[l.x0,l.x1]:[l.x0])].map(v=>Math.round(v*1e9)/1e9))].filter(v=>v>=0&&v<=L).sort((a,b)=>a-b);
  const tramos=[];for(let i=0;i<cuts.length-1;i++)if(cuts[i+1]-cuts[i]>1e-9)tramos.push([cuts[i],cuts[i+1]]);
  const tramoName=([a,b])=>f3(a)+' ≤ x ≤ '+f3(b);
- const res0=manIso(base,named);
- let final;
- h+='<h3>4. Reacciones</h3>';
+ let final,sup=null;
  if(gh===0){
-  h+='<p>Estructura isostática: se plantean las ecuaciones de equilibrio de toda la viga.</p>'+isoHTML(named,res0);
+  const res0=manIso(base,named);
+  h+='<h3>4. Reacciones</h3><p>Estructura isostática: se plantean las ecuaciones de equilibrio de toda la viga.</p>'+isoHTML(named,res0);
   final=res0.reacts.map(v=>({g:v.g,x:v.x,R:v.R,M:v.M}));
  }else{
-  h+='<p><b>4.1 Redundantes y estructura base.</b> '+(gh>1?'Se eligen como redundantes '+gh+' reacciones sobrantes; al suprimirlas':'Se elige como redundante la reacción sobrante; al suprimirla')+' queda '+(base.kind==="ss"?'una viga <b>biapoyada</b> en '+base.a.name+' y '+base.b.name:'un <b>voladizo</b> empotrado en '+base.f.name)+', que es isostática.</p><ul>'+
-   red.map(x=>'<li><b>'+x.X+'</b> = '+(x.kind==="R"?x.g.R+' (reacción vertical en '+x.g.name+', x = '+f3(x.g.x)+' m). Compatibilidad: flecha en '+x.g.name+' = 0.':x.g.M+' (momento del empotramiento '+x.g.name+'). Compatibilidad: giro en '+x.g.name+' = 0.')+'</li>').join('')+'</ul>';
-  h+='<p><b>4.2 Estructura base con las cargas reales (estado 0).</b></p>'+isoHTML(named,res0);
-  const units=red.map(x=>{const res=manIso(base,[x.unit]);return {x,res,m:t=>manVM(res.reacts,[x.unit],t).M}});
-  h+='<p><b>4.3 Estructura base con cada redundante unitaria ('+(gh>1?'estados 1…'+gh:'estado 1')+').</b> X<sub>i</sub> = 1 se aplica en el sentido positivo de la reacción ('+'hacia arriba o horario).</p>'+units.map(u=>'<p>'+u.x.X+' = 1:</p>'+isoHTML([u.x.unit],u.res)).join('');
-  const M0=t=>manVM(res0.reacts,named,t).M;
-  h+='<p><b>4.4 Leyes de flectores de los estados (por tramos).</b></p><table class="proc-table"><tr><th>Tramo (m)</th><th>M<sub>0</sub>(x) [kN·m]</th>'+units.map(u=>'<th>m<sub>'+u.x.i+'</sub>(x)</th>').join('')+'</tr>'+
-   tramos.map(t=>'<tr><td>'+tramoName(t)+'</td><td>'+manPolyStr(manPoly(M0,t[0],t[1]))+'</td>'+units.map(u=>'<td>'+manPolyStr(manPoly(u.m,t[0],t[1]))+'</td>').join('')+'</tr>').join('')+'</table>';
-  // Compatibilidad por trabajos virtuales.
-  const integ=(f,g)=>tramos.map(t=>manGauss(x=>f(x)*g(x),t[0],t[1]));
-  const sumStr=arr=>arr.filter(v=>Math.abs(v)>1e-10).map((v,i)=>i?(v<0?' − ':' + ')+fmt(Math.abs(v),4):(v<0?'−':'')+fmt(Math.abs(v),4)).join('')||'0';
-  const d0=units.map(u=>integ(M0,u.m)),fl=units.map(a=>units.map(b=>integ(a.m,b.m)));
-  const sum=a=>a.reduce((s,v)=>s+v,0),D=d0.map(sum),Fm=fl.map(row=>row.map(sum));
-  h+='<p><b>4.5 Compatibilidad (principio de los trabajos virtuales).</b> El movimiento en el punto y sentido de cada redundante debe ser nulo:</p>'+
-   '<div class="equation">δ<sub>i0</sub> + Σ<sub>j</sub> f<sub>ij</sub>·X<sub>j</sub> = 0,   con  EI·δ<sub>i0</sub> = ∫ M<sub>0</sub>·m<sub>i</sub> dx   y   EI·f<sub>ij</sub> = ∫ m<sub>i</sub>·m<sub>j</sub> dx\n(integrales sumadas tramo a tramo, en el orden de la tabla anterior)\n\n'+
-   units.map((u,i)=>'EI·δ<sub>'+u.x.i+'0</sub> = '+sumStr(d0[i])+' = <b>'+fmt(D[i],4)+'</b>').join('\n')+'\n'+
-   units.map((u,i)=>units.map((w,j)=>j<i?null:'EI·f<sub>'+u.x.i+w.x.i+'</sub> = '+sumStr(fl[i][j])+' = <b>'+fmt(Fm[i][j],4)+'</b>').filter(Boolean).join('\n')).join('\n')+'</div>';
-  const X=gaussian(Fm.map(row=>Float64Array.from(row)),Float64Array.from(D,v=>-v));
-  if(!X)return {ok:false,html:h+'<p>El sistema de compatibilidad es singular; revisa los apoyos.</p>'};
-  h+='<p><b>4.6 Sistema de ecuaciones</b> (multiplicado por EI):</p><div class="equation">'+units.map((u,i)=>fmt(D[i],4)+units.map((w,j)=>(Fm[i][j]<0?' − ':' + ')+fmt(Math.abs(Fm[i][j]),4)+'·'+w.x.X).join('')+' = 0').join('\n')+'\n⇒ '+red.map((x,j)=>x.X+' = <b>'+s3(X[j])+(x.kind==="R"?' kN':' kN·m')+'</b>').join(';  ')+'</div>';
-  // Superposición: R = R0 + Σ Xj·Rj
-  final=groups.map(g=>({g,x:g.x,R:0,M:0}));
-  const at=g=>final.find(v=>v.g===g);
-  res0.reacts.forEach(v=>{at(v.g).R+=v.R;at(v.g).M+=v.M});
-  units.forEach((u,j)=>u.res.reacts.forEach(v=>{at(v.g).R+=X[j]*v.R;at(v.g).M+=X[j]*v.M}));
-  red.forEach((x,j)=>{if(x.kind==="R")at(x.g).R+=X[j];else at(x.g).M+=X[j]});
-  const supLine=(lab,g,k)=>{const v0=(res0.reacts.find(v=>v.g===g)||{})[k]||0,parts=['('+s3(v0)+')'];units.forEach((u,j)=>{const v=(u.res.reacts.find(w=>w.g===g)||{})[k]||0;if(Math.abs(v)>1e-12)parts.push(par(X[j])+'·('+s3(v)+')')});return lab+' = '+parts.join(' + ')+' = <b>'+s3(at(g)[k])+'</b>'};
-  h+='<p><b>4.7 Reacciones finales por superposición</b> (R = R<sub>0</sub> + Σ X<sub>j</sub>·R<sub>j</sub>):</p><div class="equation">'+groups.map(g=>{
-   const lines=[],isRedR=red.some(x=>x.kind==="R"&&x.g===g),isRedM=red.some(x=>x.kind==="M"&&x.g===g);
-   lines.push(isRedR?g.R+' = '+red.find(x=>x.kind==="R"&&x.g===g).X+' = <b>'+s3(at(g).R)+'</b> kN':supLine(g.R,g,"R")+' kN');
-   if(g.fixed)lines.push(isRedM?g.M+' = '+red.find(x=>x.kind==="M"&&x.g===g).X+' = <b>'+s3(at(g).M)+'</b> kN·m':supLine(g.M,g,"M")+' kN·m');
-   return lines.join('\n')}).join('\n')+'</div>';
+  sup=manSuperpose(L,EI,groups,named);
+  if(!sup)return {ok:false,html:h+'<p>El sistema de compatibilidad es singular; revisa los apoyos.</p>'};
+  h+=sup.html;final=sup.final;
  }
  const reacts=final.map(v=>({x:v.x,R:v.R,M:v.M}));
  // 5. Comprobación de equilibrio global
  const Fy=reacts.reduce((s,v)=>s+v.R,0)-lds.reduce((s,l)=>s+manForce(l),0);
  const MA=lds.reduce((s,l)=>s+manMomentAbout(l,groups[0].x),0)+reacts.reduce((s,v)=>s+v.M-v.R*(v.x-groups[0].x),0);
- h+='<h3>5. Comprobación del equilibrio</h3><div class="equation">ΣF<sub>y</sub> = '+final.map(v=>v.g.R).join(' + ')+' − ΣF = '+fmtResidual(Fy,4)+' kN ✓\nΣM<sub>'+groups[0].name+'</sub> = '+fmtResidual(MA,4)+' kN·m ✓</div>';
+ h+=(short?'<p><b>Comprobación del equilibrio:</b></p>':'<h3>5. Comprobación del equilibrio</h3>')+'<div class="equation">ΣF<sub>y</sub> = '+final.map(v=>v.g.R).join(' + ')+' − ΣF = '+fmtResidual(Fy,4)+' kN ✓\nΣM<sub>'+groups[0].name+'</sub> = '+fmtResidual(MA,4)+' kN·m ✓</div>';
  // 6. Leyes de esfuerzos por tramos
  const VM=t=>manVM(reacts,lds,t),e=1e-9*Math.max(1,L);
  let Mpos={v:-Infinity},Mneg={v:Infinity};
@@ -362,35 +612,47 @@ function manSolve(L,EI,sups,lds){
   const ext=roots.filter(x=>x>a+1e-6&&x<b-1e-6).map(x=>{const v=VM(x).M;track(x,v);return 'V = 0 en x = '+f3(x)+' m → M = <b>'+s3(v)+'</b>'});
   return '<tr><td>'+tramoName([a,b])+'</td><td>'+manPolyStr(Vc)+'</td><td>'+s3(Va)+' / '+s3(Vb)+'</td><td>'+manPolyStr(Mc)+'</td><td>'+s3(Ma)+' / '+s3(Mb)+'</td><td>'+(ext.join('<br>')||'—')+'</td></tr>';
  }).join('');
- h+='<h3>6. Leyes de esfuerzos por tramos</h3><p>Cortando por x y planteando el equilibrio del trozo izquierdo: V(x) = Σ fuerzas verticales a la izquierda (arriba +) y M(x) = Σ momentos de esas fuerzas respecto al corte (tracción inferior +). Los valores de extremo se dan justo dentro del tramo (inicio / final).</p>'+
-  '<table class="proc-table"><tr><th>Tramo (m)</th><th>V(x) [kN]</th><th>V inicio / final</th><th>M(x) [kN·m]</th><th>M inicio / final</th><th>Máximo relativo de M</th></tr>'+rows+'</table>';
- h+='<div class="equation">Momento máximo positivo: '+(Mpos.v>1e-9?'<b>'+s3(Mpos.v)+' kN·m</b> en x = '+f3(Mpos.x)+' m':'no hay')+'\nMomento máximo negativo: '+(Mneg.v<-1e-9?'<b>'+s3(Mneg.v)+' kN·m</b> en x = '+f3(Mneg.x)+' m':'no hay')+'</div>';
- return {ok:true,html:h,groups,gh,final:final.map(v=>({x:v.x,R:v.R,M:v.M,name:v.g.name,fixed:v.g.fixed})),VM};
+ h+=(sup?'<h3>7. Leyes V y M</h3><p>El momento se dibuja en el lado traccionado: positivo (tracción abajo) hacia abajo. Todos los casos de un vano llevan la misma escala.</p>'+sup.draw+sup.whole(VM)+'<p><b>Leyes por tramos.</b> ':'<h3>6. Leyes de esfuerzos por tramos</h3><p>')+'Cortando por x y planteando el equilibrio del trozo izquierdo: V(x) = Σ fuerzas verticales a la izquierda (arriba +) y M(x) = Σ momentos de esas fuerzas respecto al corte (tracción inferior +). Los valores de extremo se dan justo dentro del tramo (inicio / final).</p>'+
+  '<div class="proc-scroll"><table class="proc-table"><tr><th>Tramo (m)</th><th>V(x) [kN]</th><th>V inicio / final</th><th>M(x) [kN·m]</th><th>M inicio / final</th><th>Máximo relativo de M</th></tr>'+rows+'</table></div>';
+ const where=x=>{const a=x>e?VM(x-e).V:0,b=x<L-e?VM(x+e).V:0;return groups.some(g=>Math.abs(g.x-x)<1e-6)?', en el apoyo':Math.abs(a-b)<1e-5*Math.max(1,Math.abs(a))?', donde V = 0':a*b<0?', donde V cambia de signo':''};
+ h+='<div class="equation">Momento máximo positivo: '+(Mpos.v>1e-9?'<b>'+s3(Mpos.v)+' kN·m</b> en x = '+f3(Mpos.x)+' m'+(sup?where(Mpos.x):''):'no hay')+'\nMomento máximo negativo: '+(Mneg.v<-1e-9?'<b>'+s3(Mneg.v)+' kN·m</b> en x = '+f3(Mneg.x)+' m':'no hay')+'</div>';
+ const out={ok:true,html:h,groups,gh,final:final.map(v=>({x:v.x,R:v.R,M:v.M,name:v.g.name,fixed:v.g.fixed})),VM,Mpos,Mneg};
+ return sup?Object.assign(out,{html:h+sup.html8,EI,X:sup.X,rot:sup.rot,tips:sup.tips,figs:sup.figs,spans:sup.spans}):out;
 }
-// Compara las reacciones del procedimiento manual con las del motor matricial (que es el que da los resultados).
+// Compara el procedimiento manual con el motor matricial (que es el que da los resultados): reacciones y, en las
+// hiperestáticas, también la suma de los casos en cada vano, los giros en los apoyos y la flecha en las puntas.
 function manualMatchesMatrix(m){
  if(!m||!m.ok)return {ok:false,diff:NaN};
  let diff=0;
  m.final.forEach(v=>{const rs=last.reactions.filter(r=>Math.abs(r.x-v.x)<1e-9);diff=Math.max(diff,Math.abs(rs.reduce((s,r)=>s+r.ry,0)-v.R),Math.abs(rs.reduce((s,r)=>s+r.m,0)-v.M))});
- return {ok:diff<=1e-6*Math.max(1,...m.final.map(v=>Math.abs(v.R)+Math.abs(v.M))),diff};
+ let ok=diff<=1e-6*Math.max(1,...m.final.map(v=>Math.abs(v.R)+Math.abs(v.M)));
+ if(m.spans){
+  const same=(list,tol)=>{const top=Math.max(1,...list.map(v=>Math.max(Math.abs(v[0]),Math.abs(v[1]))));return list.every(v=>Math.abs(v[0]-v[1])<=tol*top)},V=[],M=[],e=1e-7*Math.max(1,last.L); // sectionAt lee los esfuerzos a una distancia e de la sección
+  m.spans.forEach(s=>{for(let k=0;k<20;k++){const x=s.L*(k+.4637)/20,a=s.at(x-e),b=last.sectionAt(s.A.x+x).left;V.push([a.V,b.V]);M.push([a.M,b.M])}});
+  // Los movimientos se comparan con los mayores de la viga, que es la escala con la que los calcula el motor.
+  const tm=Math.abs(last.extT.abs.theta)*m.EI,vm=Math.abs(last.extv.abs.v)*m.EI;
+  ok=ok&&same(V,1e-5)&&same(M,1e-5)&&same([[tm,tm],...m.rot.map(r=>[r.EIth,last.sectionAt(r.g.x).theta*m.EI])],1e-5)&&same([[vm,vm],...m.tips.map(t=>[t.EIv,last.sectionAt(t.x).v*m.EI])],1e-5);
+ }
+ return {ok,diff};
 }
 function renderProcedure(){
  const host=$("procedureContent"),wasOpen=$("procedureBox").open,m=last.manual,chk=manualMatchesMatrix(m);
  let h;
  if(chk.ok){
-  h='<p><span class="equilibrium-residual ok">✓ Verificado: las reacciones obtenidas a mano coinciden con las del cálculo matricial</span> (diferencia máxima '+fmt(chk.diff,6)+').</p>'+
+  h='<p><span class="equilibrium-residual ok">✓ Verificado: '+(m.spans?'las reacciones, los esfuerzos, los giros en los apoyos y las flechas en las puntas obtenidos a mano coinciden con los':'las reacciones obtenidas a mano coinciden con las')+' del cálculo matricial</span> ('+(m.spans?'diferencia máxima en las reacciones: ':'diferencia máxima ')+fmt(chk.diff,6)+').</p>'+
    '<p class="procedure-note">Los resultados de la página (tablas y diagramas) se calculan con el método de rigidez matricial. Aquí se reproduce el mismo cálculo como se haría a mano, para seguirlo paso a paso.</p>'+m.html+
-   '<p class="procedure-note">Las flechas y los giros de la tabla y los diagramas proceden del cálculo matricial. A mano se obtienen con el mismo principio de los trabajos virtuales: δ = ∫ M·m/EI dx, con m la ley de una carga unitaria en el punto buscado aplicada sobre una estructura base isostática.</p>';
+   '<p class="procedure-note">Las flechas y los giros de la tabla y los diagramas proceden del cálculo matricial. '+(m.spans?'A mano, los giros de los apoyos y las flechas de las puntas salen en el paso 8.':'A mano se obtienen sumando los giros tabulados del formulario.')+'</p>';
  }else{
-  h='<p><span class="equilibrium-residual error">✗ No se muestra el procedimiento manual: '+(m&&m.ok?'sus reacciones no coinciden con las del cálculo matricial (diferencia máxima '+fmt(chk.diff,6)+')':'no se pudo plantear para esta viga')+'.</span></p><p>Los resultados de la página proceden del cálculo matricial y se comprueban con el equilibrio global del resumen.</p>'+(m&&!m.ok?m.html:'');
+  h='<p><span class="equilibrium-residual error">✗ No se muestra el procedimiento manual: '+(m&&m.ok?'sus resultados no coinciden con los del cálculo matricial (diferencia máxima en las reacciones: '+fmt(chk.diff,6)+')':'no se pudo plantear para esta viga')+'.</span></p><p>Los resultados de la página proceden del cálculo matricial y se comprueban con el equilibrio global del resumen.</p>'+(m&&!m.ok?m.html:'');
  }
- host.innerHTML=h;host.closest("details").open=wasOpen;
+ host.innerHTML=h;host.closest("details").open=wasOpen;drawProcedure();
 }
 function renderResults(){
  const e=last.extV.abs,m=last.extM.abs,v=last.extv.abs,t=last.extT.abs;
  $("extrema").innerHTML=[["Cortante máx.",e.V,"kN",e.x],["Momento máx.",m.M,"kN·m",m.x],["Flecha máx.",v.v*1000,"mm",v.x],["Giro máx.",t.theta,"rad",t.x]].map(a=>`<div class="metric"><div class="label">${a[0]}</div><strong>${fmt(a[1],3)}</strong><small>${a[2]} · x = ${fmt(a[3],3)} m</small></div>`).join("");
  $("reactionsBody").innerHTML=last.reactions.map(r=>`<tr><td>${fmt(r.x,3)}</td><td>${r.type==="Fixed"?"Empotrado":r.type==="Pin"?"Articulado":"Rodillo"}</td><td>${fmt(r.ry,3)}</td><td>${r.type==="Fixed"?fmt(r.m,3):"—"}</td></tr>`).join("");
- $("equilibrium").innerHTML=`Equilibrio: cargas verticales = <strong class="equilibrium-result">${fmt(last.totalDown,4)}</strong> kN; reacciones = <strong class="equilibrium-result">${fmt(last.reactions.reduce((s,r)=>s+r.ry,0),4)}</strong> kN; error vertical = <span class="${residualClass(last.errV)}">${fmtResidual(last.errV)} kN</span>. Momento respecto a x=0: error = <span class="${residualClass(last.errM)}">${fmtResidual(last.errM)} kN·m</span>.`;
+ const tol=equilibriumTols(last.L);
+ $("equilibrium").innerHTML=`Equilibrio: cargas verticales = <strong class="equilibrium-result">${fmt(last.totalDown,4)}</strong> kN; reacciones = <strong class="equilibrium-result">${fmt(last.reactions.reduce((s,r)=>s+r.ry,0),4)}</strong> kN; error vertical = <span class="${residualClass(last.errV,tol.V)}">${fmtResidual(last.errV,6,tol.V)} kN</span>. Momento respecto a x=0: error = <span class="${residualClass(last.errM,tol.M)}">${fmtResidual(last.errM,6,tol.M)} kN·m</span>.`;
  $("modelStatus").textContent="Resuelto";setBeamStability(last.stability.label,last.stability.kind,last.stability.detail);renderProcedure();querySection();
 }
 function drawChart(data){
@@ -500,7 +762,7 @@ function addLoad(){loads.push({id:nextLoadId++,type:"Point",x0:number("length")/
 function example(){ $("length").value=6;$("elasticity").value=210;$("inertia").value=8000;supports=[{id:1,type:"Pin",x:0},{id:2,type:"Roller",x:6}];loads=[{id:1,type:"Distributed",x0:0,x1:6,v0:10,v1:10}];nextSupportId=3;nextLoadId=2;renderSupports();renderLoads();solve()}
 $("addSupport").addEventListener("click",addSupport);$("addLoad").addEventListener("click",addLoad);// Confirmar antes de borrar lo introducido (evita perder datos por un clic accidental).
 const hasData=()=>supports.length>0||loads.length>0;
-$("clearBtn").addEventListener("click",()=>{if(!hasData()||confirm("¿Borrar todos los apoyos y cargas?"))clearStructure()});$("solveBtn").addEventListener("click",solve);$("exampleBtn").addEventListener("click",()=>{if(!hasData()||confirm("Se sustituirá la viga actual por el ejemplo. ¿Continuar?"))example()});$("length").addEventListener("change",invalidate);$("elasticity").addEventListener("change",invalidate);$("inertia").addEventListener("change",invalidate);$("deformedToggle").addEventListener("change",()=>drawBeamDiagram(last));$("rotationToggle").addEventListener("change",()=>drawChart(last));$("deflectionToggle").addEventListener("change",()=>drawChart(last));window.addEventListener("resize",()=>{drawChart(last);drawBeamDiagram(last)});
+$("clearBtn").addEventListener("click",()=>{if(!hasData()||confirm("¿Borrar todos los apoyos y cargas?"))clearStructure()});$("solveBtn").addEventListener("click",solve);$("exampleBtn").addEventListener("click",()=>{if(!hasData()||confirm("Se sustituirá la viga actual por el ejemplo. ¿Continuar?"))example()});$("length").addEventListener("change",invalidate);$("elasticity").addEventListener("change",invalidate);$("inertia").addEventListener("change",invalidate);$("deformedToggle").addEventListener("change",()=>drawBeamDiagram(last));$("rotationToggle").addEventListener("change",()=>drawChart(last));$("deflectionToggle").addEventListener("change",()=>drawChart(last));window.addEventListener("resize",()=>{drawChart(last);drawBeamDiagram(last);drawProcedure()});$("procedureBox").addEventListener("toggle",drawProcedure);
 ["shearDiagram","momentDiagram","rotationDiagram","deflectionDiagram"].forEach(id=>{$(id).addEventListener("mousemove",plotHover);$(id).addEventListener("mouseleave",()=>{hoverX=null;drawChart(last)})});
 $("sectionBtn").addEventListener("click",querySection);
 // Intro en cualquier campo: confirma el valor y calcula (en la consulta de sección, solo consulta).
