@@ -16,7 +16,7 @@ Abre cada página con `?validar` en un navegador real (con Playwright vale `file
 
 | Página | Debe dar |
 |---|---|
-| `vigas.html?validar` | 20/20 |
+| `vigas.html?validar` | 20/20, y procedimiento de clase 5/5 |
 | `cerchas.html?validar` | 12/12 |
 | `porticos.html?validar` | 61/61 |
 
@@ -44,9 +44,21 @@ En vigas, la carga positiva también va hacia abajo; en cerchas, Fy y uy son pos
 
 Cada dibujo se compone como lista de trazos (`sketch`), se ajusta hasta que cabe (`compose`) y se pinta (`paint`). `ordinate` decide el lado de cada diagrama: M en la cara traccionada; N y V positivos en la cara opuesta a la de referencia (hacia arriba en dinteles). Los ejemplos están en `EXAMPLES`; `U` es la última cifra del DNI.
 
-## Procedimiento manual
+## Procedimiento manual en vigas
 
-El paso a paso usa áreas de momentos, el método del profesor. En pórticos no uses integrales ni carga unitaria: el estado II es la incógnita X, con todo expresado como factor de X.
+El profesor no usa en vigas áreas de momentos, integrales ni carga unitaria: usa superposición con los giros tabulados del formulario. Las áreas de momentos son solo para pórticos.
+
+- `manSolve` escribe el paso a paso. Las isostáticas salen por equilibrio; las hiperestáticas, con `manSuperpose`, en ocho pasos: voladizos, momentos incógnita, casos biapoyados, ecuación de giros, despejar, reacciones, leyes V y M, giros y flechas.
+- Incógnitas: el momento en cada empotramiento (giro = 0) y en cada apoyo interior (giro por la izquierda = giro por la derecha), positivos si traccionan arriba. En la tabla de resultados, en cambio, el momento de reacción es positivo horario. Los giros se guardan como EI·θ, positivos horarios.
+- Giros tabulados: uniforme en todo el vano, puntual y momento en un extremo. Flechas de voladizo: qL⁴/(8EI) y PL³/(3EI), marcadas «no está en el formulario, hay que saberla». No añadas otras a la lista.
+- Una carga fuera de esa lista (triangular, parcial, momento dentro del vano, puntual a mitad del voladizo) se calcula con una integral, y ese paso debe avisar de que no sigue el método de clase.
+- `manualMatchesMatrix` compara reacciones, esfuerzos, giros en los apoyos y flechas en las puntas. No tomes nada del cálculo matricial para rellenar el procedimiento.
+- Los dibujos (`drawProcedure`) se pintan al abrir el desplegable, porque cerrado miden cero.
+- `validacion_vigas.js` comprueba el procedimiento en los 20 casos y, aparte, en 5 ejercicios de clase (`window.validacionVigas.procedimiento`).
+
+## Procedimiento manual en pórticos
+
+El paso a paso usa áreas de momentos, el método del profesor en pórticos. No uses integrales ni carga unitaria: el estado II es la incógnita X, con todo expresado como factor de X.
 
 - `manualSolve(modelo)` calcula aparte de `analyze`, solo con equilibrio y áreas. Devuelve `{ok:true,…}` o `{ok:false,reason}`. No tomes de `analyze` ningún resultado para rellenarlo: dejaría de ser una comprobación.
 - Solo hay procedimiento para una cadena de barras, con un tirante como máximo, grado 0, 1 o 2 y sin «incluir EA». En lo demás se muestra el motivo.

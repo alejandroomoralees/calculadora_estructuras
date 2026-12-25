@@ -20,9 +20,13 @@ Introduce longitud, módulo E, inercia, apoyos y cargas. Permite cargas puntuale
 
 El solver usa elementos de viga Euler–Bernoulli y rigidez directa, con subdivisiones de cálculo y nodos adicionales en posiciones de cargas y apoyos. Es una primera versión funcional; todavía no replica todas las opciones de DSNWinbeam ni se ha validado para diseño profesional. La referencia consultada describe el método de rigidez directa y los resultados de equilibrio y diagramas del programa: [FAQ de DSNWinbeam](https://dsnwinbeam.weebly.com/faq.html).
 
+### Procedimiento paso a paso
+
+El desplegable del final repite el cálculo como se haría a mano. Las isostáticas salen por equilibrio. Las hiperestáticas siguen el método de clase: superposición con los giros tabulados del formulario, con los dibujos de V y M de cada caso y de su suma. Si una carga no tiene giro o flecha en la lista de clase (triangular, parcial, momento dentro del vano), ese paso se calcula con una integral y se avisa.
+
 ### Validación
 
-Abre `vigas.html?validar` (por ejemplo, añadiendo `?validar` a la dirección en el navegador) para ejecutar 20 casos con solución analítica conocida —biapoyadas, voladizos, biempotradas, empotrada–apoyada, continuas y momentos concentrados— contra el solver real. El informe muestra cada reacción, flector, cortante, flecha y giro frente al valor teórico (tolerancia 0,1 %). Los casos están en [validacion_vigas.js](validacion_vigas.js).
+Abre `vigas.html?validar` (por ejemplo, añadiendo `?validar` a la dirección en el navegador) para ejecutar 20 casos con solución analítica conocida —biapoyadas, voladizos, biempotradas, empotrada–apoyada, continuas y momentos concentrados— contra el solver real. El informe muestra cada reacción, flector, cortante, flecha y giro frente al valor teórico (tolerancia 0,1 %). Aparte, comprueba el procedimiento a mano en 5 ejercicios de clase. Los casos están en [validacion_vigas.js](validacion_vigas.js).
 
 ## Módulo de pórticos
 
