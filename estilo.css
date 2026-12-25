@@ -133,7 +133,7 @@ td,.table td,.reaction-table td{border-bottom-color:#E4E9EE}
 .badge-tension,.badge-compression,.badge-zero{border-radius:3px}
 
 /* Errores */
-.error,#errorBox{
+#errorBox{
   background:#FDF1F0;border:1px solid #F1B5AE;border-left:4px solid var(--alerta);
   color:#7A1A12;border-radius:4px;
 }
