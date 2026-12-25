@@ -141,10 +141,11 @@ function solve(){
  for(const s of supports)if(s.x<0||s.x>L)return fail("Cada apoyo debe estar dentro de la longitud de la viga.");
  const repeated=supports.find((s,i)=>supports.some((t,j)=>j<i&&Math.abs(t.x-s.x)<1e-9));if(repeated)return fail("Hay más de un apoyo en x = "+fmt(repeated.x)+" m. Deja solo uno.");
  for(const l of loads){if(l.x0<0||l.x0>L)return fail("Cada carga debe comenzar dentro de la viga.");if(l.type==="Distributed"&&(!(l.x1>l.x0)||l.x1>L))return fail("La carga distribuida debe tener x final mayor que x inicial y estar dentro de la viga.");if(l.type!=="Distributed"&&l.x1<0)return fail("Posición de carga inválida.");}
- // Mesh uniform plus exact support and load application coordinates.
- const positions=new Set();const N=80;for(let i=0;i<=N;i++)positions.add(L*i/N);
- supports.forEach(s=>positions.add(s.x));loads.forEach(l=>{positions.add(l.x0);if(l.type==="Distributed")positions.add(l.x1)});
- const xs=[...positions].sort((a,b)=>a-b);const n=xs.length,nd=2*n;const indexAt=x=>{let lo=0,hi=n-1;while(lo<=hi){const m=(lo+hi)>>1;if(Math.abs(xs[m]-x)<1e-9)return m;if(xs[m]<x)lo=m+1;else hi=m-1}return -1};
+ // Malla: posiciones exactas de apoyos y cargas, más puntos uniformes. Se omiten los puntos uniformes casi pegados
+ // a una posición exacta: un tramo diminuto es tan rígido que estropea la matriz (salía «singular» en vigas estables).
+ const N=80,exact=[0,L,...supports.map(s=>s.x),...loads.flatMap(l=>l.type==="Distributed"?[l.x0,l.x1]:[l.x0])].sort((a,b)=>a-b).filter((x,i,a)=>!i||x-a[i-1]>1e-9);
+ const xs=[...exact];for(let i=1;i<N;i++){const x=L*i/N;if(exact.every(p=>Math.abs(p-x)>.25*L/N))xs.push(x)}
+ xs.sort((a,b)=>a-b);const n=xs.length,nd=2*n;const indexAt=x=>{let lo=0,hi=n-1;while(lo<=hi){const m=(lo+hi)>>1;if(Math.abs(xs[m]-x)<1e-9)return m;if(xs[m]<x)lo=m+1;else hi=m-1}return -1};
  const K=Array.from({length:nd},()=>new Float64Array(nd)),F=new Float64Array(nd);
  for(let e=0;e<n-1;e++){
   const x0=xs[e],x1=xs[e+1],le=x1-x0,k=E*I;
@@ -197,8 +198,10 @@ function solve(){
 }
 function fmt(v,d=3){return Number.isFinite(v)?v.toFixed(d):"—"}
 const EQUILIBRIUM_TOL=1e-6;
-function fmtResidual(v,d=6){return fmt(Math.abs(v)<=EQUILIBRIUM_TOL?0:v,d)}
-function residualClass(v){return "equilibrium-residual "+(Math.abs(v)<=EQUILIBRIUM_TOL?"ok":"error")}
+function fmtResidual(v,d=6,tol=EQUILIBRIUM_TOL){return fmt(Math.abs(v)<=tol?0:v,d)}
+function residualClass(v,tol){return "equilibrium-residual "+(Math.abs(v)<=tol?"ok":"error")}
+// El redondeo crece con las cargas: el umbral es 1e-6 o una diezmillonésima de la suma de cargas (por L en los momentos).
+function equilibriumTols(L){const size=loads.reduce((s,l)=>s+(l.type==="Distributed"?.5*(Math.abs(l.v0)+Math.abs(l.v1))*(l.x1-l.x0):l.type==="Moment"?Math.abs(l.v0)/L:Math.abs(l.v0)),0),V=EQUILIBRIUM_TOL*Math.max(1,.1*size);return {V,M:V*Math.max(1,L)}}
 // ===================== Procedimiento manual ("a mano", como en el examen) =====================
 // Calcula de nuevo la viga siguiendo el procedimiento humano, independiente del motor matricial:
 //  · reacciones por equilibrio (ΣFy = 0, ΣM = 0) en la estructura isostática;
@@ -391,7 +394,8 @@ function renderResults(){
  const e=last.extV.abs,m=last.extM.abs,v=last.extv.abs,t=last.extT.abs;
  $("extrema").innerHTML=[["Cortante máx.",e.V,"kN",e.x],["Momento máx.",m.M,"kN·m",m.x],["Flecha máx.",v.v*1000,"mm",v.x],["Giro máx.",t.theta,"rad",t.x]].map(a=>`<div class="metric"><div class="label">${a[0]}</div><strong>${fmt(a[1],3)}</strong><small>${a[2]} · x = ${fmt(a[3],3)} m</small></div>`).join("");
  $("reactionsBody").innerHTML=last.reactions.map(r=>`<tr><td>${fmt(r.x,3)}</td><td>${r.type==="Fixed"?"Empotrado":r.type==="Pin"?"Articulado":"Rodillo"}</td><td>${fmt(r.ry,3)}</td><td>${r.type==="Fixed"?fmt(r.m,3):"—"}</td></tr>`).join("");
- $("equilibrium").innerHTML=`Equilibrio: cargas verticales = <strong class="equilibrium-result">${fmt(last.totalDown,4)}</strong> kN; reacciones = <strong class="equilibrium-result">${fmt(last.reactions.reduce((s,r)=>s+r.ry,0),4)}</strong> kN; error vertical = <span class="${residualClass(last.errV)}">${fmtResidual(last.errV)} kN</span>. Momento respecto a x=0: error = <span class="${residualClass(last.errM)}">${fmtResidual(last.errM)} kN·m</span>.`;
+ const tol=equilibriumTols(last.L);
+ $("equilibrium").innerHTML=`Equilibrio: cargas verticales = <strong class="equilibrium-result">${fmt(last.totalDown,4)}</strong> kN; reacciones = <strong class="equilibrium-result">${fmt(last.reactions.reduce((s,r)=>s+r.ry,0),4)}</strong> kN; error vertical = <span class="${residualClass(last.errV,tol.V)}">${fmtResidual(last.errV,6,tol.V)} kN</span>. Momento respecto a x=0: error = <span class="${residualClass(last.errM,tol.M)}">${fmtResidual(last.errM,6,tol.M)} kN·m</span>.`;
  $("modelStatus").textContent="Resuelto";setBeamStability(last.stability.label,last.stability.kind,last.stability.detail);renderProcedure();querySection();
 }
 function drawChart(data){
