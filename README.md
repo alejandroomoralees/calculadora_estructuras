@@ -49,9 +49,29 @@ Está disponible para una única cadena de barras (A–B–C–D), con un tirant
 
 Abre `porticos.html?validar` para ejecutar 61 casos: los exámenes y baterías con sus soluciones, casos con solución analítica, estructuras inestables y datos incorrectos. También comprueba el procedimiento a mano. Los casos están en [validacion_porticos.js](validacion_porticos.js).
 
-## Validación del módulo de cerchas
+## Módulo de cerchas
 
-Abre `cerchas.html?validar` para ejecutar 12 casos de referencia: cerchas isostáticas resueltas por el método de los nudos (incluida la del ejemplo y una Warren), casos hiperestáticos resueltos por compatibilidad, desplazamientos por trabajos virtuales, clasificación (grado GH = m + r − 2j) y detección de estructuras inestables. Los casos están en [validacion_cerchas.js](validacion_cerchas.js).
+Calcula cerchas planas, isostáticas o hiperestáticas, y muestra esfuerzos, reacciones y desplazamientos de los nudos. Junto a la cercha de ejemplo hay cinco ejercicios de examen precargados; en dos de ellos, también la versión con una barra más.
+
+### Procedimiento a mano
+
+Debajo de los resultados, un desplegable resuelve la misma cercha paso a paso:
+
+1. Clasificar: grado = barras + reacciones − 2·nudos, y si el hiperestatismo es interno o externo.
+2. Elegir la incógnita X, una barra o una reacción. Se puede cambiar; las que dejarían inestable la cercha aparecen desactivadas.
+3. Estado I (cargas) y estado II (X = 1): reacciones, barras de esfuerzo nulo y nudo a nudo, siempre con 2 incógnitas como máximo.
+4. Tabla con N_I·N_II·L y N_II²·L, ecuación de compatibilidad, X y suma N = N_I + X·N_II.
+5. Comprobación con el cálculo matricial. Si no coinciden, la página avisa.
+
+También calcula el movimiento vertical u horizontal de un nudo, o el relativo entre dos, con un estado auxiliar de carga unitaria: u = Σ(N·N_aux·L)/EA. El resultado se da como coeficiente/EA y con su sentido. Si las barras no tienen todas el mismo EA, se toma como referencia el de la primera.
+
+La tracción es positiva. Si la cercha es hiperestática de grado 2 o más, o no se puede resolver nudo a nudo, se indica el motivo y se muestra solo el resultado matricial.
+
+### Validación
+
+Abre `cerchas.html?validar` para ejecutar 12 casos de referencia: cerchas isostáticas resueltas por el método de los nudos (incluida la del ejemplo y una Warren), casos hiperestáticos resueltos por compatibilidad, desplazamientos por trabajos virtuales, clasificación (grado GH = m + r − 2j) y detección de estructuras inestables. En los que tienen solución se comprueba también el procedimiento a mano, con cada incógnita posible.
+
+Aparte se comprueban 10 casos del procedimiento: los ejercicios de examen con sus soluciones, una cercha con una clasificación poco habitual y dos que no tienen procedimiento. Los casos están en [validacion_cerchas.js](validacion_cerchas.js).
 
 ## Uso sin conexión
 
